@@ -10,7 +10,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 
 ## About the project
 
-Todoi ([todoi.org](https://todoi.org)) is an independent open-source project. [todoi.com](https://todoi.com) is a separate project whose developers contribute here; neither depends on the other.
+Todoi ([todoi.org](https://todoi.org)) is an independent open-source project. The source code is at [github.com/todoi-org/todoi](https://github.com/todoi-org/todoi). [todoi.com](https://todoi.com) is a separate project whose developers contribute here; neither depends on the other.
 
 ## Your data
 
@@ -23,7 +23,7 @@ Everything stays in this browser's `localStorage`; nothing is sent anywhere. Set
 
 ## Contributing
 
-Issues and pull requests are welcome. Contributions are accepted under the Apache-2.0 licence (see section 5 of [LICENSE](LICENSE)); there is no contributor licence agreement or sign-off to add.
+[Issues](https://github.com/todoi-org/todoi/issues) and [pull requests](https://github.com/todoi-org/todoi/pulls) are welcome. Contributions are accepted under the Apache-2.0 licence (see section 5 of [LICENSE](LICENSE)); there is no contributor licence agreement or sign-off to add.
 
 ## Licence
 
