@@ -1,0 +1,17 @@
+Todoi
+Copyright 2026 Floris Zuallaert (xpiu)
+
+This product includes third-party material under its own licence:
+
+- Inter font: Copyright 2016 The Inter Project Authors
+  (https://github.com/rsms/inter). SIL Open Font License 1.1.
+- Geist Mono font: Copyright 2024 The Geist Project Authors
+  (https://github.com/vercel/geist-font). SIL Open Font License 1.1.
+- Lucide icons: Copyright (c) 2026 Lucide Icons and Contributors. ISC License.
+  The icons Lucide derived from Feather: Copyright (c) 2013-present Cole Bemis.
+  MIT License.
+
+The full licence texts are in LICENSES/OFL-1.1.txt and LICENSES/Lucide.txt.
+
+The Todoi name and logo, including the "t" mark used as the tab icon in
+index.html, are not licensed under the Apache License 2.0.

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="minimal" data-mode="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todoi</title>
+  <!-- The tab icon: a black t on white for light mode and a white t on black for dark mode, inlined so the app
+       stays three files. It is the Todoi logo, which the Apache licence does not cover (see NOTICE).
+       The pre-paint script below and applyPrefs in app.js swap href for the mode. -->
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACNklEQVR4AeyZwcoBURTHT9+KopRXUMqCR7AhSt5BdrbkLUgpZeMdZGlpqSwoRew8gg1ZzNdVM3XHXPPdvnvu5d6jTjNz5j/3nvM7/yjzczqdPJfjBxz/BAByuRy4FP7cAwB+wrUjAXBt4uF+yQFhIq5dkwNcm3i4X3JAmIhr1+QA3RN/PB5wu924uN/vussI9tPugGw2C8lkkotEIgHH4zEoSueJdgDX6zWyP10uCG+uHUC4ANPXBMD0BEzvTw4wPQHT+6M6YD6fw3Q65ULU8Hg85nTsucViIZIry6MC6PV60Ol0uBBVPpvNOB17rt/vi+TK8qgAlFWJuBABQIT7FUujOqBer0O1WuXiHZWwtlarvZMruYcKYDKZwHK55EJU9Xa75XTsOfbLINKryqMCUFUk5joEAJPuN6xtvQPihkAA4gjZfp8cYPuE4/ojB8QRsv0+OcD2Ccf1Rw6II2T7/Y9xgOiVGfYAtANIp9ORPa3X68g8dlI7gGKxGNlTt9uFwWAAq9UKdrvdMy6XS6RWZfJjALCm2N/g5XIZSqXSMyqVCkujhnYAjUYDtSHZxY0AaLVasnX+WS8r1A6AFTgajaDdbrNT42EEQCaTAfYq7HA4APvyazabUCgUXmCkUqmXnOqEEQB+E/l8HobDIbCXoPv9HjzP42Kz2fhStKNRAGhdSSxMACRgWSklB1g5VommyAESsKyUkgOsHKtEU+QACVhWSgMHnM9ncCn8aQYA/MS3Hf9b7y8AAAD//7kuvXMAAAAGSURBVAMAzDcun8BqTjwAAAAASUVORK5CYII="
+    data-light="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACNklEQVR4AeyZwcoBURTHT9+KopRXUMqCR7AhSt5BdrbkLUgpZeMdZGlpqSwoRew8gg1ZzNdVM3XHXPPdvnvu5d6jTjNz5j/3nvM7/yjzczqdPJfjBxz/BAByuRy4FP7cAwB+wrUjAXBt4uF+yQFhIq5dkwNcm3i4X3JAmIhr1+QA3RN/PB5wu924uN/vussI9tPugGw2C8lkkotEIgHH4zEoSueJdgDX6zWyP10uCG+uHUC4ANPXBMD0BEzvTw4wPQHT+6M6YD6fw3Q65ULU8Hg85nTsucViIZIry6MC6PV60Ol0uBBVPpvNOB17rt/vi+TK8qgAlFWJuBABQIT7FUujOqBer0O1WuXiHZWwtlarvZMruYcKYDKZwHK55EJU9Xa75XTsOfbLINKryqMCUFUk5joEAJPuN6xtvQPihkAA4gjZfp8cYPuE4/ojB8QRsv0+OcD2Ccf1Rw6II2T7/Y9xgOiVGfYAtANIp9ORPa3X68g8dlI7gGKxGNlTt9uFwWAAq9UKdrvdMy6XS6RWZfJjALCm2N/g5XIZSqXSMyqVCkujhnYAjUYDtSHZxY0AaLVasnX+WS8r1A6AFTgajaDdbrNT42EEQCaTAfYq7HA4APvyazabUCgUXmCkUqmXnOqEEQB+E/l8HobDIbCXoPv9HjzP42Kz2fhStKNRAGhdSSxMACRgWSklB1g5VommyAESsKyUkgOsHKtEU+QACVhWSgMHnM9ncCn8aQYA/MS3Hf9b7y8AAAD//7kuvXMAAAAGSURBVAMAzDcun8BqTjwAAAAASUVORK5CYII="
+    data-dark="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACNElEQVR4Aeyav64BQRTGz95KEAqJeAKdKCReQIJCIqHzDErRi4QH8AwaiUqn1asJFZVGSDQSiXvHRjG7OzaTO3/szEmcxZmzZ8/3O1/HDwA8bQ4C4E+/vS8EYO/uXeXoAJeDvVd0gL27d5WjA1wO9l7RAfbu3lWODnA5qLvG43FIp9NUpFIpdQN4nqTcAbfbDS6XCxXX6xWq1apnNDVflQNwHCdQWTKZDMyLTnr7KQfgHUD3dwSgewO6n48O0L0B3c+X6oDRaATT6ZQKluDxeEzVkfuGwyGrXFheKoBerwedTocK1uT5fJ6qI/f1+31WubC8VADCppTYCAFIhBuJ1lIdsN1u4Xw+U/GJird2s9l8KhdyJhVAoVCATCZDBWvqdrtN1ZH7isUiq1xYXioAYVNKbIQAJMKNRGvjHRC2BQQQRsj0c3SA6RsO04cOCCNk+jk6wPQNh+lDB4QRMv38axyQzWa1sFYO4Pkk/8z1a63X6/6kgoxyAOTX4SBdzWYTFosFdLtdaLVaryiXy0GlQnPKARyPR6aARqMBk8kE5vP5K1arFbNW1IFyALPZTNTsQvooBzAYDGC/3wsZPqgJb045ADJgpVKB3W5HPmoPLQAOhwOQn8JqtRqs12s4nU5wv999MB6Phy8nOqEFwFvEcrmEUqkEuVwOYrEYOI5DRSKReJdKe9cKQJoqjsYIgAOWkaXoACPXyiEKHcABy8hSdICRa+UQhQ7ggGVkKTog6mv97/y/AAAA//9w5104AAAABklEQVQDANkqx0FdhG7EAAAAAElFTkSuQmCC">
+  <script>
+    try {
+      document.documentElement.setAttribute("data-theme", "minimal");
+      var raw = localStorage.getItem("td-static-prefs-v1");
+      if (raw) {
+        var p = JSON.parse(raw);
+        var mode = p.mode === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-mode", mode);
+        var icon = document.querySelector("link[rel=icon][data-dark]");
+        if (icon) icon.setAttribute("href", icon.getAttribute("data-" + mode));
+        if (p.sidebarLeft && p.sidebarDefaults === 2) document.documentElement.setAttribute("data-sidebar-side", "left");
+        if (p.rowDividers === false) document.documentElement.setAttribute("data-row-dividers", "false");
+        // The Background swatches per mode, first = default; keep in sync with BACKGROUNDS in app.js.
+        var swatches = { light: ["#ffffff", "#f7f5f0"], dark: ["#1b1917", "#121110", "#15171c", "#141415", "#0e0e0e"] }[mode];
+        var bg = p.background && p.background[mode];
+        if (swatches.indexOf(bg) < 0) bg = swatches[0];
+        ["--chrome-canvas", "--surface-list", "--surface-card", "--surface-panel"].forEach(function (n) { document.documentElement.style.setProperty(n, bg); });
+      }
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app"></div>
+  <noscript><p style="font-family:sans-serif;padding:24px">This Todoi GUI needs JavaScript.</p></noscript>
+  <script src="app.js"></script>
+</body>
+</html>

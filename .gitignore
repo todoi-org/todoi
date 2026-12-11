@@ -1,0 +1,122 @@
+# ─── Custom ──────────────────────────────────────────────
+.archive/
+.tmp/
+.temp/
+
+# ─── AI tooling ──────────────────────────────────────────
+AGENTS.md
+CLAUDE.md
+.claude/
+.agents/
+
+# ─── macOS ───────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# ─── Dependencies ────────────────────────────────────────
+node_modules/
+jspm_packages/
+bower_components/
+web_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnpm-store/
+
+# ─── Build output ────────────────────────────────────────
+dist/
+build/
+out/
+.output/
+.next/
+.nuxt/
+.svelte-kit/
+.astro/
+.vercel/
+.netlify/
+.turbo/
+.parcel-cache/
+.vite/
+.cache/
+.docusaurus/
+.expo/
+.wrangler/
+storybook-static/
+*.tsbuildinfo
+
+# ─── Environment & secrets ───────────────────────────────
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+.dev.vars
+
+# ─── Logs ────────────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ─── Testing & coverage ──────────────────────────────────
+coverage/
+.nyc_output/
+*.lcov
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+cypress/videos/
+cypress/screenshots/
+
+# ─── Caches & tooling ────────────────────────────────────
+.eslintcache
+.stylelintcache
+.prettiercache
+.npm/
+.node_repl_history
+*.tgz
+tmp/
+
+# ─── Editors & IDEs ──────────────────────────────────────
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-workspace
+.history/
+
+# ─── Misc ────────────────────────────────────────────────
+*.pid
+*.seed
+*.pid.lock
