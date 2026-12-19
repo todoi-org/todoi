@@ -14,12 +14,13 @@ Todoi ([todoi.org](https://todoi.org)) is an independent open-source project. Th
 
 ## Your data
 
-Everything stays in this browser's `localStorage`; nothing is sent anywhere. Settings can export the workspace as JSON, import it again, or reset the sample data.
+Everything stays in this browser's `localStorage`; nothing is sent anywhere. A view or a Project exports as PDF or CSV from Share. Import reads Markdown, CSV, Trello JSON or a Todoi account JSON export. Settings can reset the sample data.
 
 ## Limits
 
-- List view only: no Board or Calendar.
+- List, Board and Calendar views.
 - A minimal theme, with Light and Dark mode.
+- No workspace backup: there is no JSON export to restore from.
 
 ## Contributing
 

@@ -30,9 +30,9 @@ const BACKGROUNDS = {
   dark: [["#1b1917", "Ink", "Ink — warm near-black, the dark Paper (default)"], ["#121110", "Soot", "Soot — deepest black with a trace of warmth"], ["#15171c", "Slate", "Slate — cool near-black"], ["#141415", "Black"], ["#0e0e0e", "Carbon", "Carbon — pure deep black"]],
 };
 // Switch-style preferences (Settings and the Style menu flip them with data-act="toggle-pref").
-const PREF_SWITCHES = ["sidebarOpen", "showIds", "showLabels", "showCompleted", "smartDates", "rowDividers", "suggestShortcuts", "inboxBadge"];
+const PREF_SWITCHES = ["sidebarOpen", "sidebarIcons", "showIds", "showLabels", "showCompleted", "smartDates", "rowDividers", "suggestShortcuts", "inboxBadge"];
 // What Reset appearance restores: the per-device appearance prefs. Dates, capture defaults and the Inbox count stay.
-const APPEARANCE_PREFS = ["mode", "background", "sidebarLeft", "showIds", "showLabels", "statusDisplay", "rowDividers", "suggestShortcuts"];
+const APPEARANCE_PREFS = ["mode", "background", "sidebarLeft", "sidebarIcons", "showIds", "showLabels", "statusDisplay", "rowDividers", "suggestShortcuts"];
 // The cover palette, in order: the eight label colours, then Neutral and Navy, which follow the theme (--surface-cover, --chrome-topbar)
 const COVERS = { green: "var(--label-green)", yellow: "var(--label-yellow)", orange: "var(--label-orange)", red: "var(--label-red)", pink: "var(--label-pink)", blue: "var(--label-blue)", teal: "var(--label-teal)", lime: "var(--label-lime)", neutral: "var(--surface-cover)", navy: "var(--chrome-topbar)" };
 const LABEL_COLORS = ["green", "yellow", "orange", "red", "pink", "blue", "teal", "lime"];
@@ -154,7 +154,7 @@ const ui = {
 
 function defaultPrefs() {
   return {
-    mode: "light", background: { light: null, dark: null }, sidebarLeft: false, sidebarOpen: true, sidebarDefaults: SIDEBAR_DEFAULTS_VERSION, showIds: true, showLabels: true, statusDisplay: "informative",
+    mode: "light", background: { light: null, dark: null }, sidebarLeft: false, sidebarIcons: true, sidebarOpen: true, sidebarDefaults: SIDEBAR_DEFAULTS_VERSION, showIds: true, showLabels: true, statusDisplay: "informative",
     rowDividers: true, suggestShortcuts: false, showCompleted: true, smartDates: true, defaultPriority: "none", inboxBadge: true, weekStart: 1, dateFormat: "mdy-text", hintsSeen: {},
   };
 }
@@ -405,8 +405,8 @@ function groupOfProject(project) { return project ? groupById(project.groupId) :
 // db.sidebarOrder = { top: [group and nav ids], projects: { groupId: [project ids] } }. Ids it lacks keep their default place (a
 // new group or project lands after its default predecessor); stale ids are dropped. It lives in the workspace, so Undo covers a move.
 const SIDEBAR_NAV = [
-  { id: "projects", label: "Projects", icon: "folder", kind: "project", addLabel: "Add a Project to the last-active Project Group", addTip: "New Project", tip: "All Projects", tooltip: "All Projects across groups" },
-  { id: "groups", label: "Project Groups", icon: "folders", kind: "group", addLabel: "Add a Project Group", addTip: "New Project Group", tip: "Groups and totals", tooltip: "All Project Groups with Item totals and completion" },
+  { id: "projects", label: "Projects", icon: "folder", kind: "project", addLabel: "Add a Project to the last-active Project group", addTip: "New Project", tip: "All Projects", tooltip: "All Projects across groups" },
+  { id: "groups", label: "Project groups", icon: "folders", kind: "group", addLabel: "Add a Project group", addTip: "New Project group", tip: "Groups and totals", tooltip: "All Project groups with Item totals and completion" },
   { id: "inbox", label: "Inbox", icon: "inbox", kind: "item", addLabel: "Add an Item to the Inbox", addTip: "Add to Inbox", tip: "Items without a Project", tooltip: "Open the Inbox — the account-level List that catches Items without a Project or group yet" },
 ];
 function orderIds(order, base) {
@@ -478,8 +478,12 @@ function backTarget() {
   const first = sidebarProjects()[0];
   return first ? { project: first, view: null } : null;
 }
-/** The view a project opens in: List, the only view. */
-function projectOpenView() { return "list"; }
+/** The view a project opens in: the one picked here for it (List / Board / Calendar), else its default view, else List. */
+function projectOpenView(project) {
+  const view = boardOpenView(project);
+  if (view === "calendar" && project) ui.calPeriod = projectViewChoice(project.id).period;
+  return view;
+}
 function itemKey(item) {
   if (!item) return "";
   if (item.inbox || !item.projectId) return `IN-${item.num}`;
@@ -931,6 +935,7 @@ function loadPrefs() {
     }
     if (raw.hintsSeen && typeof raw.hintsSeen === "object") prefs.hintsSeen = raw.hintsSeen;
     loadSettingsPrefs(raw);
+    loadBoardPrefs(raw);
   } catch { /* keep defaults */ }
 }
 function applyPrefs() {
@@ -1535,7 +1540,7 @@ function setItemDatesTime(item, start, due, time) {
 const PROJECT_TEMPLATES = [
   { id: "blank", name: "Blank", hint: "One empty list", icon: "file", lists: [["List", null]] },
   { id: "simple", name: "Three steps", hint: "To-do · Doing · Done", icon: "list-checks", lists: [["To-do", "TODO"], ["Doing", "DOING"], ["Done", "DONE"]] },
-  { id: "intake", name: "Kanban", hint: "New · To-do · Doing · Done · Backlog", icon: "kanban", lists: [["New", "NEW"], ["To-do", "TODO"], ["Doing", "DOING"], ["Done", "DONE"], ["Backlog", "BACKLOG"]] },
+  { id: "intake", name: "Kanban", hint: "New · To-do · Doing · Done · Backlog", icon: "kanban", lists: [["New", "NEW"], ["To-do", "TODO"], ["Doing", "DOING"], ["Done", "DONE"], ["Backlog", "BACKLOG"]], view: "board" },
 ];
 const DEFAULT_GROUP = { name: "Projects", prefix: "PRO" };
 /** "A", "A and B", "A, B and C" */
@@ -1578,6 +1583,8 @@ function createProject(name, groupId, tpl, copyFromId) {
     if (source.linkStatuses === false) project.linkStatuses = false;
     if (source.checkedMove != null) project.checkedMove = source.checkedMove;
   }
+  const startView = source ? source.defaultView : template.view; // A Kanban Project opens on its Board
+  if (startView && Object.hasOwn(VIEW_ICONS, startView)) project.defaultView = startView;
   db.projects.push(project);
   const lists = source ? listsOf(source.id).map((l) => [l.name, l.status || null]) : template.lists;
   lists.forEach(([n, status], i) => {
@@ -1940,7 +1947,8 @@ function renderProjectSettings() {
     <div class="td-ps-head"><span class="td-ps-title" id="project-settings-title"><span class="td-ps-name">${esc(project.name)}</span>${group ? `<span class="td-ps-crumb">${icon("folders", 12)}${esc(group.name)}</span>` : ""}</span><button type="button" class="td-iconbtn" data-act="close-project-settings" aria-label="Close Project settings">${icon("x", 16)}</button></div>
     <div class="td-ps-body">
     ${section("", projectSettingsRow("name", "Name", "", `<input class="td-ps-namefield" data-keep="project-settings-name" data-focus-target="project-settings-name" data-id="${esc(project.id)}" value="${esc(state.name)}" aria-label="Project name" autocomplete="off">`))}
-    ${section("Defaults", projectSettingsRow("linkStatuses", "Status follows List", "An Item created in or moved to a List with a Status role takes that Status", knob("toggle-project-link", project.id, "Status follows List", project.linkStatuses !== false))
+    ${section("Defaults", boardDefaultViewRow(project)
+      + projectSettingsRow("linkStatuses", "Status follows List", "An Item created in or moved to a List with a Status role takes that Status", knob("toggle-project-link", project.id, "Status follows List", project.linkStatuses !== false))
       + projectSettingsRow("checkedMove", "Checked Items move to Done", "Checking an Item also moves it to the List with the Done role; unchecking sends it back", knob("toggle-checked-move", project.id, "Checked Items move to Done", movesOnCheck(project)))
       + (group ? projectSettingsRow("abbr", `<button type="button" class="td-ps-link" data-act="ps-open-groups">Change the Item ID prefix set at Group level</button>`, "", `<span class="td-ps-mono">${esc(group.prefix)}-</span>`) : ""))}
     ${section("Appearance", `<div class="td-ps-field" data-setting="description"><span class="td-ps-label">Description</span><textarea data-keep="ps-desc" rows="2" aria-label="Description" placeholder="Add a short description…">${esc(state.desc)}</textarea>${dirty ? `<div class="td-ps-fieldfoot"><button type="button" class="td-btn td-btn-quiet" data-act="ps-desc-cancel">Cancel</button><button type="button" class="td-btn td-btn-primary" data-act="ps-desc-save">Save</button></div>` : ""}</div>`)}
@@ -2051,12 +2059,12 @@ function peopleStack(ids) {
   return `<span class="avatars" role="img" aria-label="${esc(people.map((p) => p.name).join(", "))}">${people.map((p) => avatar(p, 20)).join("")}</span>`;
 }
 // Settings › Status on cards. "When informative" leaves it out where the item's list already carries that Status as its role;
-// a flat context (Inbox) always shows it. The item overlay always offers Status.
-function statusShown(item, flat) {
+// an Inbox Item always shows it. The item overlay always offers Status. `card` is a Board card, where the setting applies.
+function statusShown(item, card) {
   if (!item.status || prefs.statusDisplay === "never") return false;
-  // The List view never hands a Status to its rows (the setting only exists in Settings so far): a Project Item draws none
-  if (item.projectId && !flat) return false;
-  if (prefs.statusDisplay === "always" || flat || item.inbox) return true;
+  // The List view never hands a Status to its rows: a Project Item's row draws none
+  if (item.projectId && !card) return false;
+  if (prefs.statusDisplay === "always" || item.inbox) return true;
   return listById(item.listId)?.status !== item.status;
 }
 function statusChip(item) { return `<span class="item-status">${esc(STATUS_LABEL[item.status])}</span>`; }
@@ -2098,17 +2106,19 @@ function composerHtml(listId) {
   if (parsed.listId) bits.push(`<span class="pv">${esc(listById(parsed.listId).name)}</span>`);
   const top = !!ui.composer?.top;
   return `<form class="composer${top ? " is-top" : ""}" data-composer="1"><span class="composer-plus" aria-hidden="true">${icon("plus", 16)}</span>
-    <textarea data-keep="composer" data-focus-target="composer" data-autosize rows="2" placeholder="Add an Item" aria-label="${ui.composer && ui.composer.groupId ? `New Item in ${esc(ui.composer.groupLabel)}` : top ? `New first Item in ${esc(listById(listId).name)}` : `New Item in ${esc(listById(listId).name)}`}">${esc(text)}</textarea>
+    <textarea data-keep="composer" data-focus-target="composer" data-autosize rows="2" placeholder="${ui.route.view === "board" ? "Item title" : "Add an Item"}" aria-label="${ui.composer && ui.composer.groupId ? `New Item in ${esc(ui.composer.groupLabel)}` : top ? `New first Item in ${esc(listById(listId).name)}` : `New Item in ${esc(listById(listId).name)}`}">${esc(text)}</textarea>
     ${bits.length ? `<div class="composer-preview">${bits.join("")}</div>` : ""}
     <div class="composer-actions"><button type="button" class="td-btn td-btn-quiet" data-act="cancel-composer">Cancel</button><button type="button" class="td-btn td-btn-primary" data-act="submit-composer">Add</button></div>
   </form>`;
 }
 function listHeaderHtml(list, className) {
-  return `<header class="${className}">
+  // On the Board the header is the drag handle that reorders the lists, unless a field is open
+  const reorderable = className === "td-list-head" && ui.renamingList !== list.id && viewLists(list.projectId).length > 1;
+  return `<header class="${className}"${reorderable ? ` draggable="true" data-drag-id="${esc(list.id)}" data-drag-kind="list"` : ""}>
       ${ui.renamingList === list.id
         ? `<input class="td-list-name" data-keep="list-rename" data-focus-target="list-rename" data-id="${esc(list.id)}" value="${esc(list.name)}" aria-label="List name">`
         : `<span class="td-list-namewrap"><button type="button" class="td-list-name" data-act="rename-list" data-id="${esc(list.id)}" aria-label="${esc(list.name)}, rename List">${esc(list.name)}</button><button type="button" class="td-list-name-pencil" tabindex="-1" aria-hidden="true" data-act="rename-list" data-id="${esc(list.id)}">${icon("pencil", 13)}</button></span>`}
-      ${sectionHeadButtons(list)}
+      ${className === "list-section-head" ? sectionHeadButtons(list) : `<span class="td-list-count">${esc(countLabel(list))}</span>`}
       <button type="button" class="td-iconbtn" style="color:var(--ink-600)" data-menu-trigger="list" data-list="${esc(list.id)}" aria-label="List actions for ${esc(list.name)}" data-tip="List actions">${icon("ellipsis", 16)}</button>
     </header>`;
 }
@@ -2122,7 +2132,7 @@ function sectionHeadButtons(list) {
 function composerSlot(listId, top) {
   const open = ui.composer && ui.composer.listId === listId && !!ui.composer.top === top;
   if (open) return composerHtml(listId);
-  return top ? "" : `<button type="button" class="td-list-add" data-act="composer-open" data-list="${esc(listId)}">${icon("plus", 16)} Add an Item</button>`;
+  return top ? "" : `<button type="button" class="td-list-add" data-act="composer-open" data-list="${esc(listId)}">${icon("plus", 16)} Add Item</button>`;
 }
 function addListBox() {
   if (ui.addingList) {
@@ -2146,8 +2156,8 @@ function hiddenListsMenu() {
     + (hidden.length > 1 ? `<div class="menu-sep"></div>${menuItem("show-all-lists", "Show all", "eye")}` : "")
     + `<div class="menu-note">Hidden Lists and their Items are hidden for everyone in this Project.</div>`;
 }
-function emptyBlock(title, body, actions, ic) {
-  return `<div class="empty td-empty td-empty-chrome${ui.route.screen === "project" ? " is-flow" : ""}">${ic ? `<span class="td-empty-icon">${icon(ic, 22)}</span>` : ""}<p class="td-empty-title">${esc(title)}</p>${body ? `<p class="td-empty-hint">${esc(body)}</p>` : ""}<div class="td-empty-actions">${actions}</div></div>`;
+function emptyBlock(title, body, actions, ic, { cls = "", titleTag = "p" } = {}) {
+  return `<div class="empty${cls ? ` ${cls}` : ""} td-empty td-empty-chrome${ui.route.screen === "project" ? " is-flow" : ""}">${ic ? `<span class="td-empty-icon">${icon(ic, 22)}</span>` : ""}<${titleTag} class="td-empty-title">${esc(title)}</${titleTag}>${body ? `<p class="td-empty-hint">${esc(body)}</p>` : ""}<div class="td-empty-actions">${actions}</div></div>`;
 }
 /** What the List view shows when there is no List to draw (none yet, or all hidden) or the filters hide every Item. */
 function renderListEmpty() {
@@ -2155,12 +2165,12 @@ function renderListEmpty() {
   if (!lists.length) {
     const hidden = listsOf(ui.route.projectId).filter((l) => l.hidden);
     if (hidden.length) return emptyBlock(hidden.length === 1 ? `“${hidden[0].name}” is hidden` : `All ${hidden.length} lists are hidden`, "Hidden Lists keep their Items and are hidden for everyone in this Project. Show them again, or add a new List.", `<button type="button" class="td-btn td-btn-inverse" data-act="show-all-lists">${icon("eye", 16)} ${hidden.length === 1 ? "Show the List" : "Show all Lists"}</button>${ui.addingList ? addListBox() : `<button type="button" class="td-btn td-btn-quiet" data-act="start-add-list">Add a List</button>`}`, "eye-off");
-    return emptyBlock("No lists yet", "", `${ui.addingList ? addListBox() : `<button type="button" class="td-btn td-btn-inverse" data-act="start-add-list">${icon("plus", 16)} Add a List${prefs.suggestShortcuts ? '<span class="td-empty-kbd">Shift N</span>' : ""}</button>`}<button type="button" class="td-btn td-btn-quiet" data-act="starter-lists">Add To-do, Doing, Done</button>`, "list");
+    return emptyBlock("No Lists yet", "", `${ui.addingList ? addListBox() : `<button type="button" class="td-btn td-btn-inverse" data-act="start-add-list">${icon("plus", 16)} Add a List${prefs.suggestShortcuts ? '<span class="td-empty-kbd">Shift N</span>' : ""}</button>`}<button type="button" class="td-btn td-btn-quiet" data-act="starter-lists">Add To-do, Doing, Done</button>`, "list");
   }
   const ids = visibleIds();
   if (ui.filters.length && !ids.length) {
     const total = db.items.filter((i) => i.projectId === ui.route.projectId && !i.parentId && !i.archived).length;
-    return emptyBlock("No items match these filters", total ? `${total} item${total === 1 ? " is" : "s are"} hidden by the current filters.` : "Nothing in this Project matches.", `<button type="button" class="td-btn td-btn-inverse" data-act="clear-filters">${icon("x", 16)} Reset filters${prefs.suggestShortcuts ? '<span class="td-empty-kbd">X</span>' : ""}</button>`, "filter");
+    return emptyBlock("No Items match these filters", total ? `${total} item${total === 1 ? " is" : "s are"} hidden by the current filters.` : "Nothing in this Project matches.", `<button type="button" class="td-btn td-btn-inverse" data-act="clear-filters">${icon("x", 16)} Reset filters${prefs.suggestShortcuts ? '<span class="td-empty-kbd">X</span>' : ""}</button>`, "filter");
   }
   return "";
 }
@@ -2201,14 +2211,14 @@ function subRowDragAttrs(item) {
   if (ui.route.screen !== "project" || ui.route.view !== "list" || ui.route.itemId || listGrouped()) return "";
   return `data-sub-id="${esc(item.id)}" data-sub-parent="${esc(item.parentId)}" data-drag-kind="sub" data-drag-id="${esc(item.id)}" draggable="${!ui.selecting && ui.renamingItem?.id !== item.id}"`;
 }
-function rowHtml(item, sub, calendarDay) {
+function rowHtml(item, sub) {
   const labels = prefs.showLabels ? item.labelIds.map((id) => db.labels.find((l) => l.id === id)).filter(Boolean) : [];
-  return `<div class="td-list-row${sub ? " is-sub" : ""}${item.unread ? " is-unread" : ""}${ui.focusId === item.id ? " is-kb" : ""}" data-selected="${ui.selectedIds.includes(item.id)}"${sub && ui.selectedIds.includes(item.parentId) ? ' data-psel="true"' : ""} data-act="open-item" data-id="${esc(item.id)}" data-focus-item="${esc(item.id)}" ${sub ? subRowDragAttrs(item) : `data-drag-kind="item" data-drag-id="${esc(item.id)}" draggable="${!ui.selecting && ui.renamingItem?.id !== item.id}" ${calendarDay ? `data-cal-grab-start="${calendarDay}" data-cal-grab-end="${calendarDay}"` : ""}`}${rowTabAttr(item)}>
+  return `<div class="td-list-row${sub ? " is-sub" : ""}${item.unread ? " is-unread" : ""}${ui.focusId === item.id ? " is-kb" : ""}" data-selected="${ui.selectedIds.includes(item.id)}"${sub && ui.selectedIds.includes(item.parentId) ? ' data-psel="true"' : ""} data-act="open-item" data-id="${esc(item.id)}" data-focus-item="${esc(item.id)}" ${sub ? subRowDragAttrs(item) : `data-drag-kind="item" data-drag-id="${esc(item.id)}" draggable="${!ui.selecting && ui.renamingItem?.id !== item.id}"`}${rowTabAttr(item)}>
     ${selectionButton(item)}
-    <button type="button" class="check"${rowCheckTab(item)} data-act="toggle-done" data-id="${esc(item.id)}" aria-pressed="${item.done ? "true" : "false"}" aria-label="${item.done ? "Mark open" : "Mark done"}">${item.done ? icon("check", 12) : ""}</button>
+    ${item.inbox && !sub ? `<button type="button" class="td-list-row-read"${item.unread ? ' data-unread="true"' : ""}${rowCheckTab(item)} data-act="toggle-read" data-id="${esc(item.id)}" title="${item.unread ? "Mark as read" : "Mark as unread"}" aria-label="${item.unread ? "Unread: mark as read" : "Mark as unread"}"></button>` : ""}<button type="button" class="check"${rowCheckTab(item)} data-act="toggle-done" data-id="${esc(item.id)}" aria-pressed="${item.done ? "true" : "false"}" aria-label="${item.done ? "Mark open" : "Mark done"}">${item.done ? icon("check", 12) : ""}</button>
     ${item.inbox && !sub ? inboxFrom(item) : ""}<div class="row-main">
       ${rowTitleHtml(item)}
-      <span class="row-meta">${!calendarDay && !sub && statusShown(item, false) ? statusChip(item) : ""}${labels.length ? `<span class="row-labels">${labels.map(labelChip).join("")}</span>` : ""}${blockedBadge(item, "row-badge")}${duePill(item)}${item.repeat ? repeatBadge(item, "row-badge") : ""}${item.priority ? `<span class="prio" style="--c:${PRIO_COLOR[item.priority]}">${icon("flag", 14)} ${esc(PRIO_LABEL[item.priority])}</span>` : ""}${peopleStack(item.assigneeIds)}${item.attachments?.length ? attachmentBadge(item, "row-badge") : ""}</span>${prefs.showIds && !item.inbox && ui.route.screen !== "inbox" ? rowKeyButton(item) : ""}
+      <span class="row-meta">${!sub && statusShown(item) ? statusChip(item) : ""}${labels.length ? `<span class="row-labels">${labels.map(labelChip).join("")}</span>` : ""}${blockedBadge(item, "row-badge")}${duePill(item)}${item.repeat ? repeatBadge(item, "row-badge") : ""}${item.priority ? `<span class="prio" style="--c:${PRIO_COLOR[item.priority]}">${icon("flag", 14)} ${esc(PRIO_LABEL[item.priority])}</span>` : ""}${peopleStack(item.assigneeIds)}${item.attachments?.length ? attachmentBadge(item, "row-badge") : ""}</span>${prefs.showIds && !item.inbox && ui.route.screen !== "inbox" ? rowKeyButton(item) : ""}
     </div>${item.inbox && !sub ? inboxRowEnd(item) : ""}
   </div>`;
 }
@@ -2236,6 +2246,7 @@ function aboutKeyCh(items) {
   return Math.ceil(10 * Math.max(0, ...items.map((item) => { const about = aboutItem(item); return about ? width(itemKey(about)) : 0; }))) / 10;
 }
 function renderList() {
+  if (ui.route.view === "board") return renderBoard();
   const lists = viewLists(ui.route.projectId);
   if (!lists.length) return renderListEmpty();
   const ids = visibleIds();
@@ -2266,8 +2277,8 @@ function renderList() {
 var rowRoving = null;
 function rowTabAttr(item) { return rowRoving === item.id ? ' tabindex="0"' : ' tabindex="-1"'; }
 function rowCheckTab(item) { return rowRoving != null && rowRoving !== item.id ? ' tabindex="-1"' : ""; }
-function itemRowsHtml(item, calendarDay) {
-  return rowHtml(item, false, calendarDay) + subitems(item.id).map((sub) => rowHtml(sub, true)).join("");
+function itemRowsHtml(item) {
+  return rowHtml(item, false) + subitems(item.id).map((sub) => rowHtml(sub, true)).join("");
 }
 // ---- Group by in List view ------------------------------------------------------------
 // Sort ends with a "Group Items by" disclosure (List view only): None · Status · Priority · Assignee · Label · Due. A group replaces the
@@ -2502,7 +2513,7 @@ function groupSection(g, shut) {
   const open = ui.composer && ui.composer.groupId === g.id;
   const canAdd = !!groupPreset(ui.group, g.id);
   const add = canAdd ? `<button type="button" class="td-list-addbtn" data-act="group-add" data-group="${esc(g.id)}" data-tip="${open ? "Hide add row" : "Add an Item"}" aria-label="Add an Item to ${esc(g.label)}" aria-pressed="${!!open}">${icon("plus", 14)}</button>` : "";
-  const body = shut ? "" : `${open ? composerHtml(ui.composer.listId) : ""}${g.items.map((item) => itemRowsHtml(item)).join("")}${g.items.length ? "" : '<div class="td-list-section-empty">No items</div>'}`;
+  const body = shut ? "" : `${open ? composerHtml(ui.composer.listId) : ""}${g.items.map((item) => itemRowsHtml(item)).join("")}${g.items.length ? "" : '<div class="td-list-section-empty">No Items</div>'}`;
   return `<section class="list-section is-group" data-group-id="${esc(g.id)}" aria-label="${esc(g.label)}"${shut ? ' data-collapsed="true"' : ""}>
     <header class="list-section-head">${groupLead(g)}<span class="td-list-name">${esc(g.label)}</span>
       <span class="list-section-actions">${add}<span class="td-list-count">${g.items.length}</span><button type="button" class="td-list-chevron" data-act="toggle-group" data-group="${esc(g.id)}" aria-expanded="${!shut}" aria-label="${shut ? "Expand" : "Collapse"} ${esc(g.label)}">${icon("chevron-down", 14)}</button></span>
@@ -2526,6 +2537,7 @@ function focusColumns() {
   return viewLists(ui.route.projectId).filter((l) => !shut.includes(l.id)).map((l) => sortedItems(topItems(l.id).filter(isVisible)).map((i) => i.id));
 }
 function selectionIds() {
+  if (ui.route.screen === "project" && ui.route.view === "calendar") return calendarSelectionIds();
   return ui.route.screen === "project" && ui.route.view === "list" ? [...new Set(focusColumns().flat())] : visibleIds();
 }
 // Inbox: who a notification came from, an unread count, Mark all read, R / Shift+R, and the empty state.
@@ -2547,8 +2559,13 @@ function markAllInboxRead() {
   if (!n) return;
   commit(() => { inboxUnread().forEach((i) => { i.unread = false; }); }, "Marked all read");
 }
-function inboxAction(name) {
+function inboxAction(name, el) {
   if (name === "mark-all-read") { markAllInboxRead(); return true; }
+  if (name === "toggle-read") {
+    const item = itemById(el?.dataset.id);
+    if (item) commit(() => { item.unread = !item.unread; }, item.unread ? "Marked read" : "Marked unread", { quiet: true });
+    return true;
+  }
   return false;
 }
 function inboxKey(e) {
@@ -2575,7 +2592,7 @@ function renderInbox() {
     : addRow;
   const body = items.length ? items.map((item) => itemRowsHtml(item)).join("")
     : emptyState({ surface: "card", compact: true, icon: "inbox", title: "Your Inbox is empty", hint: "Capture anything here. When it has a home, open it and choose Move to Project, or drag it onto a Project in the sidebar." });
-  return `<div class="td-inbox" data-scroll="inbox" style="--td-about-ch:${aboutKeyCh(items)}"><div class="td-inbox-inner"><div class="td-table-head"><h1 class="screen-title">Inbox</h1>${unread ? `<button type="button" class="td-btn td-btn-quiet td-inbox-readall" data-act="mark-all-read">Mark all read</button>` : ""}<span class="td-inbox-actions"><button type="button" class="td-list-addbtn" data-act="inbox-add-top" data-tip="${top ? "Hide add row" : "Add an Item"}" aria-label="Add an Item at the top of Inbox" aria-pressed="${top}">${icon("plus", 14)}</button></span></div><div class="panel">${top ? composer : ""}${body}${top ? addRow : composer}</div></div></div>`;
+  return `<div class="td-inbox" data-scroll="inbox" style="--td-about-ch:${aboutKeyCh(items)}"><div class="td-inbox-inner"><div class="td-table-head"><h1 class="screen-title">Inbox</h1>${unread ? `<button type="button" class="td-btn td-btn-quiet td-inbox-readall" data-act="mark-all-read">Mark all read</button>` : items.length ? `<span class="td-inbox-readall td-inbox-allread" role="status">All read</span>` : ""}<span class="td-inbox-actions"><button type="button" class="td-list-addbtn" data-act="inbox-add-top" data-tip="${top ? "Hide add row" : "Add an Item"}" aria-label="Add an Item at the top of Inbox" aria-pressed="${top}">${icon("plus", 14)}</button></span></div><div class="panel">${top ? composer : ""}${body}${top ? addRow : composer}</div></div></div>`;
 }
 function projectStats(id) {
   const items = db.items.filter((i) => i.projectId === id && !i.parentId && !i.archived && !i.inbox);
@@ -2834,7 +2851,7 @@ function isTimeZone(zone) { try { new Intl.DateTimeFormat("en", { timeZone: zone
 function loadSettingsPrefs(raw) {
   if (raw.timeZone === null || (typeof raw.timeZone === "string" && isTimeZone(raw.timeZone))) prefs.timeZone = raw.timeZone;
   if (typeof raw.defaultDestination === "string") prefs.defaultDestination = raw.defaultDestination;
-  ["notifyMentions", "notifyAssignments", "notifyWatched"].forEach((k) => { if (typeof raw[k] === "boolean") prefs[k] = raw[k]; });
+  Object.keys(SETTINGS_PREF_DEFAULTS).filter((k) => typeof SETTINGS_PREF_DEFAULTS[k] === "boolean").forEach((k) => { if (typeof raw[k] === "boolean") prefs[k] = raw[k]; });
 }
 // "Now" on the wall clock of the chosen time zone (the device's when none is picked): Today, overdue and the calendar follow it.
 function nowInZone() {
@@ -2913,7 +2930,7 @@ function settingsDataGroups() {
       srow("importFile", "Import", "Markdown (Embridge), a Trello board, a CSV or a Todoi account JSON export. You review everything before it lands", `<button type="button" class="td-btn td-btn-quiet" data-act="open-import">Import…</button>`),
       srow("archiveTrash", "Archive and Trash", `${removed.archive.length} archived · ${removed.trash.length} in the Trash`, `<button type="button" class="td-btn td-btn-quiet" data-act="nav" data-screen="archive">Open</button>`),
     ] },
-    { id: "offline", title: "This device", heading: "This device", rows: [
+    { id: "offline", title: "Storage", heading: "This device", rows: [
       srow("storage", "Workspace", "Saved in this browser's storage, so it survives a reload. Nothing is sent anywhere", `<span class="settings-status">Local</span>`),
       srow("resetData", "Reset demo data", "Replace the workspace in this browser with the sample New Project. Appearance stays as you set it", `<button type="button" class="td-btn td-btn-danger" data-act="reset-data">Reset</button>`),
     ] },
@@ -2983,7 +3000,7 @@ function settingsAppearanceGroups() {
       srow("apCheckedMove", "Checked Items move to Done", "A Project setting. Set it per Project on the Projects page", `<button type="button" class="td-btn td-btn-quiet" data-act="open-checked-move">Projects</button>`),
     ] },
     { id: "sidebarOrder", title: "Sidebar order", rows: [
-      srow("apSidebarOrder", "Groups, Projects and pages", "Drag a row by its handle or use the arrows; the sidebar follows. A Project moved to another Group gets its Item keys", '<button type="button" class="td-btn td-btn-quiet" data-act="reset-sidebar-order">Reset</button>', { body: renderSidebarOrderList() }),
+      srow("apSidebarOrder", "Groups, Projects and pages", "Drag a row by its handle or use the arrows; the sidebar follows. A Project moved to another group gets its Item keys", '<button type="button" class="td-btn td-btn-quiet" data-act="reset-sidebar-order">Reset</button>', { body: renderSidebarOrderList() }),
     ] },
     { id: "chrome", title: "Chrome", rows: [
       srow("apSidebar", "Sidebar on left side", "The rail docks right by default", switchButton(`data-act="set-side" data-value="${prefs.sidebarLeft ? "right" : "left"}"`, "Sidebar on left side", prefs.sidebarLeft)),
@@ -3166,7 +3183,7 @@ function settingsAction(name, el) {
     else ask({ title: `Delete the label ${quote(l.name)}?`, body: `It's on ${plural(n, "item")}, and comes off ${n === 1 ? "it" : "them"}. Undo puts it back.`, yes: "Delete label", danger: true, run() { removeSettingsLabel(l, n); } });
     return true;
   }
-  return archiveAction(name, el) || inboxAction(name);
+  return archiveAction(name, el) || inboxAction(name, el);
 }
 // Settings selects, from the document's change handler; true when handled.
 function settingsChange(el) {
@@ -3242,10 +3259,10 @@ function hashForW7(r) {
 const DOC_TOPICS = ["Basics", "Your data"];
 const DOC_ARTICLES = [
   { id: "how-todoi-works", topic: "Basics", title: "How todoi works", description: "Projects, views, Items, search and your data.", next: "quick-add", body: `
-    <h2>Groups, Projects, Lists, Items</h2>
-    <p>A <strong>Project Group</strong> holds Projects. A <strong>Project</strong> holds Lists, and a <strong>List</strong> holds Items. Every Item has a short key such as <code>PRO-1</code>. Items you capture without a Project land in your <a href="#/docs/inbox"><strong>Inbox</strong></a>.</p>
+    <h2>Project groups, Projects, Lists, Items</h2>
+    <p>A <strong>Project group</strong> holds Projects. A <strong>Project</strong> holds Lists, and a <strong>List</strong> holds Items. Every Item has a short key such as <code>PRO-1</code>. Items you capture without a Project land in your <a href="#/docs/inbox"><strong>Inbox</strong></a>.</p>
     <h2>Views</h2>
-    <p>A Project shows as a <strong>List</strong>. Filters and sorts can be kept as a saved view. The URL keeps all of it, so a copied link opens what you see. More in <a href="#/docs/views-and-filters">Views, filters and saved views</a>.</p>
+    <p>A Project shows as a <strong>List</strong>, a <strong>Board</strong> or a <strong>Calendar</strong>. Filters and sorts can be kept as a saved view. The URL keeps all of it, so a copied link opens what you see. More in <a href="#/docs/views-and-filters">Views, filters and saved views</a>.</p>
     <h2>Add and edit Items</h2>
     <ul>
       <li>Press <kbd>N</kbd> to add an Item. Type <code>#label @name !high due fri &gt;Doing</code> in the title to set those properties as you add it: see <a href="#/docs/quick-add">Quick add</a>.</li>
@@ -3293,9 +3310,13 @@ const DOC_ARTICLES = [
       <li>In the <a href="#/docs/inbox">Inbox</a>, quick add reads priority and due date. Labels, assignees and Lists belong to a Project, so set them once the Item is in one.</li>
       <li><strong>New Item</strong> in the top bar's <strong>+</strong> menu opens the field in the <strong>Default destination</strong> from Settings › General: the current Project, the Inbox or a Project you pick.</li>
     </ul>` },
-  { id: "views-and-filters", topic: "Basics", title: "Views, filters and saved views", description: "See a Project as a List, narrow it down, and keep the result for next time.", next: "attachments-and-covers", body: `
-    <p>A Project opens as a List: Lists as sections, Items as rows. This version has the List view only. Filters narrow it down, sort puts it in order, and a saved view keeps that setup for next time.</p>
+  { id: "views-and-filters", topic: "Basics", title: "Views, filters and saved views", description: "See a Project as a List, a Board or a Calendar, narrow it down, and keep the result for next time.", next: "attachments-and-covers", body: `
+    <p>A Project opens as a List (Lists as sections, Items as rows) or as a Board (Lists as columns, Items as cards). The List, Board and Calendar buttons in the toolbar switch between them (the Calendar is described below), and the choice is kept for that Project in this browser; a Project's settings can set which one it opens in. Filters narrow it down, sort puts it in order, and a saved view keeps that setup for next time.</p>
+    <p>On a Board, drag a card to another column or press <kbd>G</kbd> then <kbd>B</kbd> for the Board and <kbd>G</kbd> then <kbd>L</kbd> for the List (<kbd>G</kbd> then <kbd>C</kbd> opens the Calendar). A column's header drags to reorder the Lists. Grouping and Row dividers belong to the List view.</p>
     <p>On a phone-sized window, <strong>Appearance</strong>, <strong>Members</strong> and <strong>Share</strong> fold into a <strong>⋯</strong> menu, and Filter and Sort stay in the toolbar.</p>
+    <h2>Calendar</h2>
+    <p>The Calendar puts Items on their due date. An Item with a start and a due date is a bar across those days. Pick <strong>Day</strong>, <strong>Week</strong>, <strong>Month</strong> or <strong>Year</strong>, step with the arrows (<kbd>PageUp</kbd> and <kbd>PageDown</kbd>), or jump with <strong>Today</strong>. Today, the weekday columns and the dates follow the time zone, Week starts on and Date format in Settings.</p>
+    <p>Drag an Item to another day to reschedule it (one Undo step); a bar keeps its length. <strong>No date</strong> lists the open Items without a due date: drag one onto a day to set it, or drag an Item there to clear its date. Double-click a day, or use its <strong>+</strong>, to add an Item on it. Each Project remembers its view and period. Export view writes the dated Items of the period you see.</p>
     <h2>Filter</h2>
     <ol><li>Press <kbd>F</kbd>, or click <strong>Filter</strong>.</li><li>Tick the values you want to see.</li></ol>
     <p>Two values of the same kind widen the result: High or Urgent. Values of different kinds narrow it: High and assigned to Maya. Under <strong>Relations</strong>, <strong>Blocked</strong> shows the Items that wait on another one. To clear the filters, press <kbd>X</kbd>, or click <strong>Clear all</strong> in the menu.</p>
@@ -3448,9 +3469,10 @@ const DOC_ARTICLES = [
     <table class="docs-table"><tbody>
       <tr><td><kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>K</kbd></td><td>Command palette — jump to an Item or run a command. Type <code>&gt;</code> to list every command</td></tr>
       <tr><td><kbd>/</kbd></td><td>Focus search</td></tr>
-      <tr><td><kbd>G</kbd> then <kbd>I</kbd> · <kbd>P</kbd> · <kbd>G</kbd></td><td>Inbox, Projects or Project Groups</td></tr>
+      <tr><td><kbd>G</kbd> then <kbd>I</kbd> · <kbd>P</kbd> · <kbd>G</kbd></td><td>Inbox, Projects or Project groups</td></tr>
       <tr><td><kbd>G</kbd> then <kbd>A</kbd> · <kbd>S</kbd></td><td>Archive or Settings</td></tr>
       <tr><td><kbd>G</kbd> then <kbd>↑</kbd> or <kbd>↓</kbd></td><td>Previous or next Project in the sidebar</td></tr>
+      <tr><td><kbd>G</kbd> then <kbd>L</kbd> · <kbd>B</kbd> · <kbd>C</kbd></td><td>List, Board or Calendar view</td></tr>
     </tbody></table>
     <p>The <a href="#/docs/undo-archive-trash">Trash</a> is a tab of the Archive page. To open it directly, run <strong>Go to Trash</strong> in the command palette.</p>
     <h2>Filter and move around</h2>
@@ -3502,7 +3524,7 @@ const DOC_ARTICLES = [
       <li>Lists, Comments and attachments don't go to the Trash. A deleted one comes back only with <strong>Undo</strong>.</li>
       <li>Deleting a List that has Items asks whether to move them to another List or delete them too. Deleted with their List, its Items go to the Trash.</li>
       <li>Deleting a Project takes everything in it to the Trash with it.</li>
-      <li>Deleting a Project Group sends its Projects to the Trash. <strong>Undo</strong> brings everything back, and restoring one of those Projects from the Trash brings its Project Group back too.</li>
+      <li>Deleting a Project group sends its Projects to the Trash. <strong>Undo</strong> brings everything back, and restoring one of those Projects from the Trash brings its Project group back too.</li>
       <li>The message after a delete counts the Subitems that went along. <strong>Undo</strong> brings an Item's Subitems back with it.</li>
     </ul>` },
   { id: "import-and-export", topic: "Your data", title: "Import and export", description: "Bring Items in from Markdown, Trello or CSV, and take a view or a Project out as PDF or CSV.", next: null, body: `
@@ -3518,7 +3540,7 @@ const DOC_ARTICLES = [
       <li>Click <strong>Share</strong> › <strong>Import…</strong> in a Project, or <strong>Import…</strong> in Settings › Import &amp; export.</li>
       <li>Choose the format: Markdown, Trello, CSV or a Todoi account JSON export.</li>
       <li>Choose the file, or paste its contents, and click <strong>Review import</strong>.</li>
-      <li>Check the counts and warnings, and set the Project's name and Project Group.</li>
+      <li>Check the counts and warnings, and set the Project's name and Project group.</li>
       <li>Click <strong>Create Project</strong>.</li>
     </ol>
     <table class="docs-table"><thead><tr><th>Format</th><th>What comes in</th></tr></thead><tbody>
@@ -3592,7 +3614,7 @@ function missingItemCheck(route) {
 }
 // ───── The Search page: titles, descriptions and Comments, with where each result matched ─────
 const SEARCH_PAGE_SIZE = 20, SEARCH_MIN_QUERY = 2;
-const SEARCH_FIELDS = { title: ["Title", "type"], description: ["Description", "align-left"], comment: ["Comment", "message"] };
+const SEARCH_FIELDS = { title: "Title", description: "Description", comment: "Comment" };
 Object.assign(ui, { sp: { q: "", project: "", status: "", assignee: "", archived: false, shown: SEARCH_PAGE_SIZE } });
 function searchPlainText(md) {
   return String(md || "").replace(/^\s*```.*$/gm, "").replace(/^\s{0,3}#{1,6}\s+/gm, "").replace(/^\s*>\s?/gm, "")
@@ -3655,13 +3677,13 @@ function searchPageHits() {
 }
 function searchResultHtml(r, q, cur) {
   const { item, match } = r;
-  const [label, ic] = SEARCH_FIELDS[match.field];
+  const label = SEARCH_FIELDS[match.field];
   const list = item.listId ? listById(item.listId) : null, project = item.projectId ? projectById(item.projectId) : null;
   const where = item.parentId ? `Subitem of ${(itemById(item.parentId) || {}).title || ""}` : [item.inbox ? "Inbox" : project && project.name, list && list.name].filter(Boolean).join(" › ");
   const title = match.field === "title" ? snippetHtml(item.title, q, 1e4, 1e4) : esc(item.title);
   return `<div role="listitem" class="td-search-item"><button type="button" class="td-search-row" tabindex="${cur ? 0 : -1}" data-act="open-result" data-id="${esc(item.id)}"${item.archived ? ' data-archived="true"' : ""}${item.done ? ' data-done="true"' : ""}>
     <span class="td-search-line">${prefs.showIds && !item.inbox ? `<span class="td-search-key">${esc(itemKey(item))}</span>` : ""}<span class="td-search-title">${title}</span>${item.archived ? '<span class="td-search-badge">Archived</span>' : ""}<span class="td-search-meta">${esc(where)}</span></span>
-    <span class="td-search-line td-search-match"><span class="td-search-where">${icon(ic, 12)}${esc(label)}${match.field === "comment" && match.author ? ` · ${esc(match.author)}` : ""}${r.more ? ` · +${r.more} more` : ""}</span>${match.field !== "title" && match.text ? `<span class="td-search-snippet">${snippetHtml(match.text, q)}</span>` : ""}</span></button></div>`;
+    <span class="td-search-line td-search-match"><span class="td-search-where">${esc(label)}${match.field === "comment" && match.author ? ` · ${esc(match.author)}` : ""}${r.more ? ` · +${r.more} more` : ""}</span>${match.field !== "title" && match.text ? `<span class="td-search-snippet">${snippetHtml(match.text, q)}</span>` : ""}</span></button></div>`;
 }
 function searchSelect(key, label, ic, value, options) {
   return `<label class="td-search-select">${icon(ic, 14)}<span class="sr-only">${esc(label)}</span><span class="settings-select"><select data-keep="${key}" aria-label="${esc(label)}">${options.map(([v, name]) => `<option value="${esc(v)}" ${v === value ? "selected" : ""}>${esc(name)}</option>`).join("")}</select>${icon("chevron-down", 14)}</span></label>`;
@@ -3674,7 +3696,7 @@ function renderSearchPage() {
   const active = (sp.project ? 1 : 0) + (sp.status ? 1 : 0) + (sp.assignee ? 1 : 0) + (sp.archived ? 1 : 0);
   const countLine = !q || short ? "" : !hits.length ? "No results" : more > 0 ? `Showing ${shown.length} of ${hits.length} results` : `${hits.length} ${hits.length === 1 ? "result" : "results"}`;
   // The page's empty states (glyph, 500 title, hint, one outlined button), centred like the List view's
-  const empty = (title, hint, action, ic) => emptyBlock(title, hint, action || "", ic).replace('class="empty td-empty', 'class="empty td-search-empty td-empty').replace('<p class="td-empty-title">', '<h2 class="td-empty-title">').replace(/(<h2 class="td-empty-title">.*?)<\/p>/, "$1</h2>");
+  const empty = (title, hint, action, ic) => emptyBlock(title, hint, action || "", ic, { cls: "td-search-empty", titleTag: "h2" });
   let body;
   if (!q || short) body = empty("Search Items", short ? `Type at least ${SEARCH_MIN_QUERY} characters.` : "Finds words in titles, descriptions and Comments, in every Project you can open.", "", "search");
   else if (!hits.length) {
@@ -3693,7 +3715,385 @@ function renderSearchPage() {
     <div class="td-search-body">${body}</div></div></div>`;
 }
 function syncSearchHash() { history.replaceState({ td: true }, "", ui.sp.q ? `#/search?q=${encodeURIComponent(ui.sp.q)}` : "#/search"); }
-function renderProjectView() { return renderList(); }
+// ===== Calendar view: periods Day · Week · Month · Year, items on their due date (start–due ranges as bars), a "No date" tray, dragging to reschedule =====
+// The Board and Calendar views in one block: the hooks elsewhere are single lines (renderProjectView,
+// subnav, hashFor/readRoute, go, render, onAction, onKey, dragCue/dropDrag, selectionIds, the change listener).
+const CALENDAR_PERIODS = ["day", "week", "month", "year"];
+const PROJECT_VIEWS_KEY = "td-static-project-views-v1";
+Object.assign(ui, { calDate: null, calPeriod: "month", calFocus: null, calTray: null });
+// The Calendar period a Project was left in, kept per Project in this browser ({ period }; the view itself is prefs.projectViews).
+function readProjectViews() { try { const v = JSON.parse(localStorage.getItem(PROJECT_VIEWS_KEY) || "{}"); return v && typeof v === "object" ? v : {}; } catch { return {}; } }
+function rememberCalendarPeriod(projectId, period) {
+  if (!projectId || !CALENDAR_PERIODS.includes(period)) return;
+  const all = readProjectViews();
+  if (all[projectId]?.period === period && !("view" in all[projectId])) return;
+  all[projectId] = { period };
+  try { localStorage.setItem(PROJECT_VIEWS_KEY, JSON.stringify(all)); } catch { /* the choice lives for this page */ }
+}
+function projectViewChoice(projectId) {
+  const saved = readProjectViews()[projectId];
+  return { view: boardOpenView(projectById(projectId)), period: saved && CALENDAR_PERIODS.includes(saved.period) ? saved.period : "month" };
+}
+/** A route that asks for the "last view" opens the Project in the view it was left in. */
+function routeWithProjectView(next) {
+  if (next && next.screen === "project" && next.projectId && !next.itemId && next.view === ui.lastView) {
+    const saved = projectViewChoice(next.projectId);
+    if (saved.view === "calendar") ui.calPeriod = saved.period;
+    return { ...next, view: saved.view };
+  }
+  return next;
+}
+function weekStart(iso) { return addDays(iso, -((dateObject(iso).getDay() - prefs.weekStart + 7) % 7)); }
+function calendarDate() { return ui.calDate || todayIso(); }
+function isDateRange(item) { return !!item.start && !!item.due && item.start < item.due; }
+function coversDate(item, date) { return !!item.due && (isDateRange(item) ? item.start <= date && date <= item.due : item.due === date); }
+function calMonthCells(ym) {
+  const [y, m] = ym.split("-").map(Number);
+  const lead = (new Date(y, m - 1, 1).getDay() - prefs.weekStart + 7) % 7;
+  const cells = [];
+  for (let i = 0; i < lead; i++) cells.push(null);
+  for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) cells.push(fmtDate(new Date(y, m - 1, d)));
+  while (cells.length % 7) cells.push(null);
+  return cells;
+}
+function shiftCalendar(direction, focus) {
+  const date = calendarDate();
+  const focusedMonth = document.activeElement?.dataset.act === "cal-month" ? document.activeElement.dataset.date.slice(5, 7) : null;
+  if (ui.calPeriod === "day" || ui.calPeriod === "week") ui.calDate = addDays(date, direction * (ui.calPeriod === "week" ? 7 : 1));
+  else {
+    const targetMonth = shiftMonth(date.slice(0, 7), direction * (ui.calPeriod === "year" ? 12 : 1));
+    const [y, m] = targetMonth.split("-").map(Number);
+    ui.calDate = `${targetMonth}-${String(Math.min(Number(date.slice(8)), new Date(y, m, 0).getDate())).padStart(2, "0")}`;
+  }
+  ui.calFocus = focus ? ui.calDate : null;
+  if (focus) autofocus = `cal-${ui.calDate}`;
+  else if (focusedMonth) autofocus = `cal-month-${ui.calDate.slice(0, 4)}-${focusedMonth}`;
+  render();
+}
+function setCalendarPeriod(period) {
+  ui.calPeriod = period;
+  ui.calFocus = null;
+  rememberCalendarPeriod(ui.route.projectId, period);
+  render();
+}
+/** Dated top-level Items of the Lists in view (the filters apply). */
+function calendarItems() {
+  if (ui.route.screen !== "project") return [];
+  const lists = new Set(viewLists(ui.route.projectId).map((list) => list.id));
+  return sortedItems(db.items.filter((item) => lists.has(item.listId) && !item.parentId && !item.archived && !item.inbox && item.due && isVisible(item)));
+}
+/** What a selection or an export of the Calendar covers: the dated Items that land in the period shown. */
+function calendarSelectionIds() {
+  const date = calendarDate();
+  let start = date, end = date;
+  if (ui.calPeriod === "year") { start = `${date.slice(0, 4)}-01-01`; end = `${date.slice(0, 4)}-12-31`; }
+  else if (ui.calPeriod !== "day") {
+    const weeks = calendarWeeks(date);
+    start = weeks[0][0]; end = weeks.at(-1)[6];
+  }
+  return calendarItems().filter((item) => (isDateRange(item) ? item.start : item.due) <= end && item.due >= start).map((item) => item.id);
+}
+function calendarWeeks(date) {
+  const month = date.slice(0, 7);
+  const first = ui.calPeriod === "week" ? date : `${month}-01`;
+  const weeks = [];
+  let start = weekStart(first);
+  do {
+    weeks.push(Array.from({ length: 7 }, (_, i) => addDays(start, i)));
+    start = addDays(start, 7);
+  } while (ui.calPeriod === "month" && start.slice(0, 7) <= month);
+  return weeks;
+}
+function calendarSpans(items, days) {
+  const placements = [];
+  const lanes = [];
+  const spans = items.filter((item) => isDateRange(item) && item.start <= days[6] && item.due >= days[0])
+    .sort((a, b) => daysBetween(b.start, b.due) - daysBetween(a.start, a.due) || a.id.localeCompare(b.id));
+  for (const item of spans) {
+    const start = item.start < days[0] ? days[0] : item.start;
+    const end = item.due > days[6] ? days[6] : item.due;
+    let lane = 0;
+    while (lanes[lane]?.some((span) => !(end < span.start || start > span.end))) lane++;
+    const span = { item, start, end, lane };
+    (lanes[lane] || (lanes[lane] = [])).push(span);
+    placements.push(span);
+  }
+  return placements;
+}
+function calendarChip(item, start, end, style) {
+  const span = isDateRange(item);
+  const range = span ? `${formatDate(item.start)} – ${formatDate(item.due)}` : formatDate(item.due);
+  // A timed Item leads with its time; the key follows the title (it gives way to the title in a narrow day, and stays in the tooltip)
+  const time = !span && item.time ? formatTime(item.time) : "";
+  const tip = span ? `${item.title} · ${range}` : [time, item.title, itemKey(item)].filter(Boolean).join(" · ");
+  const inner = span ? esc(item.title)
+    : `${time ? `<span class="cal-chip-time">${esc(time)}</span>` : ""}<span class="cal-chip-title">${esc(item.title)}</span>${prefs.showIds ? `<span class="cal-chip-key">${esc(itemKey(item))}</span>` : ""}`;
+  return `<button type="button" class="cal-chip${span ? ` cal-span${item.start < start ? " is-l" : ""}${item.due > end ? " is-r" : ""}` : ""}${item.done ? " is-done" : ""}${!span && !item.done && dueState(item) === "overdue" ? " is-over" : ""}" data-selected="${ui.selectedIds.includes(item.id)}"
+    data-act="open-item" data-id="${esc(item.id)}" data-drag-kind="item" data-drag-id="${esc(item.id)}" data-cal-grab-start="${start}" data-cal-grab-end="${end}" draggable="${!ui.selecting}" ${style ? `style="${style}"` : ""} title="${esc(tip)}">${!span && !item.done && dueState(item) === "overdue" ? icon("clock", 11) : ""}${inner}</button>`;
+}
+// A day lists its chips overdue → open → done, and within each, Items without a time first, then the timed ones in time order.
+function calendarRank(item) { return item.done ? 2 : item.due < todayIso() ? 0 : 1; }
+function calendarDayOrder(items) {
+  return items.map((item, i) => ({ item, i })).sort((a, b) => calendarRank(a.item) - calendarRank(b.item) || (a.item.time || "").localeCompare(b.item.time || "") || a.i - b.i).map((x) => x.item);
+}
+// The day a range bar was grabbed on (a bar spans several days: the drop moves the whole range by the distance from that day)
+function calendarChipDate(el, x) {
+  const start = el.dataset.calGrabStart;
+  const r = el.getBoundingClientRect();
+  const count = daysBetween(start, el.dataset.calGrabEnd) + 1;
+  const offset = Math.max(0, Math.min(count - 1, Math.floor((x - r.left) / r.width * count)));
+  return addDays(start, offset);
+}
+function calendarDropDate(target, x) {
+  const day = target.closest("[data-drop-day]");
+  if (day) return day.dataset.dropDay;
+  const chip = target.closest("[data-cal-grab-start]");
+  return chip ? calendarChipDate(chip, x) : null;
+}
+// In the month grid the day cell is the one Tab stop (its number, + and "more" are pointer-only): tab = "-1" there.
+function calendarDayButton(iso, className, tab) {
+  const label = className === "cal-num" && iso.slice(8) === "01" ? `${MONTHS[Number(iso.slice(5, 7)) - 1]} 1` : Number(iso.slice(8));
+  return `<button type="button" class="${className}"${tab ? ` tabindex="${tab}"` : ""} data-act="cal-day" data-date="${iso}" aria-label="Open ${Number(iso.slice(8))} ${MONTH_FULL[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}">${label}</button>`;
+}
+function calendarWeekHtml(days, items, date, weekCount) {
+  const placements = calendarSpans(items, days);
+  const lanes = placements.length ? Math.max(...placements.map((span) => span.lane)) + 1 : 0;
+  const focus = ui.calFocus || date;
+  const cells = days.map((iso, column) => {
+    const singles = calendarDayOrder(items.filter((item) => !isDateRange(item) && item.due === iso));
+    return `<div class="cal-day${iso === todayIso() ? " is-today" : ""}${ui.calPeriod === "month" && iso.slice(0, 7) !== date.slice(0, 7) ? " is-out" : ""}" role="group" aria-label="${esc(dateObject(iso).toLocaleDateString("en-US", { dateStyle: "full" }))}"
+      data-calendar-date="${iso}" data-focus-target="cal-${iso}" data-drop-day="${iso}" data-act="cal-select" data-date="${iso}" tabindex="${iso === focus ? "0" : "-1"}" style="grid-column:${column + 1};grid-row:1 / -1">
+      <div class="cal-numline">${ui.calPeriod === "week" ? "" : calendarDayButton(iso, "cal-num", "-1")}<button type="button" class="cal-add-day" tabindex="-1" data-act="cal-add" data-date="${iso}" data-tip="Add Item" aria-label="Add an Item on ${MONTH_FULL[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8))}">${icon("plus", 12)}</button></div>
+      <div class="cal-items">${singles.map((item) => calendarChip(item, iso, iso)).join("")}
+        <button type="button" class="cal-more" tabindex="-1" data-act="cal-day" data-date="${iso}" hidden>More</button></div>
+    </div>`;
+  }).join("");
+  const spans = placements.map(({ item, start, end, lane }) => calendarChip(item, start, end, `grid-column:${daysBetween(days[0], start) + 1} / ${daysBetween(days[0], end) + 2};grid-row:${lane + 2}`)).join("");
+  return `<div class="cal-week" data-lanes="${lanes}" style="--lanes:${lanes};--week-count:${weekCount}">${cells}${spans}</div>`;
+}
+function calendarYearHtml(items, year) {
+  return `<div class="cal-year">${Array.from({ length: 12 }, (_, month) => {
+    const ym = `${year}-${String(month + 1).padStart(2, "0")}`;
+    const days = calMonthCells(ym).map((date) => date ? `<span class="cal-mini-day${date === todayIso() ? " is-today" : ""}"><span class="cal-mini-num">${Number(date.slice(8))}</span>${items.some((item) => coversDate(item, date)) ? '<span class="cal-mini-dot"></span>' : ""}</span>` : "<span></span>").join("");
+    return `<button type="button" class="cal-mini" data-act="cal-month" data-date="${ym}-01" data-focus-target="cal-month-${ym}" aria-label="${monthLabel(ym)}"><span class="cal-mini-name">${MONTH_FULL[month]}</span>
+      <span class="cal-mini-grid" aria-hidden="true">${calendarDays().map((day) => `<span class="cal-mini-wd">${day.slice(0, 1)}</span>`).join("")}${days}</span></button>`;
+  }).join("")}</div>`;
+}
+function renderCalendar() {
+  const date = calendarDate();
+  const items = calendarItems();
+  let title = monthLabel(date.slice(0, 7));
+  if (ui.calPeriod === "year") title = date.slice(0, 4);
+  else if (ui.calPeriod === "day") title = dateObject(date).toLocaleDateString("en-US", { dateStyle: "full" });
+  else if (ui.calPeriod === "week") title = calendarWeekTitle(date);
+  let body;
+  if (ui.calPeriod === "year") body = calendarYearHtml(items, date.slice(0, 4));
+  else if (ui.calPeriod === "day") {
+    const mine = items.filter((item) => coversDate(item, date));
+    const sorted = mine.map((item, i) => ({ item, i })).sort((a, b) => (a.item.done ? 1 : 0) - (b.item.done ? 1 : 0) || a.i - b.i).map((x) => x.item);
+    body = `<div class="cal-day-list" data-drop-day="${date}"><div class="cal-day-meta">${mine.length ? `${mine.length} item${mine.length > 1 ? "s" : ""}` : "No items"}</div>${mine.length ? sorted.map((item) => itemRowsHtml(item)).join("") : '<p class="cal-day-empty">Nothing lands on this day.</p>'}
+      <button type="button" class="td-list-add" data-act="cal-add" data-date="${date}">${icon("plus", 16)} Add an Item</button></div>`;
+  } else {
+    const weeks = calendarWeeks(date);
+    // Week: the date sits in the weekday header ("Mon 16"), so the day columns have no number row
+    const week = ui.calPeriod === "week";
+    body = `<div class="cal-weekdays">${calendarDays().map((day, i) => `<div class="cal-dow${week && weeks[0][i] === todayIso() ? " is-today" : ""}">${day.slice(0, 3)}${week ? ` ${calendarDayButton(weeks[0][i], "cal-dow-num")}` : ""}</div>`).join("")}</div><div class="cal-weeks">${weeks.map((days) => calendarWeekHtml(days, items, date, weeks.length)).join("")}</div>`;
+  }
+  const hasTray = ui.calPeriod === "month" || ui.calPeriod === "week";
+  const tray = hasTray && calendarTrayOpen();
+  const trayToggle = hasTray ? `<button type="button" class="cal-tray-toggle" data-act="cal-tray" data-focus-target="cal-tray-toggle" aria-expanded="${tray}"${tray ? ' aria-controls="cal-tray"' : ""}>No date <span class="cal-tray-toggle-count">${calendarTrayCount()}</span></button>` : "";
+  return `<div class="td-cal" data-scroll="cal">
+    <div class="td-cal-head"><h2>${esc(title)}</h2>
+      <div class="td-cal-controls">${trayToggle}<button type="button" data-act="cal-today">Today</button><button type="button" data-act="cal-prev" aria-label="Previous ${ui.calPeriod}">${icon("chevron-left", 16)}</button><button type="button" data-act="cal-next" aria-label="Next ${ui.calPeriod}">${icon("chevron-right", 16)}</button>
+      <label class="sr-only" for="calendar-period">Calendar period</label><select id="calendar-period" data-keep="calendar-period" data-focus-target="calendar-period">${CALENDAR_PERIODS.map((period) => `<option value="${period}" ${ui.calPeriod === period ? "selected" : ""}>${period[0].toUpperCase() + period.slice(1)}</option>`).join("")}</select></div></div>
+    <div class="cal-main"${tray ? ' data-tray="true"' : ""}><div class="cal-body" data-period="${ui.calPeriod}">${body}</div>${tray ? calendarTrayHtml() : ""}</div>
+  </div>`;
+}
+// The week's title: "Sep 7 – 13, 2026", "Aug 31 – Sep 6, 2026", "Dec 28, 2026 – Jan 3, 2027"
+function calendarWeekTitle(date) {
+  const a = weekStart(date), b = addDays(a, 6);
+  const md = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8))}`;
+  if (a.slice(0, 7) === b.slice(0, 7)) return `${md(a)} – ${Number(b.slice(8))}, ${b.slice(0, 4)}`;
+  if (a.slice(0, 4) === b.slice(0, 4)) return `${md(a)} – ${md(b)}, ${b.slice(0, 4)}`;
+  return `${md(a)}, ${a.slice(0, 4)} – ${md(b)}, ${b.slice(0, 4)}`;
+}
+// The "No date" tray (Month and Week): open Items without a due date, beside the grid. It starts open on desktop and tablet, closed on a
+// phone, and the choice is kept per device (localStorage td-calendar-tray, "1" or "0").
+function calendarTrayOpen() {
+  if (ui.calTray != null) return ui.calTray;
+  let stored = null;
+  try { stored = localStorage.getItem("td-calendar-tray"); } catch { /* private mode */ }
+  return stored == null ? !window.matchMedia("(max-width: 600px)").matches : stored === "1";
+}
+function setCalendarTray(open) {
+  ui.calTray = open;
+  try { localStorage.setItem("td-calendar-tray", open ? "1" : "0"); } catch { /* the flag lives for the session */ }
+}
+// Open top-level Items in the shown Lists without a due date (start-only ones count); the filters apply, and while they hide some the count reads "1 of 5".
+function calendarTrayRows() {
+  if (ui.route.screen !== "project") return { rows: [], total: 0 };
+  const lists = new Set(viewLists(ui.route.projectId).map((list) => list.id));
+  const open = db.items.filter((item) => lists.has(item.listId) && !item.parentId && !item.archived && !item.inbox && !item.due && !item.done);
+  return { rows: sortedItems(open.filter(isVisible)), total: open.length };
+}
+function calendarTrayCount() {
+  const { rows, total } = calendarTrayRows();
+  return ui.filters.length && rows.length !== total ? `${rows.length} of ${total}` : String(rows.length);
+}
+function calendarTrayHtml() {
+  const { rows } = calendarTrayRows();
+  const body = rows.length ? `<div class="cal-tray-list" role="list">${rows.map((item) => {
+    const list = listById(item.listId);
+    const meta = (prefs.showIds || list) ? `<span class="cal-tray-meta">${prefs.showIds ? `<span class="cal-tray-key">${esc(itemKey(item))}</span>` : ""}${list ? `<span>${esc(list.name)}</span>` : ""}</span>` : "";
+    return `<div class="cal-tray-row" role="listitem"><button type="button" class="cal-tray-item" data-act="open-item" data-id="${esc(item.id)}" data-focus-target="tray-${esc(item.id)}" data-drag-kind="item" data-drag-id="${esc(item.id)}" draggable="${!ui.selecting}" title="${esc(item.title)}"><span class="cal-tray-name">${esc(item.title)}</span>${meta}</button><button type="button" class="cal-tray-date" data-menu-trigger="due" data-id="${esc(item.id)}" data-tip="Set due date" aria-label="Set due date for ${esc(item.title)}">${icon("calendar-plus", 16)}</button></div>`;
+  }).join("")}</div>`
+    : `<div class="cal-tray-note"><b>No items without a date</b><span>Drag an Item here to clear its due date.</span></div>`;
+  return `<aside class="cal-tray" id="cal-tray" aria-label="Items without a due date" data-drop-tray>
+    <div class="cal-tray-head"><h3>No date</h3><span class="cal-tray-count">${calendarTrayCount()}</span><button type="button" class="cal-tray-close" data-act="cal-tray-close" aria-label="Hide Items without a date">${icon("x", 16)}</button></div>
+    <div class="cal-tray-hint">Drop to clear the due date</div>${body}</aside>`;
+}
+// Week heights: the weeks area split into whole pixels (the remainder handed out from the top), never less than the
+// bar lanes plus one chip row; a day shows the chips that fit and "+n more" for the rest (Week shows them all and its rows grow).
+function fitCalendarItems(root) {
+  const area = root.querySelector(".cal-weeks");
+  if (!area) return;
+  const active = document.activeElement;
+  const weeks = [...area.querySelectorAll(".cal-week")];
+  const isWeek = ui.calPeriod === "week";
+  const lane = Number.parseFloat(getComputedStyle(weeks[0]).getPropertyValue("--cal-lane")) || 20;
+  const pitch = Number.parseFloat(getComputedStyle(root).getPropertyValue("--size-cal-chip-pitch")) || 20;
+  const whole = Math.floor(area.getBoundingClientRect().height);
+  const base = whole > 0 ? Math.floor(whole / weeks.length) : 110;
+  const rest = whole > 0 ? whole - base * weeks.length : 0;
+  weeks.forEach((week, index) => {
+    const lanes = Number(week.dataset.lanes) || 0;
+    const h = Math.max(base + (index < rest ? 1 : 0), 30 + lanes * lane + pitch);
+    week.style.setProperty("--lanes", String(lanes));
+    week.style.gridTemplateRows = `var(--cal-numrow) ${lanes ? `repeat(${lanes}, var(--cal-lane))` : ""} minmax(0, 1fr)`;
+    if (isWeek) { week.style.height = ""; week.style.minHeight = `${h}px`; } else { week.style.minHeight = ""; week.style.height = `${h}px`; }
+    const slots = Math.max(0, Math.floor((h - 30 - lanes * lane) / pitch));
+    week.querySelectorAll(".cal-items").forEach((box) => {
+      const chips = [...box.querySelectorAll(".cal-chip")];
+      const more = box.querySelector(".cal-more");
+      const keep = isWeek || chips.length <= slots ? chips.length : Math.max(0, slots - 1);
+      chips.forEach((chip, i) => { chip.hidden = i >= keep; });
+      more.hidden = chips.length <= keep;
+      more.textContent = `+${chips.length - keep} more`;
+    });
+  });
+  if (active?.matches(".cal-chip") && active.isConnected) {
+    if (active.hidden) {
+      const more = active.closest(".cal-items")?.querySelector(".cal-more")
+        || root.querySelector(`[data-calendar-date="${active.dataset.calGrabStart}"] .cal-more`);
+      (more && !more.hidden ? more : root.querySelector("#calendar-period"))?.focus();
+    } else if (document.activeElement !== active) active.focus({ preventScroll: true });
+  }
+}
+function selectCalendarDay(cell) {
+  ui.calFocus = cell.dataset.date;
+  document.querySelectorAll("[data-calendar-date]").forEach((c) => { c.tabIndex = c === cell ? 0 : -1; });
+}
+// A click on a day selects it; a double-click, "+" or N adds an Item due that day ("New Item" in the default List, one Undo) and opens it with its title selected
+function openCalendarAdd(date) {
+  const preferred = defaultList(ui.route.projectId);
+  const list = preferred && !preferred.hidden ? preferred : viewLists(ui.route.projectId)[0];
+  if (!list) {
+    const hasLists = listsOf(ui.route.projectId).length > 0;
+    ui.addingList = !hasLists;
+    if (!hasLists) autofocus = "add-list";
+    showToast(hasLists ? "Show a List before creating dated Items" : "Add a List before creating dated Items");
+    go({ ...ui.route, view: "list", itemId: null });
+    return;
+  }
+  let made = null;
+  ui.calFocus = date;
+  commit(() => { made = addItem(list.id, "New Item"); if (made) made.due = date; }, `Added an Item due ${formatDate(date)} to ${list.name}`);
+  if (made) openItem(made.id, true);
+}
+// Dragging a chip, a range bar or a Day row onto a day moves the Item (a range keeps its length); an Item without a date gets that day as its due date.
+function rescheduleItem(item, date, grabbedDate) {
+  if (!item.due) { applyDue(item, date); return; }
+  const shift = daysBetween(grabbedDate || item.due, date);
+  if (!shift) return;
+  setItemDates(item, item.start ? addDays(item.start, shift) : null, addDays(item.due, shift));
+}
+// The drop cue and the drop itself: a day (or the Day list) takes the Item; the No date tray clears its due date.
+let calPointerX = 0;
+document.addEventListener("pointerdown", (e) => { calPointerX = e.clientX; }, true);
+document.addEventListener("mousedown", (e) => { calPointerX = e.clientX; }, true);
+function calendarGrabbedDate(el) { return el.dataset.calGrabStart ? calendarChipDate(el, calPointerX) : undefined; }
+function calendarDragCue(drag, target, x) {
+  if (ui.route.view !== "calendar" || drag.kind !== "item") return false;
+  const trayEl = drag.grabbedDate ? target.closest("[data-drop-tray]") : null;
+  if (trayEl) { trayEl.classList.add("is-drop"); hideLine(); return true; }
+  const date = calendarDropDate(target, x);
+  if (date) { document.querySelector(`[data-calendar-date="${date}"]`)?.classList.add("is-drop"); document.querySelector(`.cal-day-list[data-drop-day="${date}"]`)?.classList.add("is-drop"); hideLine(); return true; }
+  return false;
+}
+function calendarDrop(drag, target, x) {
+  if (ui.route.view !== "calendar" || drag.kind !== "item") return false;
+  const item = itemById(drag.id);
+  if (drag.grabbedDate && target.closest("[data-drop-tray]")) {
+    if (item?.due) commit(() => { item.due = null; item.time = null; log(item, item.start ? "cleared the due date" : "cleared the dates"); }, `Due date cleared · ${quote(item.title)}`);
+    return true;
+  }
+  const date = calendarDropDate(target, x ?? calPointerX);
+  if (!date) return false;
+  if (!item) return true;
+  commit(() => rescheduleItem(item, date, drag.grabbedDate), item.due ? `Rescheduled ${quote(item.title)}` : `Due date set to ${dayWithWeekday(date)} · ${quote(item.title)}`);
+  return true;
+}
+// Keyboard: arrows move the day focus, PageUp / PageDown the period, Enter opens the day, N adds an Item on it.
+function onCalendarKey(e) {
+  if (ui.route.screen !== "project" || ui.route.view !== "calendar" || ui.route.itemId) return false;
+  // A modified key (Ctrl / ⌘ + ← → moves an Item to the next List, Shift + arrows extend a selection) or the second key of a chord (G then ↑ / ↓) is not the Calendar's
+  if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || ui.chord) return false;
+  const cell = e.target.closest("[data-calendar-date]");
+  if (e.key === "PageUp" || e.key === "PageDown") { e.preventDefault(); shiftCalendar(e.key === "PageUp" ? -1 : 1, !!cell); return true; }
+  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) {
+    if (!cell) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return false;
+      e.preventDefault(); shiftCalendar(e.key === "ArrowLeft" ? -1 : 1); return true;
+    }
+    const date = cell.dataset.calendarDate;
+    const offset = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    const next = offset != null ? addDays(date, offset) : addDays(weekStart(date), e.key === "End" ? 6 : 0);
+    e.preventDefault(); ui.calDate = next; ui.calFocus = next; autofocus = `cal-${next}`; render(); return true;
+  }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-calendar-date]")) { e.preventDefault(); ui.calDate = e.target.dataset.calendarDate; ui.calPeriod = "day"; ui.calFocus = null; rememberCalendarPeriod(ui.route.projectId, "day"); render(); return true; }
+  if (e.key.toLowerCase() === "n") { e.preventDefault(); openCalendarAdd(ui.calFocus || calendarDate()); return true; }
+  return false;
+}
+// The view switcher and the Calendar's own buttons (called first in onAction).
+function calendarAction(name, el) {
+  if (name === "set-view") { setProjectView(el.dataset.view); return true; }
+  if (name === "cal-prev" || name === "cal-next") { shiftCalendar(name === "cal-prev" ? -1 : 1); return true; }
+  if (name === "cal-today") { ui.calDate = todayIso(); ui.calFocus = todayIso(); render(); return true; }
+  if (name === "cal-day" || name === "cal-month") { ui.calDate = el.dataset.date; ui.calPeriod = name === "cal-day" ? "day" : "month"; ui.calFocus = null; rememberCalendarPeriod(ui.route.projectId, ui.calPeriod); render(); return true; }
+  if (name === "cal-add") { openCalendarAdd(el.dataset.date); return true; }
+  if (name === "cal-select") { selectCalendarDay(el); return true; }
+  if (name === "cal-tray") { setCalendarTray(!calendarTrayOpen()); autofocus = "cal-tray-toggle"; render(); return true; }
+  if (name === "cal-tray-close") { setCalendarTray(false); autofocus = "cal-tray-toggle"; render(); return true; }
+  return false;
+}
+function calendarChange(el) {
+  const key = el.dataset.keep;
+  if (key === "calendar-period" && CALENDAR_PERIODS.includes(el.value)) { setCalendarPeriod(el.value); return true; }
+  return false;
+}
+// G then C / L: Calendar / List view
+function calendarChord(k) {
+  if (ui.route.screen !== "project" || (k !== "c" && k !== "l")) return false;
+  setProjectView(k === "c" ? "calendar" : "list");
+  return true;
+}
+// A double-click on a day's empty space adds an Item there (a click only selects the day)
+document.addEventListener("dblclick", (e) => {
+  const cell = e.target.closest?.("[data-calendar-date]");
+  if (!cell || e.target.closest("button, input, a") || ui.route.screen !== "project" || ui.route.view !== "calendar" || ui.route.itemId) return;
+  openCalendarAdd(cell.dataset.calendarDate);
+});
+function renderProjectView() { return ui.route.view === "calendar" ? renderCalendar() : renderList(); }
 function screenBody() {
   if (ui.route.screen === "inbox") return renderInbox();
   if (ui.route.screen === "projects") return renderProjects();
@@ -3709,7 +4109,7 @@ function screenTitle() {
   if (ui.route.screen === "project") return (projectById(ui.route.projectId) || {}).name || "Todoi";
   if (ui.route.screen === "inbox") return "Inbox";
   if (ui.route.screen === "projects") return "Projects";
-  if (ui.route.screen === "groups") return "Project Groups";
+  if (ui.route.screen === "groups") return "Project groups";
   if (ui.route.screen === "archive") return ui.archiveTab === "trash" ? "Trash" : "Archive";
   if (ui.route.screen === "settings") return "Settings";
   if (ui.route.screen === "docs") return "Docs";
@@ -3730,8 +4130,9 @@ function filterLabel(f) {
 }
 function subnav() {
   if (ui.route.screen !== "project" || projectById(ui.route.projectId)?.archivedAt) return "";
-  const v = "list";
+  const v = ui.route.view || "list";
   const tipKbd = (hint) => prefs.suggestShortcuts && SHORTCUT_HINTS[hint] ? ` data-tip-kbd="${esc(SHORTCUT_HINTS[hint][0][0])}"` : "";
+  const segBtn = (id, ic, label) => `<button type="button" class="td-subnav-seg" data-act="set-view" data-view="${id}" aria-pressed="${v === id}" data-tip="${esc(label)}"${tipKbd(`view-${id}`)}>${viewGlyph(ic)}<span class="seg-label">${esc(label)}</span></button>`;
   const act = (id, ic, label, on, hint) => `<button type="button" class="td-subnav-action${on ? " is-on" : ""}" data-menu-trigger="${id}" aria-expanded="${ui.menu && ui.menu.id === id ? "true" : "false"}" data-tip="${esc(label)}"${hint ? tipKbd(hint) : ""}>${icon(ic, 16)}<span class="act-label">${esc(label)}${on ? " (active)" : ""}</span>${on ? '<i class="dot"></i>' : ""}</button>`;
   const openMenu = ui.menu && TOOLBAR_MENUS.includes(ui.menu.id) ? ` data-open-menu="${ui.menu.id}"` : "";
   // The actions lead and the view group follows them: "Views" (a word among the glyphs) after a hairline that sets it apart.
@@ -3744,7 +4145,9 @@ function subnav() {
     ${act("share", "share", "Share", false)}
     <button type="button" class="td-subnav-action td-subnav-more" data-menu-trigger="more" aria-expanded="${ui.menu && ui.menu.id === "more" ? "true" : "false"}" aria-label="More" data-tip="More">${icon("ellipsis", 16)}</button>
     </div>
-    <div class="td-subnav-views" role="group" aria-label="View"><button type="button" class="td-subnav-seg td-subnav-views-toggle" data-act="toggle-views" aria-expanded="${ui.viewsOpen}" aria-controls="saved-views" aria-label="${ui.viewsOpen ? "Hide saved views" : "Show saved views"}">Views</button></div>
+    <div class="td-subnav-views" role="group" aria-label="View"><button type="button" class="td-subnav-seg td-subnav-views-toggle" data-act="toggle-views" aria-expanded="${ui.viewsOpen}" aria-controls="saved-views" aria-label="${ui.viewsOpen ? "Hide saved views" : "Show saved views"}">Views</button>${segBtn("list", "list", "List")}
+    ${segBtn("board", "kanban", "Board")}
+    ${segBtn("calendar", "calendar", "Calendar")}</div>
   </div>`;
 }
 // The rail: collapsible group sections (role="group", aria-expanded headers),
@@ -3833,15 +4236,13 @@ function searchHits(q, mode) {
   if (!query) {
     // No query: what was opened from the dropdown this session (Recent), then the first Projects and the Inbox, four a section.
     const alive = (r) => (r.type === "project" ? liveProjects().some((p) => p.id === r.id) : r.type === "group" ? !!groupById(r.id) : items.some((i) => i.id === r.id));
-    (ui.searchRecent || []).filter(alive).slice(0, 4).forEach((r) => hits.push({ type: r.type, id: r.id, section: "Recent" }));
+    ui.searchRecent.filter(alive).slice(0, 4).forEach((r) => hits.push({ type: r.type, id: r.id, section: "Recent" }));
     liveProjects().slice(0, 4).forEach((p) => hits.push({ type: "project", id: p.id }));
     items.filter((i) => i.inbox).slice(0, 4).forEach((i) => hits.push({ type: "item", id: i.id }));
     return hits;
   }
-  if (query) {
-    liveProjects().filter((p) => p.name.toLowerCase().includes(query)).slice(0, 4).forEach((p) => hits.push({ type: "project", id: p.id }));
-    db.groups.filter((g) => g.name.toLowerCase().includes(query)).slice(0, 4).forEach((g) => hits.push({ type: "group", id: g.id }));
-  }
+  liveProjects().filter((p) => p.name.toLowerCase().includes(query)).slice(0, 4).forEach((p) => hits.push({ type: "project", id: p.id }));
+  db.groups.filter((g) => g.name.toLowerCase().includes(query)).slice(0, 4).forEach((g) => hits.push({ type: "group", id: g.id }));
   // Four rows a section: Items (matching a title, key or List name), then Inbox.
   const listName = (i) => (i.listId ? (listById(i.listId) || {}).name || "" : "").toLowerCase();
   const matched = items.filter((i) => i.title.toLowerCase().includes(query) || itemKey(i).toLowerCase().includes(query) || listName(i).includes(query));
@@ -3877,7 +4278,7 @@ function searchMeta(item) {
 function searchSection(hit) {
   if (hit.section) return hit.section;
   if (hit.type === "project") return "Projects";
-  if (hit.type === "group") return "Project Groups";
+  if (hit.type === "group") return "Project groups";
   return itemById(hit.id).inbox ? "Inbox" : "Items";
 }
 // A command palette row (the palette lists items only).
@@ -3900,7 +4301,7 @@ function searchPop(mode) {
   const q = mode === "palette" ? ui.paletteQ : ui.search;
   const hits = searchHits(q, mode);
   const idx = mode === "palette" ? ui.paletteIndex : ui.searchIndex;
-  if (mode === "palette") return hits.length ? hits.map((h, i) => hitHtml(h, i === idx)).join("") : `<div class="menu-note">No items</div>`;
+  if (mode === "palette") return hits.length ? hits.map((h, i) => hitHtml(h, i === idx)).join("") : `<div class="menu-note">No Items</div>`;
   // Section runs under a head each. --key-ch is the longest key shown, in characters: one key column, so every keyed title starts on one edge.
   const runs = [];
   hits.forEach((h, i) => {
@@ -3984,7 +4385,7 @@ function listActionsMenu(list) {
   const vertical = ui.route.view === "list";
   const ids = viewLists(list.projectId).map((l) => l.id), at = ids.indexOf(list.id);
   const step = (dir, label, ic) => menuItem("reorder-list", label, ic, { attrs: `data-id="${esc(list.id)}" data-dir="${dir}"` });
-  return menuItem("composer-open", "Add an Item", "plus", { attrs: `data-list="${esc(list.id)}" data-top="true"` })
+  return menuItem("composer-open", "Add Item", "plus", { attrs: `data-list="${esc(list.id)}" data-top="true"` })
     + menuItem("rename-list", "Rename", "pencil", { attrs: `data-id="${esc(list.id)}"` })
     + menuItem("open-list-role", "Status role", "milestone", { attrs: `data-id="${esc(list.id)}"`, trail: `<span class="menu-trail">${esc(STATUS_LABEL[list.status] || "None")}</span>${icon("chevron-right", 14)}` })
     + menuItem("select-list", "Select all", "checksq", { attrs: `data-id="${esc(list.id)}"` })
@@ -4010,6 +4411,9 @@ function menuBody(m) {
   const item = m.itemId ? itemById(m.itemId) : null;
   if (m.id === "item-menu" && item) return itemMenuBody(m, item);
   if (m.id === "hidden-lists") return hiddenListsMenu();
+  if (m.id === "card" && item) return boardCardMenu(item);
+  if (m.id === "move" && item) return boardMoveMenu(item);
+  if (m.id === "make-sub" && item) return makeSubMenu(item);
   if (m.id === "list") return listActionsMenu(listById(m.listId));
   if (m.id === "list-role") return listRoleMenu(listById(m.listId));
   if (m.id === "status" && item && m.quick) return cardStatusMenu(item);
@@ -4036,7 +4440,7 @@ function menuBody(m) {
     return menuItem("create", "New Item", "checksq", { attrs: 'data-kind="item"' })
       + (ui.route.screen === "project" ? menuItem("create", "New List", "list", { attrs: 'data-kind="list"' }) : "") // a List needs a Project to join
       + menuItem("create", "New Project", "folder", { attrs: 'data-kind="project"' })
-      + menuItem("create", "New Project Group", "folders", { attrs: 'data-kind="group"' });
+      + menuItem("create", "New Project group", "folders", { attrs: 'data-kind="group"' });
   }
   if (m.id === "user") {
     const u = me();
@@ -4065,17 +4469,18 @@ function menuBody(m) {
       + `<div class="menu-sep"></div>` + menuItem("delete-item", "Delete", "trash", { danger: true, attrs: `data-id="${esc(item.id)}"` });
   }
   if (m.id === "file" && item) return transferMenu(m, item, false);
+  const listRow = (l) => menuItem("move-list", l.name, STATUS_GLYPH[l.status] || "circle", { attrs: `data-id="${esc(item.id)}" data-list="${esc(l.id)}"`, trail: l.id === item.listId ? icon("check", 14) : "" });
   if (m.id === "listpick" && item) {
     const lists = listsOf(item.projectId);
     // The rows wear the List's glyph, and the Item window never offers "Create new List"
-    return lists.map((l) => menuItem("move-list", l.name, STATUS_GLYPH[l.status] || "circle", { attrs: `data-id="${esc(item.id)}" data-list="${esc(l.id)}"`, trail: l.id === item.listId ? icon("check", 14) : "" })).join("")
+    return lists.map(listRow).join("")
       + `<div class="menu-sep"></div>` + menuItem("project-settings", "Status follows List…", "link", { attrs: `data-id="${esc(item.projectId)}" title="Choose which Status each List gives the Items moved into it"` });
   }
   // M on a focused row: a quick picker, a "Move to List…" search over the Lists with their glyphs (no footer, unlike the Item window's List menu)
   if (m.id === "listquick" && item) {
     const q = (ui.listQ || "").trim().toLowerCase();
     return pickerSearch("list-q", ui.listQ || "", "Move to List…", "Move to List")
-      + listsOf(item.projectId).filter((l) => !q || l.name.toLowerCase().includes(q)).map((l) => menuItem("move-list", l.name, STATUS_GLYPH[l.status] || "circle", { attrs: `data-id="${esc(item.id)}" data-list="${esc(l.id)}"`, trail: l.id === item.listId ? icon("check", 14) : "" })).join("");
+      + listsOf(item.projectId).filter((l) => !q || l.name.toLowerCase().includes(q)).map(listRow).join("");
   }
   if (m.id === "priority" && item) {
     const rows = ["URGENT", "HIGH", "MEDIUM", "LOW"].map((p) => menuItem("set-priority", PRIO_LABEL[p], "flag", { attrs: `data-id="${esc(item.id)}" data-value="${p}"`, trail: item.priority === p ? icon("check", 16) : "" })).join("");
@@ -4330,7 +4735,7 @@ function projectUrl() { return location.href.split("#")[0] + `#/p/${ui.route.pro
 function exportSummary(whole) {
   const items = (n) => `${n} item${n === 1 ? "" : "s"}`;
   if (whole) return ["The whole Project", items(db.items.filter((i) => i.projectId === ui.route.projectId && !i.parentId && !i.archived).length), "hidden Lists and done Items included"].join(" · ");
-  return ["This list view", items(selectionIds().length), ui.filters.length ? "filters applied" : ""].filter(Boolean).join(" · ");
+  return [`This ${ui.route.view === "board" || ui.route.view === "calendar" ? ui.route.view : "list"} view`, items(selectionIds().length), ui.filters.length ? "filters applied" : ""].filter(Boolean).join(" · ");
 }
 function shareMenu() {
   const step = ui.menu.shareStep || "main";
@@ -4342,7 +4747,7 @@ function shareMenu() {
   const copied = ui.menu.copied;
   return `<button type="button" class="menu-item" data-act="copy-project-url">${icon("link", 15)}<span class="grow">${copied === "copied" ? "Link copied!" : copied === "failed" ? "Couldn't copy. Use the address bar." : "Copy Project URL"}</span></button>
     <div class="share-url" title="${esc(projectUrl())}">${esc(projectUrl())}</div>
-    <div class="menu-sep"></div><div class="menu-label">File</div>
+    <div class="menu-sep"></div><div class="menu-label">Import & Export</div>
     ${menuItem("open-import", "Import…", "file-input")}
     <button type="button" class="menu-item" data-act="share-step" data-step="export">${icon("file-output", 15)}<span class="grow">Export view…</span>${icon("chevron-right", 14)}</button>
     <button type="button" class="menu-item" data-act="share-step" data-step="export-project">${icon("file-output", 15)}<span class="grow">Export Project…</span>${icon("chevron-right", 14)}</button>`;
@@ -4366,6 +4771,7 @@ function styleMenu() {
     ${tog("toggle-pref", "Show labels", prefs.showLabels, 'data-pref="showLabels"', "label")}
     ${ui.route.screen !== "project" || ui.route.view === "list" ? tog("toggle-pref", "Row dividers", prefs.rowDividers, 'data-pref="rowDividers"') : ""}
     ${tog("set-side", "Sidebar on left side", prefs.sidebarLeft, `data-value="${prefs.sidebarLeft ? "right" : "left"}"`, panelToggleGlyph(prefs.sidebarLeft, 14))}
+    ${tog("toggle-pref", "Sidebar icons", prefs.sidebarIcons, 'data-pref="sidebarIcons"')}
     ${tog("toggle-pref", "Suggest shortcuts", prefs.suggestShortcuts, 'data-pref="suggestShortcuts"')}
     ${goto}
     <button type="button" class="style-more" data-act="nav" data-screen="settings">${icon("settings-2", 14)}<span>More options</span></button>
@@ -4656,7 +5062,7 @@ function descEditorHtml(item) {
   return `<div class="desc-editor" data-desc-editor>
     <div class="desc-bar" role="toolbar" aria-label="Formatting">${tools}</div>
     <textarea class="desc-edit" data-keep="item-desc" data-focus-target="item-desc" data-id="${esc(item.id)}" data-autosize aria-label="Description" placeholder="Add a more detailed description…">${esc(item.description)}</textarea>
-    <div class="desc-actions"><button type="button" class="td-btn td-btn-primary" data-act="finish-desc">Done</button><button type="button" class="td-btn td-btn-quiet" data-act="cancel-desc">Cancel</button><span class="desc-hint">Saved in this browser as you type · ${MOD} ↵ done · Esc cancels this edit</span></div>
+    <div class="desc-actions"><button type="button" class="td-btn td-btn-primary" data-act="finish-desc">Save</button><button type="button" class="td-btn td-btn-quiet" data-act="cancel-desc">Cancel</button></div>
   </div>`;
 }
 /** Toolbar and shortcut formatting: wrap the selection, or prefix the selected lines (again to remove). Dispatches input, so the edit is one coalesced session. */
@@ -4775,9 +5181,11 @@ function repeatBadge(item, cls) {
   const text = `Repeats: ${describeRepeat(item.repeat, item.due)}`;
   return `<span class="${cls} is-glyph" title="${esc(text)}" role="img" aria-label="${esc(text)}">${icon("repeat", 14)}</span>`;
 }
+// The badge's paperclip as the Minimal theme draws it at 14px (the stock shape snapped to the pixel grid)
+const PAPERCLIP_GLYPH = `<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 13L13.893 21.243C12.6 22.413 10.909 23 9.216 23C7.523 23 5.936 22.414 4.762 21.243C3.587 20.071 3 18.599 3 17.271C3 15.944 3.679 14.715 4.762 13.605L13.981 4.148C14.786 3.323 15.974 3 17.093 3C18.092 3 19.09 3.381 19.853 4.143C20.618 4.907 21 5.91 21 6.912C21 8.132 20.762 9.509 19.858 10.321L10.764 18.494C10.357 18.859 9.769 19 9.205 19C8.641 19 8.076 18.831 7.646 18.494C7.215 18.156 7 17.714 7 17.271C7 16.829 7.253 16.43 7.646 16.049L17 7"/></svg>`;
 function attachmentBadge(item, cls) {
   const n = item.attachments.length;
-  return `<span class="${cls} is-glyph" title="Attachments: ${n}" role="img" aria-label="${n} attachment${n === 1 ? "" : "s"}">${icon("paperclip", 14)}<span>${n}</span></span>`;
+  return `<span class="${cls} is-glyph" title="Attachments: ${n}" role="img" aria-label="${n} attachment${n === 1 ? "" : "s"}">${PAPERCLIP_GLYPH}<span>${n}</span></span>`;
 }
 function attachmentsSectionHtml(item) {
   const files = item.attachments || [];
@@ -4836,7 +5244,7 @@ function relationMenu(item) {
   const hits = pickableParents(item, [item.id]).filter((i) => !taken.has(i.id) && (!q || `${itemKey(i)} ${i.title}`.toLowerCase().includes(q))).slice(0, 30);
   return `<div class="choice-row rel-types" role="group" aria-label="Relation type">${RELATION_TYPES.map(([id, , short, ic]) => `<button type="button" class="choice" data-act="relation-type" data-value="${id}" aria-pressed="${type === id}">${icon(ic, 14)}${short}</button>`).join("")}</div>
     ${pickerSearch("relation-q", ui.relQ || "", "Search by key or title…", "Search by key or title…")}
-    <div class="item-pick-list">${hits.map((i) => itemPickRow("add-relation", `data-id="${esc(item.id)}" data-target="${esc(i.id)}"`, i)).join("") || `<div class="menu-note">No items match</div>`}</div>`;
+    <div class="item-pick-list">${hits.map((i) => itemPickRow("add-relation", `data-id="${esc(item.id)}" data-target="${esc(i.id)}"`, i)).join("") || `<div class="menu-note">No Items match</div>`}</div>`;
 }
 function attachMenu(item) {
   if (!ui.attachDraft || ui.attachDraft.id !== item.id) ui.attachDraft = { id: item.id, url: "", title: "", error: "" };
@@ -4986,9 +5394,10 @@ function paletteCommands() {
   const pid = ui.route.projectId;
   const close = (fn) => () => { ui.palette = false; fn(); if (!ui.palette && document.querySelector(".palette")) render(); };
   add({ id: "new-item", title: "New Item", icon: "plus", keys: inProject ? ["N"] : undefined, keywords: "add create", run: close(() => (inProject ? onKey({ key: "n", target: document.body, preventDefault() {} }) : onAction("create", { dataset: { kind: "item" } }))) });
+  boardPaletteViews(add, inProject, v);
   add(inProject && { id: "new-list", title: "Add List", icon: "plus", keys: ["shift", "+", "N"], keywords: "new create column", run: close(() => onAction("start-add-list", { dataset: {} })) });
   add({ id: "new-project", title: "New Project", icon: "plus", keywords: "add create", run: close(() => onAction("create", { dataset: { kind: "project" } })) });
-  add({ id: "new-group", title: "New Project Group", icon: "plus", keywords: "add create", run: close(() => onAction("create", { dataset: { kind: "group" } })) });
+  add({ id: "new-group", title: "New Project group", icon: "plus", keywords: "add create", run: close(() => onAction("create", { dataset: { kind: "group" } })) });
   if (inProject) {
     add({ id: "filter", title: "Filter Items…", icon: "filter", keys: ["F"], run: () => openToolbarMenu("filter") });
     add(ui.filters.length > 0 && { id: "clear-filters", title: "Clear all filters", icon: "x", keys: ["X"], keywords: "reset", run: close(() => { ui.filters = []; render(); }) });
@@ -5012,7 +5421,7 @@ function paletteCommands() {
   const goTo = (id, label, ic, key, screen) => add(ui.route.screen !== screen && { id, title: label, icon: ic, keys: GO_KEYS(key), keywords: "open page", run: () => goHome(screen) });
   goTo("go-inbox", "Go to Inbox", "inbox", "I", "inbox");
   goTo("go-projects", "Go to Projects", "folder", "P", "projects");
-  goTo("go-groups", "Go to Project Groups", "layers", "G", "groups");
+  goTo("go-groups", "Go to Project groups", "layers", "G", "groups");
   goTo("go-archive", "Go to Archive", "archive", "A", "archive");
   // The Trash is the Archive page's second tab: its own command, found by "trash", "deleted", "restore".
   add((ui.route.screen !== "archive" || ui.archiveTab !== "trash") && { id: "go-trash", title: "Go to Trash", icon: "trash", keywords: "deleted restore bin recover open page", run: () => goHome("archive", "trash") });
@@ -5049,7 +5458,7 @@ function paletteListHtml() {
   const rows = paletteRows();
   if (!rows.length) {
     const q = ui.paletteQ.trim(), needle = q.replace(/^>\s*/, "");
-    return `<div class="menu-note">${esc(q.startsWith(">") ? (needle ? `No commands match “${needle}”` : "No commands") : q ? `No items match “${q}”` : "Type to find any Item in your Projects or Inbox, or > for commands")}</div>`;
+    return `<div class="menu-note">${esc(q.startsWith(">") ? (needle ? `No commands match “${needle}”` : "No commands") : q ? `No Items match “${q}”` : "Type to find any Item in your Projects or Inbox, or > for commands")}</div>`;
   }
   const hasBoth = rows.some((r) => r.kind === "cmd") && rows.some((r) => r.kind === "item");
   return rows.map((r, i) => {
@@ -5098,18 +5507,27 @@ const HELP_SECTIONS = [
   ["Edit the focused Item", [[["E"], "Rename — in place on a List row"], [["D"], "Mark done / not done"], [["1", "–", "4"], "Set priority Urgent / High / Medium / Low"], [["0"], "Clear priority"], [["A"], "Assignees — opens the picker on the row"], [["L"], "Labels — opens the picker on the row"], [["shift", "+", "D"], "Dates — opens the picker on the row"], [["M"], "Move to another List"], [["⌫"], "Delete the Item"]]],
   ["In the open Item", [[["E"], "Edit the title"], [["N"], "Add a Subitem"], [["D", "0", "–", "4"], "Done and priority, as on a focused Item"]]],
   ["Move the focused Item", [[["ctrl", "+", "↑", "↓"], "Move within its List"], [["ctrl", "+", "←", "→"], "Move to the next List, same position"], [["ctrl", "+", "shift", "+", "↑", "↓"], "Move to the previous / next group (grouped List view)"], [["Z", "or", "ctrl", "+", "Z"], "Undo the last change (up to 10 back)"]]],
-  ["Go to", [[["ctrl", "+", "K"], "Command palette — jump to an Item or run a command (> lists every command)"], [["/"], "Focus search; shift + ↵ opens the Search page"], [["G", "then", "I"], "Inbox"], [["G", "then", "P"], "Projects"], [["G", "then", "G"], "Project Groups"], [["G", "then", "A"], "Archive"], [["G", "then", "S"], "Settings"], [["G", "then", "↑", "↓"], "Previous / next Project in the sidebar"], [["G", "then", "←"], "Back to the last Project, from a page outside one"]]],
+  ["Go to", [[["ctrl", "+", "K"], "Command palette — jump to an Item or run a command (> lists every command)"], [["/"], "Focus search; shift + ↵ opens the Search page"], [["G", "then", "I"], "Inbox"], [["G", "then", "P"], "Projects"], [["G", "then", "G"], "Project groups"], [["G", "then", "A"], "Archive"], [["G", "then", "S"], "Settings"], [["G", "then", "↑", "↓"], "Previous / next Project in the sidebar"], [["G", "then", "←"], "Back to the last Project, from a page outside one"]]],
+  ["Calendar", [[["←", "↑", "↓", "→"], "Move the day focus inside the grid"], [["PageUp", "PageDown"], "Previous / next period"], [["Home", "End"], "First / last day of the week"], [["↵"], "Open the focused day"], [["N"], "Add an Item on the focused day"]]],
   ["Filter, sort and views", [[["F"], "Open the filter menu"], [["X"], "Clear all filters"], [["O"], "Open the sort menu (sorting and Group by)"], [["shift", "+", "G"], "Collapse or expand all groups (grouped List view)"], [["V"], "Next saved view; shift + V goes back"], [["ctrl", "+", "S"], "Save the current filters, sort and grouping as a view"], [["shift", "+", "M"], "Members"], [["shift", "+", "S"], "Share"]]],
   ["Appearance and panels", [[["shift", "+", "L"], "Switch between light and dark mode"], [["B", "or", "["], "Show or hide the sidebar"], [["?"], "Show these shortcuts"]]],
   ["Inbox", [[["R"], "Mark the focused Item read or unread"], [["shift", "+", "R"], "Mark all read"]]],
 ];
+// The ? dialog's search: every term must start a word of the row's text, its section title or its keys (spoken too: esc = escape, ↵ = enter).
+const HELP_KEY_WORDS = { ctrl: ["control", "cmd", "command", "⌘"], esc: ["escape"], "↵": ["enter", "return"], "⌫": ["backspace", "delete"], space: ["spacebar"], "←": ["left", "arrow"], "→": ["right", "arrow"], "↑": ["up", "arrow"], "↓": ["down", "arrow"] };
+function helpRowMatches(title, keys, label, terms) {
+  const split = (t) => t.toLowerCase().split(/[^\p{L}\p{N}?/[\]#@!>]+/u).filter(Boolean);
+  const words = [...split(title.replace(/\s*\(.*\)\s*/g, " ")), ...split(label), ...keys.filter((k) => k !== "+" && k !== "–").flatMap((k) => [k.toLowerCase(), ...(HELP_KEY_WORDS[k.toLowerCase()] || [])])];
+  return terms.every((t) => words.some((w) => w.startsWith(t)));
+}
 function renderHelp() {
-  if (!ui.help) return "";
-  const sections = HELP_SECTIONS.map(([title, rows]) => `<section class="help-section" aria-label="${esc(title)}"><h3>${esc(title)}</h3><div class="help-rows">${rows.map(([keys, label]) => `<div class="help-row">${keysHtml(keys)}<span class="help-desc">${esc(label)}</span></div>`).join("")}</div></section>`).join("");
+  if (!ui.help) { ui.helpQ = ""; return ""; }
+  const terms = (ui.helpQ || "").toLowerCase().split(/[\s+]+/).filter(Boolean);
+  const sections = HELP_SECTIONS.map(([title, allRows]) => [title, terms.length ? allRows.filter(([keys, label]) => helpRowMatches(title, keys, label, terms)) : allRows]).filter(([, rows]) => rows.length).map(([title, rows]) => `<section class="help-section" aria-label="${esc(title)}"><h3>${esc(title)}</h3><div class="help-rows">${rows.map(([keys, label]) => `<div class="help-row">${keysHtml(keys)}<span class="help-desc">${esc(label)}</span></div>`).join("")}</div></section>`).join("");
   const note = (IS_MAC ? "⌘ is Ctrl on Windows and Linux. " : "Cmd substitutes for Ctrl on macOS. ") + "Shortcuts pause while you’re typing in a field.";
   return `<dialog class="td-dialog-viewport" data-dialog-key="help" data-act="close-help" aria-labelledby="help-title"><div class="help" data-dialog>
-    <div class="help-head"><h2 id="help-title">Keyboard shortcuts</h2><button type="button" class="td-iconbtn" data-act="close-help" aria-label="Close">${icon("x", 16)}</button></div>
-    <div class="help-body"><div class="help-grid">${sections}</div><div class="help-note">${esc(note)}</div></div>
+    <div class="help-head"><h2 id="help-title">Keyboard shortcuts</h2><div class="help-search">${icon("search", 14)}<input data-keep="helpq" type="text" placeholder="Search" aria-label="Search shortcuts" autocomplete="off" value="${esc(ui.helpQ || "")}"></div><button type="button" class="td-iconbtn" data-act="close-help" aria-label="Close">${icon("x", 16)}</button></div>
+    <div class="help-body"><div class="help-grid">${sections}</div>${sections ? "" : `<div class="help-empty">No shortcuts match</div>`}<div class="help-note">${esc(note)}</div></div>
   </div></dialog>`;
 }
 function renderConfirm() {
@@ -5165,7 +5583,7 @@ function isMobile() { return window.matchMedia("(max-width: 1023px)").matches; }
 function shell() {
   const mobile = isMobile();
   const open = sidebarOpen();
-  return `<div class="td-app" data-storage-issue="${!!storageIssue}" data-side="${prefs.sidebarLeft ? "left" : "right"}" data-collapsed="${!mobile && !open ? "true" : "false"}" data-drawer="${mobile && !ui.drawer ? "closed" : "open"}">
+  return `<div class="td-app" data-storage-issue="${!!storageIssue}" data-side="${prefs.sidebarLeft ? "left" : "right"}" data-sidebar-icons="${prefs.sidebarIcons}" data-collapsed="${!mobile && !open ? "true" : "false"}" data-drawer="${mobile && !ui.drawer ? "closed" : "open"}">
     <div class="sr-only" aria-live="polite">${esc(ui.live || "")}</div>
     ${topnav()}
     <div class="td-app-body">
@@ -5246,6 +5664,7 @@ function render() {
     if (el) { el.scrollTop = s.top; el.scrollLeft = s.left; }
   }
   root.querySelectorAll("textarea[data-autosize]").forEach(autosizeTextarea);
+  fitCalendarItems(root);
   fitDetailsLines(root);
   const candidates = [
     pendingFocus && `[data-focus-target="${CSS.escape(pendingFocus)}"]`,
@@ -5253,6 +5672,7 @@ function render() {
     ui.wantsFocus && ui.focusId && `[data-focus-item="${CSS.escape(ui.focusId)}"]`,
     activeSelector,
   ];
+  placeCardPicker(root);
   settleMenuSide(root);
   let nextFocus = null;
   for (const selector of candidates) {
@@ -5266,6 +5686,7 @@ function render() {
   }
   if (!nextFocus && !topDialog && restoreSelector) {
     if (ui.focusId) nextFocus = root.querySelector(`[data-focus-item="${CSS.escape(ui.focusId)}"]`);
+    if (!nextFocus && ui.route.view === "calendar") nextFocus = root.querySelector(`[data-calendar-date="${calendarDate()}"]`) || root.querySelector("#calendar-period");
   }
   if (nextFocus) {
     nextFocus.focus({ preventScroll: true });
@@ -5275,7 +5696,7 @@ function render() {
       nextFocus.select();
       if (pendingFocus === "ptitle") sizeTitleLine(nextFocus);
       // A new List can open half off the board's edge: bring the whole column or section into view
-      if (pendingFocus === "list-rename") nextFocus.closest(".list-section")?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      if (pendingFocus === "list-rename") nextFocus.closest(".td-list-column, .list-section")?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }
     else if (pendingFocus === "row-rename") nextFocus.setSelectionRange(nextFocus.value.length, nextFocus.value.length);
     if (ui.wantsFocus) nextFocus.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -5370,13 +5791,17 @@ function ensureRoute() {
 }
 function hashFor(r) {
   if (r.screen === "project") {
-    let h = `#/p/${r.projectId}/list`;
+    let h = `#/p/${r.projectId}/${r.view || ui.lastView}`;
     if (r.itemId) h += `/${r.itemId}`;
     const params = new URLSearchParams();
     if (ui.filters.length) params.set("f", JSON.stringify(ui.filters));
     if (ui.sort.key !== "manual") params.set("s", `${ui.sort.key}.${ui.sort.dir}`);
     if (ui.listSort.key !== "manual") params.set("ls", `${ui.listSort.key}.${ui.listSort.dir}`);
     if (GROUP_KEYS.includes(ui.group)) params.set("g", ui.group);
+    if (r.view === "calendar") {
+      if (ui.calPeriod !== "month") params.set("cp", ui.calPeriod);
+      if (calendarDate() !== todayIso()) params.set("d", calendarDate());
+    }
     if (params.size) h += `?${params}`;
     return h;
   }
@@ -5397,9 +5822,15 @@ function readRoute() {
       return { screen: "archive", projectId: null, view: null, itemId: null };
     }
     const projectId = projectById(parts[1]) ? parts[1] : ((liveProjects()[0] || db.projects[0] || {}).id || "p-new");
-    const view = "list";
+    const view = boardRouteView(parts[2], projectId);
     ui.lastView = view;
     const params = new URLSearchParams(query);
+    if (view === "calendar") {
+      ui.calPeriod = CALENDAR_PERIODS.includes(params.get("cp")) ? params.get("cp") : (parts[2] === "calendar" ? "month" : projectViewChoice(projectId).period);
+      ui.calDate = parseIso(params.get("d")) || todayIso();
+      ui.calFocus = null;
+    }
+    if (view === "calendar") rememberCalendarPeriod(projectId, ui.calPeriod);
     ui.filters = [];
     try {
       const filters = JSON.parse(params.get("f") || "[]");
@@ -5419,6 +5850,14 @@ function readRoute() {
   if (screen === "search") ui.sp.q = new URLSearchParams(query).get("q") || "";
   return { screen, projectId: null, view: null, itemId: parts[1] || null };
 }
+/** An address typed, copied or stepped to (Back / Forward) that names a view is the pick for that Project, so leaving and returning keeps it. go() writes addresses too and must not pin the default view:
+ * an address naming the view the Project opens in anyway (a reload, or Back to an address go() wrote) pins nothing, so a later change of the Project's Default view still applies. */
+function pinAddressView() {
+  const parts = location.hash.replace(/^#\/?/, "").split("?")[0].split("/").filter(Boolean), r = ui.route;
+  if (parts[0] !== "p" || r.screen !== "project" || parts[1] !== r.projectId || parts[2] !== r.view || boardOpenView(projectById(r.projectId)) === r.view) return;
+  prefs.projectViews = { ...prefs.projectViews, [r.projectId]: r.view };
+  applyPrefs();
+}
 function go(next, replace) {
   finishTextEdit();
   if (next.screen !== "inbox") { ui.capture = false; ui.captureTop = false; }
@@ -5426,6 +5865,9 @@ function go(next, replace) {
   ui.menu = null;
   ui.searchOn = false;
   if (next.projectId !== ui.route.projectId) {
+    next = routeWithProjectView(next);
+    ui.calDate = null;
+    ui.calFocus = null;
     ui.selectedIds = [];
     ui.selecting = false;
     ui.selectionAnchor = null;
@@ -5443,6 +5885,7 @@ function go(next, replace) {
     ui.composer = null;
     ui.addingList = false;
   }
+  if (next.screen === "project" && next.projectId && (ui.route.screen !== "project" || next.projectId !== ui.route.projectId)) next = { ...next, view: boardOpenView(projectById(next.projectId)) };
   const h = hashFor(next);
   if (location.hash !== h) {
     if (replace) history.replaceState({ td: true }, "", h);
@@ -5530,7 +5973,12 @@ function toggleMenu(btn, id = btn.dataset.menuTrigger) {
   const asideGap = btn.classList?.contains("aside-btn") || id === "react" ? 4 : null;
   if (asideGap != null && r.left + width > window.innerWidth - 8) left = Math.round(Math.max(8, r.right - width));
   // A ⋯ menu ends on its button's right edge, whatever its width (the List's, a Subitem's, an attachment's, a Project's)
-  const endAnchored = ["list", "sub", "attachment", "project", "Label"].includes(id) && !!btn.closest;
+  const endAnchored = ["list", "sub", "attachment", "project", "Label"].includes(id) && btn.dataset.board !== "1" && !!btn.closest;
+  // A board card's ⋯ menu opens beside the card (right of the trigger, else left of it), so the details row it expands stays in view.
+  const board = btn.dataset.board === "1";
+  // (the card menu is 190px wide and starts 4px from the ⋯; with no room on the right it ends 4px left of it)
+  const boardLeft = board && r.right + 4 + 190 > window.innerWidth;
+  if (board) left = boardLeft ? Math.max(8, Math.round(r.left - 4 - 190)) : Math.round(r.right + 4);
   const gap = asideGap ?? (id === "user" ? 10 : id === "item-menu" || id === "viewtab" || id === "sub" || endAnchored ? 4 : 6); // the popover's distance from its anchor, whichever side it opens on
   const bar = TOOLBAR_MENUS.includes(id) ? btn.closest(".td-topnav") : null;
   const hairline = bar ? bar.getBoundingClientRect().bottom : null;
@@ -5541,16 +5989,18 @@ function toggleMenu(btn, id = btn.dataset.menuTrigger) {
   const maxHeight = Math.max(80, Math.min(limit, (flip ? r.top : spaceBelow) - gap - 8)); // 8px from the window's edge
   // The Item window's Dates picker is taller than the room under its row: it opens beside the row (left of the side panel, top on the row, pushed up to fit) instead of scrolling inside a short box
   const side = dueLike && !bar && !flip && !!btn.classList?.contains("aside-btn") && spaceBelow < 465 && r.left - 4 - 252 >= 8; // the Dates picker is 453px tall: it goes beside the row when 4px + 453px + 8px do not fit under it
-  ui.menu = { id, for: forId, itemId: btn.dataset.id || "", listId: btn.dataset.list || "", projectId: btn.dataset.project || "", where: btn.dataset.where || "", right: side ? Math.round(window.innerWidth - r.left + 4) : endAnchored ? Math.max(8, Math.round(window.innerWidth - (id === "Label" && glyph ? glyph.right : r.right))) : null, top: side ? Math.round(Math.max(8, Math.min(r.top, window.innerHeight - 461))) : hairline ?? (flip ? r.top - gap : r.bottom + gap), left, flip, maxHeight: side ? Math.min(limit, window.innerHeight - 16) : maxHeight, step: "project", att: btn.dataset.att || "" };
+  ui.menu = { id, for: forId, itemId: btn.dataset.id || "", listId: btn.dataset.list || "", projectId: btn.dataset.project || "", where: btn.dataset.where || "", right: side || boardLeft ? Math.round(window.innerWidth - r.left + 4) : endAnchored ? Math.max(8, Math.round(window.innerWidth - (id === "Label" && glyph ? glyph.right : r.right))) : null, top: side ? Math.round(Math.max(8, Math.min(r.top, window.innerHeight - 461))) : hairline ?? (flip ? r.top - gap : (board ? r.top : r.bottom + gap)), left, flip, maxHeight: side ? Math.min(limit, window.innerHeight - 16) : maxHeight, step: "project", att: btn.dataset.att || "" };
   // On touch the toolbar's buttons are 40px boxes: its menus end on the button's right edge and hang 12px under the bar
   if (bar && glyph && matchMedia("(hover: none) and (pointer: coarse)").matches) Object.assign(ui.menu, { right: Math.max(8, Math.round(window.innerWidth - r.right)), top: Math.round(hairline + 12) });
   // Anchored menus pick their side after they are drawn, from their real height (settleMenuSide)
-  if (!bar && !side && !dueLike && btn.dataset.quick !== "1") ui.menu.anchor = { top: r.top, bottom: r.bottom, left: r.left, gap, limit, aside: asideGap != null, extra: id === "list" ? 32 : id === "sub" ? -64 : 0 };
+  if (!bar && !board && !dueLike && btn.dataset.quick !== "1") ui.menu.anchor = { top: r.top, bottom: r.bottom, left: r.left, gap, limit, aside: asideGap != null, extra: id === "list" ? 32 : id === "sub" ? -64 : 0 };
   // Quick pickers (A, L, Shift+D, M on a focused row) keep the row's ring.
   if (btn.dataset.quick === "1") {
     const field = btn.dataset.field || (id === "due" ? "due" : id === "people" ? "assignees" : id);
     Object.assign(ui.menu, { quick: true, field, badge: true, row: false });
   }
+  // Board cards: the ⋯ menu (board) and the quick pickers (quick, from a details-row icon or the due pill) keep the card's row and ring.
+  if (board || btn.dataset.quick === "1") boardCardMenuState(btn, id, board);
   if (id === "labels" || id === "bulk-labels") ui.labelQ = "";
   if (id === "people") ui.peopleQ = "";
   if (id === "listquick") ui.listQ = "";
@@ -5562,6 +6012,8 @@ function toggleMenu(btn, id = btn.dataset.menuTrigger) {
   if (id === "item-menu" || id === "sub") ui.drillQ = "";
   if (id === "file") { ui.drillQ = ""; ui.drillIndex = 0; ui.drillMoved = false; autofocus = "drill-q"; }
   if (dueLike) { ui.dateDraft = null; autofocus = "date-due"; }
+  // A board card's Start date icon opens the dates picker on its Start field
+  if (dueLike && ui.menu.quick && ui.menu.card && ui.menu.field === "start") { const target = itemById(btn.dataset.id); if (target) { const st = datePickerState(target); st.showStart = true; st.active = "start"; autofocus = "date-start"; } }
   render();
 }
 function ask(opts) { ui.confirm = opts; ui.menu = null; render(); }
@@ -5991,11 +6443,11 @@ function renderPortableImport() {
   if (!d) return "";
   const plan = d.plan;
   let content;
-  if (!plan) content = `<label for="import-format">Format</label><select id="import-format" data-focus-target="import-format" data-keep="portable-format">${IMPORT_FORMATS.map(([value,label]) => `<option value="${value}" ${value === d.format ? "selected" : ""}>${label}</option>`).join("")}</select><label for="portable-file">Choose a local file</label><input id="portable-file" type="file" accept=".md,.txt,.csv,.json"><label for="import-text">Or paste file contents</label><textarea id="import-text" data-keep="portable-text" rows="8" spellcheck="false">${esc(d.text)}</textarea><p class="menu-note">Files stay in this browser. Markdown supports task markers, descriptions and common Embridge metadata. CSV requires a Title header. People become local samples.</p>`;
+  if (!plan) content = `<label for="import-format">Format</label><span class="settings-select"><select id="import-format" data-focus-target="import-format" data-keep="portable-format">${IMPORT_FORMATS.map(([value,label]) => `<option value="${value}" ${value === d.format ? "selected" : ""}>${label}</option>`).join("")}</select>${icon("chevron-down", 14)}</span><label for="portable-file">Choose a local file</label><input id="portable-file" type="file" accept=".md,.txt,.csv,.json"><label for="import-text">Or paste file contents</label><textarea id="import-text" data-keep="portable-text" rows="8" spellcheck="false">${esc(d.text)}</textarea><p class="menu-note">Files stay in this browser. Markdown supports task markers, descriptions and common Embridge metadata. CSV requires a Title header. People become local samples.</p>`;
   else {
     const lists = plan.kind === "workspace" ? plan.workspace.lists : plan.lists;
     const count = plan.kind === "workspace" ? plan.workspace.items.length : plan.lists.reduce((n,l) => n + l.items.reduce((m,i) => m + 1 + i.subitems.length,0),0);
-    content = `<div tabindex="-1" data-focus-target="import-review"><p>${lists.length} list${lists.length === 1 ? "" : "s"} · ${count} item${count === 1 ? "" : "s"}${plan.kind === "workspace" ? ` · ${plan.workspace.projects.length} projects` : ", including subitems"}.</p></div>${plan.kind === "project" ? `<label for="import-name">Project Name</label><input id="import-name" data-keep="portable-name" value="${esc(d.name)}" required><label for="import-group">Project Group</label><select id="import-group" data-keep="portable-group">${db.groups.map((g) => `<option value="${esc(g.id)}" ${g.id === d.groupId ? "selected" : ""}>${esc(g.name)}</option>`).join("") || '<option value="">Create Imported group</option>'}</select>` : '<p>This conversion replaces the workspace. Your appearance preferences stay as set.</p>'}${plan.kind === "project" ? '<h3 class="import-head">Lists that will be created</h3>' : ""}<div class="import-preview">${lists.map((l) => `<div><strong>${esc(l.name)}</strong>${plan.kind === "project" ? `<span> · ${l.items.length} item${l.items.length === 1 ? "" : "s"}</span><ul>${l.items.slice(0,4).map((i) => `<li>${esc(i.title)}</li>`).join("")}${l.items.length > 4 ? `<li>…and ${l.items.length - 4} more</li>` : ""}</ul>` : ""}</div>`).join("")}</div>${plan.warnings.length ? `<div class="import-warnings"><h3>Check before creating</h3><ul>${plan.warnings.slice(0,30).map((w) => `<li>${esc(w)}</li>`).join("")}</ul>${plan.warnings.length > 30 ? `<p>${plan.warnings.length - 30} more warnings. Correct the source for a smaller review.</p>` : ""}</div>` : ""}<p class="menu-note">${plan.kind === "project" ? "Nothing is saved until you create it. " : ""}Imports add a copy; they do not synchronize with the source.</p>`;
+    content = `<div tabindex="-1" data-focus-target="import-review"><p>${lists.length} list${lists.length === 1 ? "" : "s"} · ${count} item${count === 1 ? "" : "s"}${plan.kind === "workspace" ? ` · ${plan.workspace.projects.length} projects` : ", including subitems"}.</p></div>${plan.kind === "project" ? `<label for="import-name">Project name</label><input id="import-name" data-keep="portable-name" value="${esc(d.name)}" required><label for="import-group">Project group</label><span class="settings-select"><select id="import-group" data-keep="portable-group">${db.groups.map((g) => `<option value="${esc(g.id)}" ${g.id === d.groupId ? "selected" : ""}>${esc(g.name)}</option>`).join("") || '<option value="">Create Imported group</option>'}</select>${icon("chevron-down", 14)}</span>` : '<p>This conversion replaces the workspace. Your appearance preferences stay as set.</p>'}${plan.kind === "project" ? '<h3 class="import-head">Lists that will be created</h3>' : ""}<div class="import-preview">${lists.map((l) => `<div><strong>${esc(l.name)}</strong>${plan.kind === "project" ? `<span> · ${l.items.length} item${l.items.length === 1 ? "" : "s"}</span><ul>${l.items.slice(0,4).map((i) => `<li>${esc(i.title)}</li>`).join("")}${l.items.length > 4 ? `<li>…and ${l.items.length - 4} more</li>` : ""}</ul>` : ""}</div>`).join("")}</div>${plan.warnings.length ? `<div class="import-warnings"><h3>Check before creating</h3><ul>${plan.warnings.slice(0,30).map((w) => `<li>${esc(w)}</li>`).join("")}</ul>${plan.warnings.length > 30 ? `<p>${plan.warnings.length - 30} more warnings. Correct the source for a smaller review.</p>` : ""}</div>` : ""}<p class="menu-note">${plan.kind === "project" ? "Nothing is saved until you create it. " : ""}Imports add a copy; they do not synchronize with the source.</p>`;
   }
   return `<dialog class="td-dialog-viewport" data-dialog-key="portable-import" data-act="close-import" aria-labelledby="portable-title"><form class="confirm portable-import" data-portable-import data-dialog><h2 id="portable-title">${plan ? "Review import" : "Import a Project"}</h2>${content}${d.error ? `<p class="form-error" role="alert">${esc(d.error)}</p>` : ""}<div class="confirm-actions">${plan ? '<button type="button" class="td-btn td-btn-quiet" data-act="import-back">Back</button>' : ""}<button type="button" class="td-btn td-btn-quiet" data-act="close-import">Cancel</button><button type="submit" class="td-btn td-btn-primary">${plan ? plan.kind === "workspace" ? "Continue to replace" : "Create Project" : "Review import"}</button></div></form></dialog>`;
 }
@@ -6315,6 +6767,7 @@ function finishGroupRename(id, value) {
 }
 function onAction(name, el, event) {
   if (settingsAction(name, el, event)) return;
+  if (calendarAction(name, el)) return;
   if (name === "open-import") { finishTextEdit(); ui.menu = null; ui.portableImport = {format:"markdown",text:"",filename:"",name:"",groupId:ui.route.projectId ? projectById(ui.route.projectId)?.groupId : db.groups[0]?.id,plan:null,error:""}; autofocus = "import-format"; render(); return; }
   if (name === "close-import") { ui.portableImport = null; render(); return; }
   if (name === "import-back") { ui.portableImport.plan = null; render(); return; }
@@ -6379,7 +6832,9 @@ function onAction(name, el, event) {
     return;
   }
   if (name === "open-item") {
-    if (!ui.route.itemId && ui.route.screen === "project" && (ui.selecting || event?.shiftKey || event?.metaKey || event?.ctrlKey)) toggleSelection(id, event?.shiftKey);
+    // A Shift-click with no anchor (nothing selected before) opens the Item instead of selecting it
+    const shiftOnly = event?.shiftKey && !event.metaKey && !event.ctrlKey && !ui.selecting && !selectionIds().includes(ui.selectionAnchor);
+    if (!ui.route.itemId && ui.route.screen === "project" && !shiftOnly && (ui.selecting || event?.shiftKey || event?.metaKey || event?.ctrlKey)) toggleSelection(id, event?.shiftKey);
     else openItem(id);
     return;
   }
@@ -6680,6 +7135,7 @@ function onAction(name, el, event) {
   if (name === "open-menu") {
     ui.menu.id = el.dataset.menu;
     ui.menu.itemId = id || ui.menu.itemId;
+    if (el.dataset.menu === "make-sub") { ui.subQ = ""; autofocus = "sub-q"; }
     render();
     return;
   }
@@ -7281,7 +7737,7 @@ function onTypingKey(e, t) {
 }
 // The dropdown's Recent section: what was opened from it this session, newest first (kept in memory only).
 function rememberHit(type, id) {
-  ui.searchRecent = [{ type, id }, ...(ui.searchRecent || []).filter((r) => !(r.type === type && r.id === id))].slice(0, 5);
+  ui.searchRecent = [{ type, id }, ...ui.searchRecent.filter((r) => !(r.type === type && r.id === id))].slice(0, 5);
 }
 function pickHit(mode, shift) {
   if (mode === "palette") { runPaletteRow(ui.paletteIndex); return; }
@@ -7316,12 +7772,15 @@ function onEscape() {
   if (ui.renamingItem) { finishItemRename(ui.renamingItem.id, null, true); return; }
   if (ui.confirm) { resolveConfirm(false); return; }
   if (ui.lightbox) { ui.lightbox = null; render(); return; }
+  if (boardEscape()) return;
   if (ui.menu && ui.menu.view && ui.menu.view !== "main") { menuBack(); return; }
   if (ui.menu) { const key = ui.menu.id === "select" ? ui.menu.key : null; ui.menu = null; render(); if (key) document.querySelector(`select[data-keep="${CSS.escape(key)}"]`)?.focus(); return; }
   if (ui.actSearch) { ui.actSearch = false; ui.actQ = ""; autofocus = "activity-search-btn"; render(); return; }
   if (ui.subOpen && document.activeElement?.dataset?.keep === "sub-new") { ui.subOpen = false; ui.subDraft = ""; autofocus = "sub-add-btn"; render(); return; }
+  if (ui.cardRow) { ui.cardRow = null; render(); return; }
   if (isMobile() && ui.drawer) { ui.drawer = false; render(); return; }
   if (ui.palette) { ui.palette = false; render(); return; }
+  if (ui.help && ui.helpQ) { ui.helpQ = ""; render(); return; }
   if (ui.help) { ui.help = false; render(); return; }
   if (ui.form) { ui.form = null; render(); return; }
   if (ui.projectSettings) { ui.projectSettings = null; render(); return; }
@@ -7402,13 +7861,24 @@ function moveItemBy(item, dx, dy) {
 }
 // A, L, Shift+D and M on a focused List row open Assignees, Labels, Dates and Move to List at the row.
 function onItemQuickKey(e) {
-  if (ui.route.screen !== "project" || ui.route.itemId || ui.selecting) return false;
+  if (ui.route.screen !== "project" || ui.route.itemId || ui.selecting || ui.chord) return false; // G then L is a view, not Labels
   const el = document.activeElement && document.activeElement.closest ? document.activeElement.closest("[data-focus-item]") : null;
   const item = el && el === document.activeElement ? itemById(el.dataset.focusItem) : null;
   if (!item || item.parentId || item.archived) return false;
+  const card = el.classList.contains("td-card");
   const anchorMenu = (menu, field) => {
-    toggleMenu({ dataset: { menuTrigger: menu, id: item.id, quick: "1", field, badge: "1" }, getBoundingClientRect: () => el.getBoundingClientRect(), closest: () => null });
+    // On a Board card the picker opens at the card's icon for that field (its details row opens first)
+    if (card && field !== "list" && !el.querySelector(".td-card-details")) { ui.cardRow = item.id; render(); }
+    const target = card ? document.querySelector(`.td-card[data-id="${CSS.escape(item.id)}"] .td-card-qa[data-field="${field}"]`) || document.querySelector(`.td-card[data-id="${CSS.escape(item.id)}"]`) : el;
+    const onIcon = target && target.classList.contains("td-card-qa");
+    toggleMenu({ dataset: { menuTrigger: menu, id: item.id, quick: "1", field, badge: onIcon ? "" : "1", card: card ? "1" : "" }, getBoundingClientRect: () => target.getBoundingClientRect(), closest: () => null });
   };
+  // Shift+F10 or the menu key opens a focused card's ⋯ menu
+  if (card && (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10"))) {
+    e.preventDefault();
+    toggleMenu({ dataset: { menuTrigger: "card", id: item.id, board: "1" }, getBoundingClientRect: () => el.querySelector(".td-card-more").getBoundingClientRect(), closest: () => null });
+    return true;
+  }
   if (e.altKey || e.shiftKey && e.key.toLowerCase() !== "d") return false;
   const k = e.key.toLowerCase();
   const map = { a: ["people", "assignees"], l: ["labels", "labels"], m: ["listquick", "list"], d: e.shiftKey ? ["due", "due"] : null };
@@ -7477,6 +7947,7 @@ function onKey(e) {
     return;
   }
   if (ui.help || ui.palette || ui.confirm || ui.menu) return;
+  if (onCalendarKey(e)) return;
   if (!meta && onItemQuickKey(e)) return;
   const k = e.key.toLowerCase();
   if (meta && k === "a" && ui.route.screen === "project" && !ui.route.itemId) { e.preventDefault(); ui.selecting = true; ui.selectedIds = selectionIds(); render(); return; }
@@ -7486,6 +7957,7 @@ function onKey(e) {
     ui.chord = null;
     clearTimeout(ui.chordTimer);
     const map = { i: "inbox", p: "projects", g: "groups", a: "archive", s: "settings" };
+    if (boardChord(k)) return;
     if (k === "arrowup" || k === "arrowdown") {
       e.preventDefault();
       const live = liveProjects(), at = live.findIndex((p) => p.id === ui.route.projectId);
@@ -7494,6 +7966,7 @@ function onKey(e) {
       return;
     }
     if (k === "arrowleft" && ui.route.screen !== "project" && backTarget()) { e.preventDefault(); const back = backTarget(); go({ screen: "project", projectId: back.project.id, view: back.view || projectOpenView(back.project), itemId: null }); return; }
+    if (calendarChord(k)) { e.preventDefault(); return; }
     if (map[k]) {
       go({ screen: map[k], projectId: null, view: null, itemId: null });
     }
@@ -7515,7 +7988,7 @@ function onKey(e) {
     moveFocus(dx, dy);
     return;
   }
-  if (e.key === "?" || (e.key === "/" && e.shiftKey)) { ui.help = true; render(); return; }
+  if (e.key === "?" || (e.key === "/" && e.shiftKey)) { e.preventDefault(); ui.help = true; render(); return; }
   if (e.key === "/") { e.preventDefault(); ui.searchOn = true; autofocus = "search"; render(); return; }
   if (k === "n" && !meta) {
     e.preventDefault();
@@ -7800,9 +8273,9 @@ function sizeTitleLine(input) {
   input.style.setProperty("--td-title-line", `${Math.min(Math.max(w, 24), input.clientWidth)}px`);
 }
 function startDrag(el) {
-  el.classList.add("is-dragging");
+  (el.dataset.dragKind === "list" ? el.closest(".td-list-column") || el : el).classList.add("is-dragging");
   const fromGroup = el.closest("[data-group-id]");
-  ui.drag = { id: el.dataset.dragId, kind: el.dataset.dragKind || "item", fromGroup: fromGroup ? fromGroup.dataset.groupId : null };
+  ui.drag = { id: el.dataset.dragId, kind: el.dataset.dragKind || "item", grabbedDate: calendarGrabbedDate(el), fromGroup: fromGroup ? fromGroup.dataset.groupId : null };
   // A project dragged over the sidebar has no landing place among the nav rows: they dim.
   if (ui.drag.kind === "sb-project") document.querySelector(".td-sidebar")?.setAttribute("data-sb-dragging", "project");
   if (ui.drag.kind === "item") document.querySelector(".td-sidebar")?.setAttribute("data-item-dragging", "true");
@@ -7829,6 +8302,7 @@ function dragCue(drag, target, x, y) {
   drag.refusal = null;
   if (!target) { hideLine(); return false; }
   if (drag.kind === "sb-top" || drag.kind === "sb-project") { hideLine(); return sidebarDragCue(drag, target, y); }
+  if (drag.kind === "list") return listDragCue(drag, x);
   if (drag.kind === "sub") {
     drag.into = null;
     const into = target.closest(".td-list-row:not(.is-sub)[data-drag-kind='item']");
@@ -7849,6 +8323,7 @@ function dragCue(drag, target, x, y) {
   }
   const projectEl = target.closest("[data-drop-project]");
   if (projectEl) { projectEl.classList.add("is-drop"); hideLine(); return true; }
+  if (calendarDragCue(drag, target, x)) return true;
   const group = listGrouped() ? target.closest("[data-group-id]") : null;
   if (group) return groupCue(drag, group);
   const col = target.closest("[data-drop-list]");
@@ -7894,9 +8369,14 @@ function moveSubitemUnder(sub, parent) {
     log(sub, `moved this Subitem under ${itemKey(parent)}`);
   }, `Moved ${quote(sub.title)} under ${itemKey(parent)}`);
 }
-function dropDrag(drag, target) {
+function dropDrag(drag, target, x) {
   if (!target) return;
   if (drag.kind === "sb-top" || drag.kind === "sb-project") { dropSidebar(drag); return; }
+  if (drag.kind === "list") {
+    const t = listDropTarget(drag, x), list = listById(drag.id);
+    if (t && list) reorderVisibleLists(list.projectId, t.order, `Moved ${quote(list.name)}`);
+    return;
+  }
   if (drag.kind === "sub") {
     const item = itemById(drag.id);
     if (!item) return;
@@ -7918,6 +8398,7 @@ function dropDrag(drag, target) {
     commit(() => relocate(item, list.id, null), `Filed ${quote(item.title)} to ${project.name}`);
     return;
   }
+  if (calendarDrop(drag, target, x)) return;
   const group = listGrouped() ? target.closest("[data-group-id]") : null;
   if (group) {
     const to = group.dataset.groupId, moving = itemById(drag.id);
@@ -8025,13 +8506,13 @@ function bindTouchDrag() {
     d.ghost.remove();
     document.documentElement.classList.remove("td-touch-drag-active");
     endDrag(400);
-    if (drop && drag) dropDrag(drag, document.elementFromPoint(d.x, d.y));
+    if (drop && drag) dropDrag(drag, document.elementFromPoint(d.x, d.y), d.x);
   };
   document.addEventListener("pointerdown", (e) => {
     lastPointerType = e.pointerType;
     if (e.pointerType === "mouse" || e.button !== 0 || touchPress || touchDrag) return;
     const el = e.target.closest?.("[data-drag-id]");
-    if (!el || el.getAttribute("draggable") !== "true") return;
+    if (!el || el.getAttribute("draggable") !== "true" || el.dataset.dragKind === "list") return;
     for (let n = e.target; n && n !== el; n = n.parentElement) if (n.matches(TOUCH_IGNORE)) return;
     el.classList.add("is-touch-press");
     touchPress = { el, id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(lift, TOUCH_DRAG.delay) };
@@ -8063,11 +8544,26 @@ function bindTouchDrag() {
 function hideLine() {
   const line = document.getElementById("drop-line");
   if (line) line.remove();
+  const bar = document.getElementById("list-drop-line");
+  if (bar) bar.remove();
+  document.querySelectorAll(".td-drop-slot").forEach((n) => n.remove());
 }
 function placeLine(col, beforeEl) {
+  // A Board column opens a slot for the card (a 1px ink line with 5px of room on either side, the cards after it moving down)
+  const stack = col.classList.contains("td-list-column") ? col.querySelector(".td-list-cards") : null;
+  if (stack) {
+    const old = document.getElementById("drop-line");
+    if (old) old.remove();
+    let slot = document.querySelector(".td-drop-slot");
+    if (slot && slot.parentNode !== stack) { slot.remove(); slot = null; }
+    if (!slot) { slot = document.createElement("div"); slot.className = "td-drop-slot"; slot.setAttribute("aria-hidden", "true"); }
+    if (beforeEl) { if (slot.nextSibling !== beforeEl) stack.insertBefore(slot, beforeEl); } else if (stack.lastChild !== slot) stack.appendChild(slot);
+    return;
+  }
   let line = document.getElementById("drop-line");
   if (!line) { line = document.createElement("div"); line.id = "drop-line"; document.body.appendChild(line); }
-  const host = beforeEl || col;
+  const cards = col.querySelector(".td-list-cards") || col;
+  const host = beforeEl || cards;
   const r = host.getBoundingClientRect();
   line.style.top = `${beforeEl ? r.top - 1 : r.bottom + 2}px`;
   line.style.left = `${r.left}px`;
@@ -8129,6 +8625,7 @@ function hintForClick(el) {
   if (!el) return null;
   if (el.dataset.menuTrigger === "filter") return "filter";
   if (el.dataset.menuTrigger === "sort") return "sort";
+  if (el.dataset.act === "set-view") return `view-${el.dataset.view}`;
   return HINT_ACTS[el.dataset.act] || null;
 }
 // The focused item's keys stay for as long as keyboard focus is on an item (:focus-visible: a click's focus doesn't count).
@@ -8208,14 +8705,20 @@ function bind() {
     if (e.target.matches("dialog.popover")) {
       const r = e.target.getBoundingClientRect();
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+        const under = boardIconUnder(e);
         ui.menu = null;
+        if (under) { toggleMenu(under); return; }
         render(); return;
       }
     }
     if (e.target.closest("a.td-title-link")) return;
+    // A board card's details row stays open after a quick pick until a click lands elsewhere than its row and the pickers.
+    const rowCleared = !!ui.cardRow && !e.target.closest(".td-card-details, [data-popover]");
+    if (rowCleared) ui.cardRow = null;
     const trigger = e.target.closest("[data-menu-trigger]");
     if (trigger) { toggleMenu(trigger); return; }
-    let closed = false;
+    if (e.target.closest(".td-card-details")) return;
+    let closed = rowCleared;
     if (ui.menu && !e.target.closest("[data-popover]") && !(ui.menu.id === "select" && e.target.closest("select[data-keep]"))) { ui.menu = null; closed = true; }
     if (ui.searchOn && !e.target.closest(".td-topnav-search")) { ui.searchOn = false; closed = true; }
     if (ui.composer && !e.target.closest(".composer") && !e.target.closest('[data-act="composer-open"], [data-act="section-add"], [data-act="group-add"]')) { ui.composer = null; closed = true; }
@@ -8274,6 +8777,7 @@ function bind() {
     if (k === "composer") { if (ui.composer) ui.composer.text = el.value; render(); return; }
     if (k === "search") { ui.search = el.value; ui.searchOn = true; ui.searchIndex = 0; render(); const list = document.querySelector(".search-scroll"); if (list) list.scrollTop = 0; return; }
     if (k === "palette") { ui.paletteQ = el.value; ui.paletteIndex = 0; render(); return; }
+    if (k === "helpq") { ui.helpQ = el.value; render(); return; }
     if (k === "label-q") { ui.labelQ = el.value; render(); return; }
     if (k === "people-q") { ui.peopleQ = el.value; render(); return; }
     if (k === "list-q") { ui.listQ = el.value; render(); return; }
@@ -8347,6 +8851,8 @@ function bind() {
   document.addEventListener("change", (e) => {
     const el = e.target;
     if (settingsChange(el)) return;
+    if (calendarChange(el)) return;
+    if (el.dataset.keep === "ps-view") boardDefaultViewChange(el);
     if (el.dataset.keep === "repeat-ends" && ui.repeatDraft && el.checked) {
       const d = ui.repeatDraft;
       d.ends = el.value === "on" ? { type: "on", date: d.ends.date || null } : el.value === "after" ? { type: "after", count: d.ends.count || 5 } : { type: "never" };
@@ -8475,8 +8981,8 @@ function bind() {
     const interactive = e.target.closest("button, input, textarea, a");
     // A sidebar row drags from its own button (the row's label), which is not a block for the drag.
     const sidebarRow = !!(interactive && dragEl && String(dragEl.dataset.dragKind).startsWith("sb-") && interactive.matches(".td-sidebar-row, .td-side-head"));
-    blockDrag = !!(interactive && interactive !== dragEl && !sidebarRow);
-    // Toolbar, Done and Cancel act on the description without taking focus from it.
+    blockDrag = !!(interactive && interactive !== dragEl && !sidebarRow && !(dragEl && dragEl.dataset.dragKind === "list" && interactive.matches(".td-list-name:not(input)")));
+    // Toolbar, Done and Cancel act on the description without taking focus from it (DescriptionEdit keeps the editor focused).
     if (e.target.closest("[data-desc-editor] button")) e.preventDefault();
   });
   document.addEventListener("dragstart", (e) => {
@@ -8486,6 +8992,9 @@ function bind() {
     e.dataTransfer.setData("text/plain", el.dataset.dragId);
     e.dataTransfer.effectAllowed = "move";
     startDrag(el);
+    // The whole column goes with the pointer, held where it was picked up
+    const column = el.dataset.dragKind === "list" ? el.closest(".td-list-column") : null;
+    if (column) { const r = column.getBoundingClientRect(); e.dataTransfer.setDragImage(column, e.clientX - r.left, e.clientY - r.top); }
   });
   document.addEventListener("dragend", () => {
     // A drag that ends over a group that refuses says why (no drop event fires there)
@@ -8502,8 +9011,8 @@ function bind() {
     const drag = ui.drag;
     ui.drag = null;
     hideLine();
-    dropDrag(drag, e.target);
-    if (drag.kind === "item" && e.target.closest(".td-list-view")) showHint("move-item");
+    dropDrag(drag, e.target, e.clientX);
+    if (drag.kind === "item" && e.target.closest(".td-board, .td-list-view")) showHint("move-item");
   });
   bindTouchDrag();
   bindShortcutHints();
@@ -8517,7 +9026,7 @@ function bind() {
     if (rel && rel.closest && rel.closest(".td-toast")) return;
     armToast(Math.max(800, toastDeadline - Date.now()), ui.toast.id);
   });
-  window.addEventListener("hashchange", () => { ui.route = readRoute(); ui.menu = null; if (ui.route.screen !== "inbox") { ui.capture = false; ui.captureTop = false; } render(); });
+  window.addEventListener("hashchange", () => { ui.route = readRoute(); pinAddressView(); ui.menu = null; if (ui.route.screen !== "inbox") { ui.capture = false; ui.captureTop = false; } render(); });
   window.addEventListener("storage", (e) => {
     if (e.key !== DB_KEY && e.key !== null) return;
     try {
@@ -8535,7 +9044,7 @@ function bind() {
   window.addEventListener("resize", () => {
     const m = isMobile();
     if (m !== wasMobile) { wasMobile = m; ui.menu = null; render(); }
-    else { fitDetailsLines(document.getElementById("app")); syncRailPagers(); }
+    else { fitDetailsLines(document.getElementById("app")); syncRailPagers(); fitCalendarItems(document.getElementById("app")); }
   });
   document.addEventListener("scroll", (e) => { if (e.target.classList && e.target.classList.contains("td-chips-rail")) syncRailPagers(); }, { capture: true, passive: true });
   watchToday();
@@ -8582,15 +9091,340 @@ function skipLinkInit() {
   document.body.prepend(link);
 }
 skipLinkInit();
+// ==== Board view =========================================================================================================================
+// The Board: the project's Lists as columns, Items as cards (ID, title, labels, badges, due, assignees, cover). A column header drags to reorder
+// the Lists, a card drags between columns (one Undo step), "Add an Item" opens the quick add at a column's foot, "Add List" ends the row. The view
+// (List or Board) is kept per Project in this browser (`prefs.projectViews`, td-static-prefs-v1) and sits in the address (#/p/<id>/board).
+const VIEW_ICONS = { list: "list", board: "kanban", calendar: "calendar" };
+// The three view glyphs as the Minimal theme draws them at 16px (list, board, calendar): every rule on a pixel centre, stroke 1.1667 with round caps, so they read in full ink instead of the grey of a 24-unit drawing scaled down.
+const VIEW_GLYPHS = {
+  list: '<path d="M5 4.5H14"/><path d="M2.5 4.5h.01"/><path d="M5 8.5H14"/><path d="M2.5 8.5h.01"/><path d="M5 12.5H14"/><path d="M2.5 12.5h.01"/>',
+  kanban: '<path d="M4.5 3v7"/><path d="M8.5 3v4"/><path d="M12.5 3v9"/>',
+};
+function viewGlyph(name) {
+  return VIEW_GLYPHS[name] ? `<svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:1.1667" aria-hidden="true">${VIEW_GLYPHS[name]}</svg>` : icon(name, 16);
+}
+function loadBoardPrefs(raw) {
+  prefs.projectViews = {};
+  const saved = raw.projectViews;
+  if (saved && typeof saved === "object" && !Array.isArray(saved)) for (const [id, view] of Object.entries(saved)) if (typeof view === "string" && Object.hasOwn(VIEW_ICONS, view)) prefs.projectViews[id] = view;
+}
+/** The view a Project opens in: the one picked here for it, else its own default view, else List. */
+function boardOpenView(project) {
+  if (!project) return "list";
+  const own = prefs.projectViews && prefs.projectViews[project.id];
+  return own && Object.hasOwn(VIEW_ICONS, own) ? own : project.defaultView && Object.hasOwn(VIEW_ICONS, project.defaultView) ? project.defaultView : "list";
+}
+/** The view in a copied address (#/p/<id>/board); an address without one opens the Project's own view. */
+function boardRouteView(part, projectId) { return part === "board" || part === "list" || part === "calendar" ? part : boardOpenView(projectById(projectId)); }
+/** The toolbar's List / Board switch (also G then L / B and the command palette): remember the pick for the Project, then show it. */
+function setProjectView(view, projectId) {
+  const pid = projectId || ui.route.projectId;
+  if (!pid || !projectById(pid) || !Object.hasOwn(VIEW_ICONS, view)) return;
+  prefs.projectViews = { ...prefs.projectViews, [pid]: view };
+  ui.lastView = view;
+  if (view === "calendar") rememberCalendarPeriod(pid, ui.calPeriod);
+  applyPrefs();
+  const here = ui.route.screen === "project" && ui.route.projectId === pid;
+  if (here && ui.route.view === view) { render(); return; }
+  ui.composer = null;
+  ui.addingList = false;
+  ui.cardRow = null;
+  go(here ? Object.assign({}, ui.route, { view }) : { screen: "project", projectId: pid, view, itemId: null }, true);
+}
+/** Project settings › Defaults › Default view: what the Project opens in for people who have not picked a view for it here. */
+function boardDefaultViewRow(project) {
+  const view = project.defaultView && Object.hasOwn(VIEW_ICONS, project.defaultView) ? project.defaultView : "list";
+  return projectSettingsRow("view", "Default view", "What the Project opens in for people who haven't picked a view", `<span class="settings-select td-ps-viewsel">${icon(VIEW_ICONS[view], 16)}<select data-keep="ps-view" aria-label="Default view">${[["list", "List"], ["board", "Board"], ["calendar", "Calendar"]].map(([v, name]) => `<option value="${v}" ${view === v ? "selected" : ""}>${name}</option>`).join("")}</select>${icon("chevron-down", 16)}</span>`);
+}
+function boardDefaultViewChange(el) {
+  if (!ui.projectSettings || !Object.hasOwn(VIEW_ICONS, el.value)) return;
+  const project = projectById(ui.projectSettings.id), value = el.value;
+  if (project && (project.defaultView || "list") !== value) commit(() => { project.defaultView = value; }, `Set the default view of ${quote(project.name)} to ${value[0].toUpperCase()}${value.slice(1)}`, { quiet: true });
+}
+/** G then B / L: the Board or List of the open Project (or the last one open). */
+function boardChord(k) {
+  if (k !== "b" && k !== "l") return false;
+  const pid = ui.route.screen === "project" ? ui.route.projectId : lastProjectId() || (liveProjects()[0] || {}).id;
+  if (!pid) return false;
+  setProjectView(k === "b" ? "board" : "list", pid);
+  return true;
+}
+function cardProgress(id) {
+  const subs = subitems(id);
+  return subs.length ? { done: subs.filter((s) => s.done).length, total: subs.length } : null;
+}
+// What the ? dialog, the command palette and the shortcut hints say about the two views
+Object.assign(SHORTCUT_HINTS, { "view-board": [["G then B", "Board view"]], "view-calendar": [["G then C", "Calendar view"]], "view-list": [["G then L", "List view"]] });
+const boardHelp = HELP_SECTIONS.find(([title]) => title === "Go to");
+if (boardHelp) boardHelp[1].splice(Math.min(3, boardHelp[1].length), 0, [["G", "then", "B"], "Board view"], [["G", "then", "L"], "List view"], [["G", "then", "C"], "Calendar view"]);
+const boardEditHelp = HELP_SECTIONS.find(([title]) => title === "Edit the focused Item");
+if (boardEditHelp) boardEditHelp[1].push([["shift", "+", "F10"], "Item menu of a Board card — rename, move, duplicate, archive (the menu key works too)"]);
+function boardPaletteViews(add, inProject, v) {
+  if (inProject) [["list", "List", "list", "L"], ["board", "Board", "kanban", "B"], ["calendar", "Calendar", "calendar", "C"]].forEach(([id, label, ic, key]) => add(v !== id && { id: `view-${id}`, title: `Switch to ${label} view`, icon: ic, keys: GO_KEYS(key), run: () => { ui.palette = false; setProjectView(id); } }));
+}
+/** The Board's menu state: a card's ⋯ menu (board) and its quick pickers (from a details-row icon, the due pill or the A / L / Shift+D / M keys) keep the card's row and ring. */
+function boardCardMenuState(btn, id, board) {
+  const card = board || btn.dataset.card === "1" || !!btn.closest?.(".td-card");
+  if (!card) return;
+  const field = btn.dataset.field || (id === "due" ? "due" : id === "people" ? "assignees" : id);
+  Object.assign(ui.menu, { board, quick: !board, field, badge: btn.dataset.badge === "1", row: board || btn.dataset.badge !== "1", card: true });
+  if (!board && btn.dataset.badge !== "1") ui.cardRow = btn.dataset.id;
+  else if (btn.dataset.badge === "1") ui.cardRow = null;
+  // The Status picker is 220px wide while it is locked to the card's own Status (the note needs the room), 200px otherwise
+  if (!board && id === "status") { const target = itemById(btn.dataset.id); ui.menu.width = target && statusLock(target) !== "free" ? 220 : 200; }
+}
+/** Esc steps back one level in a card's menus: a drill (Move to, Make Subitem of…) to its rows, a quick picker from the details row to the card's ⋯ menu. */
+function boardEscape() {
+  const m = ui.menu;
+  if (!m) return false;
+  if (m.fromCard || ["move", "make-sub"].includes(m.id)) { Object.assign(m, { id: "card", fromCard: false, view: undefined, step: "project" }); ui.drillQ = ""; render(); return true; }
+  if (m.quick && m.card && !m.badge && m.itemId) {
+    const more = document.querySelector(`.td-card-more[data-id="${CSS.escape(m.itemId)}"]`);
+    if (more) { ui.menu = null; ui.cardRow = null; more.style.display = "inline-flex"; toggleMenu(more); return true; } // the ⋯ is hidden until the card is hovered: measure it as shown
+  }
+  return false;
+}
+/** A card's open ⋯ menu or picker lets the next press reach an icon of its details row beneath the backdrop (the menus are not modal); on a phone they are sheets whose backdrop takes the press. */
+function boardIconUnder(e) {
+  if (!ui.menu || !ui.menu.card || window.matchMedia("(max-width: 767px)").matches) return null;
+  return [...document.querySelectorAll(".td-card-qa, .td-due.is-action")].find((n) => { const b = n.getBoundingClientRect(); return e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom; }) || null;
+}
+// ---- Cards and columns ----------------------------------------------------------------------------------------------------------------
+// Each quick action: glyph, name, field (the picker it opens), and the menu that holds it
+const CARD_QUICK = [["clock", "Due date", "due", "due"], ["calendar", "Start date", "start", "due"], ["users", "Assignees", "assignees", "people"], ["tag", "Labels", "labels", "labels"], ["flag", "Priority", "priority", "priority"], ["circle-dot", "Status", "status", "status"]];
+/** The details row stays open while the card's ⋯ menu or one of its icon-anchored pickers is open, and after a pick until a click elsewhere. */
+// On a touch screen there is no hover to find the quick actions by, so every card keeps its row open.
+// The row's glyphs as the Minimal theme draws them at 14px: the stock shapes snapped to the 14px pixel grid (clock, people, tag, flag, plain circle).
+const QA_ICON_PATHS = {
+  due: '<circle cx="12.857" cy="12.857" r="10.286"/><path d="M12.857 6L12.857 12.857L16.286 14.571"/>',
+  assignees: '<path d="M16.286 21.429L16.286 19.676C16.286 17.741 15.262 16.286 13.5 16.286L7.071 16.286C4.618 16.286 2.571 17.741 2.571 19.676L2.571 21.429"/><ellipse cx="10.286" cy="7.714" rx="4.286" ry="3.429"/><path d="M23.143 21.429L23.143 19.676C23.143 18.079 21.731 16.685 19.714 16.286"/><path d="M16.286 4.286C18.308 4.687 19.723 6.098 19.723 7.714C19.723 9.331 18.308 10.742 16.286 11.143"/>',
+  labels: '<path d="M13.463 3.174C13.077 2.788 12.553 2.571 12.008 2.571L4.629 2.571C3.493 2.571 2.571 3.493 2.571 4.629L2.571 12.008C2.571 12.553 2.788 13.077 3.174 13.463L12.129 22.417C12.614 22.903 13.252 23.143 13.888 23.143C14.525 23.143 15.163 22.903 15.648 22.417L22.417 15.648C22.903 15.163 23.143 14.525 23.143 13.888C23.143 13.252 22.903 12.614 22.417 12.129L13.463 3.174Z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
+  priority: '<path d="M4.286 16.286C4.286 16.286 5.357 14.571 8.571 14.571C11.786 14.571 13.929 16.286 17.143 16.286C20.357 16.286 21.429 16.286 21.429 16.286L21.429 4.286C21.429 4.286 20.357 4.286 17.143 4.286C13.929 4.286 11.786 2.571 8.571 2.571C5.357 2.571 4.286 4.286 4.286 4.286L4.286 16.286Z"/><path d="M4.286 23.143L4.286 16.286"/>',
+  circle: '<circle cx="12.857" cy="12.857" r="10.286"/>',
+};
+function qaIcon(key) { if (key === "start") return `<svg class="ico" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.0208333333333333" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke-width:1.02083"><rect x="1.5" y="2.5" width="11" height="10" rx="1"/><path d="M4.5 1.5v2M9.5 1.5v2M1.5 5.5H12.5"/></svg>`;
+  return `<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${QA_ICON_PATHS[key]}</svg>`; }
+function cardRowOpen(item) { return ui.cardRow === item.id || !!(ui.menu && ui.menu.row && ui.menu.itemId === item.id) || matchMedia("(hover: none) and (pointer: coarse)").matches; }
+function cardDetailsHtml(item) {
+  const open = cardRowOpen(item);
+  if (!open) return ""; // collapsed, the row has no controls in the page at all
+  const day = item.created ? formatDate(fmtDate(new Date(item.created))) : "";
+  const pressed = ui.menu && ui.menu.quick && !ui.menu.badge && ui.menu.itemId === item.id ? ui.menu.field : "";
+  const created = `<span class="td-card-meta-created"${day ? ` title="Created ${esc(day)}"` : ""}>${day ? `<span class="td-card-meta-word">Created </span>${esc(day)}` : ""}</span>`;
+  // Status shows the glyph of the list the card is in: its role's glyph, a plain circle for a list without one
+  const listGlyph = STATUS_GLYPH[listById(item.listId)?.status] || "circle";
+  const buttons = CARD_QUICK.map(([ic, label, field, menu]) => `<button type="button" class="td-card-qa" data-tip="${label}" aria-label="${label}" data-field="${field}" data-menu-trigger="${menu}" data-quick="1" data-id="${esc(item.id)}" aria-expanded="${pressed === field}">${field === "status" && listGlyph === "circle" ? qaIcon("circle") : (QA_ICON_PATHS[field] || field === "start") ? qaIcon(field) : icon(field === "status" ? listGlyph : ic, 14)}</button>`).join("");
+  return `<div class="td-card-details" data-expanded="true"><div class="td-card-meta" role="group" aria-label="Item details">${created}${buttons}</div></div>`;
+}
+function cardHtml(item, ids) {
+  const labels = prefs.showLabels ? item.labelIds.map((id) => db.labels.find((l) => l.id === id)).filter(Boolean) : [];
+  const prog = cardProgress(item.id);
+  const tab = (ui.focusId && ids.includes(ui.focusId) ? ui.focusId : ids[0]) === item.id ? "0" : "-1";
+  const badges = [];
+  if (statusShown(item, true)) badges.push(statusChip(item));
+  if (item.description) badges.push(`<span class="td-badge" role="img" aria-label="Has a description">${icon("align-left", 14)}</span>`);
+  const blocked = blockedBadge(item, "td-badge");
+  if (blocked) badges.push(blocked);
+  // The words in the order the Minimal theme draws them (CSS order): due, assignees, Subitems, priority, then repeat and attachments, the key last
+  if (item.due) badges.push(duePill(item, true));
+  if (item.assigneeIds.length) badges.push(peopleStack(item.assigneeIds));
+  if (prog) badges.push(`<span class="td-badge"${prog.done === prog.total ? ' data-complete="true"' : ""}>${icon("checksq", 14)}<span>${prog.done} of ${prog.total}</span></span>`);
+  if (item.priority) badges.push(`<span class="td-badge prio" style="--c:${PRIO_COLOR[item.priority]}" >${icon("flag", 14)}<span class="prio-word">${esc(PRIO_LABEL[item.priority])}</span></span>`);
+  if (item.repeat) badges.push(repeatBadge(item, "td-badge"));
+  if (item.attachments?.length) badges.push(attachmentBadge(item, "td-badge"));
+  badges.push(keyButton(item, true));
+  return `<div class="td-card${ui.focusId === item.id ? " is-kb" : ""}${ui.menu && ui.menu.quick && ui.menu.itemId === item.id ? " is-quickedit" : ""}" data-selected="${ui.selectedIds.includes(item.id)}" data-act="open-item" data-id="${esc(item.id)}" data-focus-item="${esc(item.id)}" data-drag-kind="item" data-drag-id="${esc(item.id)}" draggable="${!ui.selecting}" tabindex="${tab}" role="listitem" aria-label="${esc(item.title)}">
+    ${coverHtml(item, "td-card-cover")}
+    <div class="td-card-body" style="--td-key-ch:${itemKey(item).length}">
+      <div class="td-card-title">${selectionButton(item)}${item.done ? `<span class="done-ico">${icon("check", 16)}</span>` : ""}<span class="${item.done ? "is-done-title" : ""}">${titleHtml(item.title)}</span></div>
+      ${labels.length ? `<div class="td-card-labels">${labels.map(labelChip).join("")}</div>` : ""}
+      ${badges.some(Boolean) ? `<div class="td-card-badges">${badges.join("")}</div>` : ""}
+    </div>
+    <button type="button" class="td-card-more" tabindex="${tab}" data-menu-trigger="card" data-board="1" data-id="${esc(item.id)}" aria-label="Item options" data-tip="Item options">${icon("ellipsis", 14)}</button>
+    ${cardDetailsHtml(item)}
+  </div>`;
+}
+function renderColumn(list, ids) {
+  const items = sortedItems(topItems(list.id).filter(isVisible));
+  return `<section class="td-list-column" data-status="${esc(list.status || "")}" data-drop-list="${esc(list.id)}" aria-label="${esc(list.name)}">
+    ${listHeaderHtml(list, "td-list-head")}
+    ${composerSlot(list.id, true)}
+    <div class="td-list-cards" role="list" aria-label="${esc(list.name)} items">${items.map((it) => cardHtml(it, ids)).join("")}</div>
+    ${filteredNote(list)}
+    ${composerSlot(list.id, false)}
+  </section>`;
+}
+// A board card's ⋯ menu: Rename, Move to and Make Subitem of… drill inside the menu, Delete sits under a divider.
+function boardCardMenu(item) {
+  const blocked = subitems(item.id).length > 0 || db.items.some((i) => i.parentId === item.id);
+  return menuItem("rename-item", "Rename", "pencil", { attrs: `data-id="${esc(item.id)}"` })
+    + menuItem("open-menu", "Move to", "arrow-right", { attrs: `data-menu="move" data-id="${esc(item.id)}"`, trail: icon("chevron-right", 14) })
+    + menuItem("duplicate-item", "Duplicate", "copy", { attrs: `data-id="${esc(item.id)}"` })
+    + (blocked
+      ? `<button type="button" class="menu-item" disabled title="An Item with Subitems can't become one">${icon("corner-down-right", 15)}<span class="grow">Make Subitem of…</span><span class="menu-trail">has Subitems</span></button>`
+      : menuItem("open-menu", "Make Subitem of…", "corner-down-right", { attrs: `data-menu="make-sub" data-id="${esc(item.id)}"`, trail: icon("chevron-right", 14) }))
+    + menuItem("archive-item", "Archive", "archive", { attrs: `data-id="${esc(item.id)}"` })
+    + `<div class="menu-sep"></div>`
+    + menuItem("delete-item", "Delete", "trash", { danger: true, attrs: `data-id="${esc(item.id)}"` });
+}
+/** Make Subitem of…: a search over the project's other top-level Items. */
+function makeSubMenu(item) {
+  const q = (ui.subQ || "").trim().toLowerCase();
+  const rows = db.items.filter((i) => i.projectId === item.projectId && i.id !== item.id && !i.parentId && !i.archived && !i.inbox
+    && (!q || i.title.toLowerCase().includes(q) || itemKey(i).toLowerCase().includes(q))).sort((a, b) => a.num - b.num).slice(0, 40);
+  return `<button type="button" class="menu-item" data-act="open-menu" data-menu="card" data-id="${esc(item.id)}">${icon("chevron-left", 15)} Make Subitem of…</button><div class="menu-sep"></div>`
+    + `<div class="menu-search">${icon("search", 14)}<input data-keep="sub-q" data-focus-target="sub-q" value="${esc(ui.subQ || "")}" placeholder="Search Items" aria-label="Search Items"></div>`
+    + (rows.length ? rows.map((i) => menuItem("make-sub", i.title, "", { attrs: `data-id="${esc(item.id)}" data-parent="${esc(i.id)}"`, trail: `<span class="menu-trail">${esc(itemKey(i))}</span>` })).join("") : `<div class="menu-note">No Items match</div>`);
+}
+/** A Board card's quick picker sits like the other popovers: below its icon on the icon's left edge, 4px away; else above;
+ *  else beside it (right, then left), the placement with the least overflow when none fits; then pushed back inside the window, 8px from its edges. */
+function placeCardPicker(root) {
+  const dlg = root.querySelector("dialog.popover[data-menu]");
+  if (!dlg || !ui.menu || !ui.menu.quick || !ui.menu.card) return;
+  const anchor = root.querySelector('.td-card-qa[aria-expanded="true"], .td-due.is-action[aria-expanded="true"]');
+  if (!anchor) return;
+  const a = anchor.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+  dlg.classList.remove("flip");
+  dlg.style.maxHeight = `${vh - 16}px`;
+  dlg.style.right = "auto";
+  const w = dlg.offsetWidth, h = dlg.offsetHeight, gap = 4;
+  // the flip's own padding: 9px on every side, 10px at the top (the preferred side is the bottom)
+  const pad = { top: 10, right: 9, bottom: 9, left: 9 };
+  const spots = {
+    "bottom-start": [a.left, a.bottom + gap], "bottom-end": [a.right - w, a.bottom + gap],
+    "top-start": [a.left, a.top - gap - h], "top-end": [a.right - w, a.top - gap - h],
+    "right-start": [a.right + gap, a.top], "left-start": [a.left - gap - w, a.top],
+    "right-end": [a.right + gap, a.bottom - h], "left-end": [a.left - gap - w, a.bottom - h],
+  };
+  const tried = Object.entries(spots).map(([name, [x, y]]) => {
+    const over = { top: pad.top - y, bottom: y + h - (vh - pad.bottom), left: pad.left - x, right: x + w - (vw - pad.right) };
+    const side = name.split("-")[0], end = name.endsWith("end");
+    const across = side === "top" || side === "bottom" ? [end ? "left" : "right", end ? "right" : "left"] : [end ? "top" : "bottom", end ? "bottom" : "top"];
+    return { name, x, y, over: [over[side], over[across[0]], over[across[1]]] };
+  });
+  const fits = tried.find((t) => t.over.every((o) => o <= 0));
+  const best = fits || tried.filter((t) => t.over[0] <= 0).sort((p, q) => p.over[1] - q.over[1])[0]
+    || tried.slice().sort((p, q) => p.over.filter((o) => o > 0).reduce((n, o) => n + o, 0) - q.over.filter((o) => o > 0).reduce((n, o) => n + o, 0))[0];
+  let { x, y } = best;
+  if (/^(top|bottom)/.test(best.name)) x = Math.max(8, Math.min(x, vw - 8 - w));
+  else y = Math.max(8, Math.min(y, vh - 8 - h));
+  dlg.style.left = `${Math.round(x)}px`;
+  dlg.style.top = `${Math.round(y)}px`;
+}
+// Dragging a Board list by its header: a bar in the gap says where it lands; a drop that would leave the order
+// as it is shows no bar and takes no drop.
+function listDropTarget(drag, x) {
+  const shown = viewLists(listById(drag.id)?.projectId || ui.route.projectId).map((l) => l.id);
+  const cols = [...document.querySelectorAll(".td-list-column[data-drop-list]")].filter((c) => c.dataset.dropList !== drag.id);
+  const col = cols.find((c) => { const r = c.getBoundingClientRect(); return x < r.left + r.width / 2; });
+  const target = col || cols.at(-1);
+  if (!target) return null;
+  const side = col ? "before" : "after";
+  const rest = shown.filter((id) => id !== drag.id);
+  rest.splice(rest.indexOf(target.dataset.dropList) + (side === "after" ? 1 : 0), 0, drag.id);
+  return rest.some((id, i) => id !== shown[i]) ? { el: target, side, order: rest } : null;
+}
+function listDragCue(drag, x) {
+  hideLine();
+  const t = listDropTarget(drag, x);
+  drag.listTarget = t;
+  if (!t) return false;
+  let bar = document.createElement("div");
+  bar.id = "list-drop-line";
+  const r = t.el.getBoundingClientRect(), gap = parseFloat(getComputedStyle(t.el.parentElement).columnGap) || 24;
+  bar.style.top = `${r.top}px`;
+  bar.style.height = `${r.height}px`;
+  bar.style.left = `${(t.side === "before" ? r.left - gap / 2 : r.right + gap / 2) - 1}px`;
+  document.body.appendChild(bar);
+  return true;
+}
+/** Move to: the card's Lists (the current one checked), then the other Projects. */
+function boardMoveMenu(item) {
+  const lists = listsOf(item.projectId || "");
+  const ids = `data-id="${esc(item.id)}"`;
+  return `<div class="td-project-picker-head"><button type="button" class="td-iconbtn" data-act="open-menu" data-menu="card" ${ids} aria-label="Back" data-focus-target="drill-back">${icon("chevron-left", 14)}</button><span class="td-project-picker-head-title">Move to</span></div>`
+    + lists.map((l) => menuItem("move-list", l.name, STATUS_GLYPH[l.status] || "circle", { attrs: `${ids} data-list="${esc(l.id)}"`, trail: l.id === item.listId ? icon("check", 16) : "" })).join("")
+    + `<div class="menu-sep"></div>`
+    + menuItem("card-transfer", "Move to another Project…", "folder-input", { attrs: `${ids} data-view="move"`, trail: icon("chevron-right", 16) })
+    + menuItem("card-transfer", "Copy to another Project…", "folder-output", { attrs: `${ids} data-view="copy"`, trail: icon("chevron-right", 16) });
+}
+/** The Board: one column per shown List (its header, cards, "Add an Item"), then "Add List" and the way back to hidden Lists. With no List, or every Item filtered out, the List view's empty state. */
+function renderBoard() {
+  const empty = renderListEmpty();
+  if (empty) return empty;
+  const ids = visibleIds();
+  return `<div class="td-board" data-scroll="board">${viewLists(ui.route.projectId).map((l) => renderColumn(l, ids)).join("")}<div class="td-board-tail">${addListBox()}${hiddenListsButton()}</div></div>`;
+}
 function boot() {
   load();
   applyPrefs();
-  if (!location.hash) {
+  const addressed = !!location.hash;
+  if (!addressed) {
     history.replaceState({ td: true }, "", hashFor(workspaceStartRoute()));
   }
   ui.route = readRoute();
+  if (addressed) pinAddressView();
   bind();
   render();
 }
+// ==== Board tooltips =====================================================================================================================
+// A hint on a control inside a column's scrolling card stack (a card's ⋯, its quick-action icons, the Blocked word) is drawn in a fixed layer,
+// so the stack's overflow cannot clip it (the last card's hint used to lose its foot and its shadow). 400ms to appear, 150ms
+// fade, gone at once; below the control, centred, 6px away, flipped above when it would leave the window.
+let boardTipEl = null, boardTipFor = null, boardTipTimer = 0;
+function hideBoardTip() {
+  clearTimeout(boardTipTimer);
+  boardTipFor = null;
+  if (boardTipEl) { boardTipEl.remove(); boardTipEl = null; }
+}
+function showBoardTip(anchor) {
+  if (!anchor.isConnected || anchor.hasAttribute("data-tip-pressed") || anchor.getAttribute("aria-expanded") === "true") return;
+  const pop = document.createElement("div");
+  pop.className = "td-tip-pop";
+  pop.setAttribute("role", "presentation");
+  pop.innerHTML = `<span class="td-tip-pop-arrow"></span>`;
+  pop.insertBefore(document.createTextNode(anchor.getAttribute("data-tip")), pop.firstChild);
+  document.body.appendChild(pop);
+  const a = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+  const above = a.bottom + 6 + h > window.innerHeight - 8 && a.top - 6 - h >= 8;
+  const left = Math.round(Math.max(8, Math.min(window.innerWidth - 8 - w, a.left + a.width / 2 - w / 2)));
+  pop.style.left = `${left}px`;
+  pop.style.top = `${Math.round(above ? a.top - 6 - h : a.bottom + 6)}px`;
+  pop.dataset.side = above ? "top" : "bottom";
+  pop.querySelector(".td-tip-pop-arrow").style.left = `${a.left + a.width / 2 - left - 4}px`;
+  boardTipEl = pop;
+}
+function boardTipOf(target) { return target instanceof Element ? target.closest(".td-list-cards [data-tip]") : null; }
+document.addEventListener("pointerover", (e) => {
+  const el = boardTipOf(e.target);
+  if (!el || el === boardTipFor || e.pointerType === "touch") return;
+  hideBoardTip();
+  boardTipFor = el;
+  boardTipTimer = setTimeout(() => { if (boardTipFor === el) showBoardTip(el); }, 400);
+});
+document.addEventListener("pointerout", (e) => { if (boardTipFor && !boardTipFor.contains(e.relatedTarget)) hideBoardTip(); });
+document.addEventListener("pointerdown", hideBoardTip, true);
+document.addEventListener("keydown", hideBoardTip, true);
+document.addEventListener("scroll", hideBoardTip, true);
+document.addEventListener("focusin", (e) => {
+  const el = boardTipOf(e.target);
+  if (el && el.matches(":focus-visible")) { hideBoardTip(); boardTipFor = el; boardTipTimer = setTimeout(() => { if (boardTipFor === el) showBoardTip(el); }, 400); }
+});
+document.addEventListener("focusout", (e) => { if (boardTipFor && boardTipFor === boardTipOf(e.target)) hideBoardTip(); });
+setInterval(() => { if (boardTipEl && !(boardTipFor && boardTipFor.isConnected && boardTipFor.matches(":hover, :focus-visible"))) hideBoardTip(); }, 250);
+// Tab / Shift+Tab on a card, its ⋯ or an "Add Item" row step to the next / previous card or "Add Item" row in view order; before the
+// first and past the last stop they are the browser's, so focus leaves the Board as ever.
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Tab" || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || !(e.target instanceof Element)) return;
+  const board = e.target.closest(".td-board");
+  const here = board && e.target.closest(".td-card, .td-list-add");
+  if (!here || e.target.closest("input, textarea, select, [contenteditable]")) return;
+  const stops = [...board.querySelectorAll(".td-card, .td-list-add")].filter((n) => n.getClientRects().length);
+  const to = stops[stops.indexOf(here) + (e.shiftKey ? -1 : 1)];
+  if (!to) return;
+  e.preventDefault();
+  to.focus();
+}, true);
 window.__todoi = { parseQuick, resolveDate, todayIso, freshDb, itemKey };
 boot();
