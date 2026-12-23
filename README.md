@@ -10,7 +10,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 
 ## About the project
 
-Todoi ([todoi.org](https://todoi.org)) is an independent open-source project. The source code is at [github.com/todoi-org/todoi](https://github.com/todoi-org/todoi). [todoi.com](https://todoi.com) is a separate project whose developers contribute here; neither depends on the other.
+Todoi ([todoi.org](https://todoi.org)) is an open-source project. The source code is at [github.com/todoi-org/todoi](https://github.com/todoi-org/todoi).
 
 ## Your data
 
