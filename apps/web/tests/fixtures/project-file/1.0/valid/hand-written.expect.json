@@ -1,0 +1,225 @@
+{
+  "schema": true,
+  "newer": false,
+  "warnings": [
+    "“Paint the wall”: the start (2026-03-10) is after the due date, so only the due date is used",
+    "“Paint the wall”: the reply “Which colour?” skipped a level, so it answers the Comment just above it",
+    "“Paint the wall”: the Comment time “last tuesday” isn't a date todoi reads (2026-09-20 14:30), so it's kept as written",
+    "“Paint the wall”: the Label “paint” is there twice, so it counts once",
+    "“Paint the wall”: the Label “PAINT” is there twice, so it counts once",
+    "“Paint the wall”: the Label “Café” is there twice, so it counts once",
+    "“Paint the wall”: the attachment “Script” points at “javascript:alert(1)”, which isn't a web link or a file path, so it's kept as text and never opened",
+    "“Buy brushes”: done is true but the status is “todo”, so todoi follows done: it's done",
+    "“Tape the edges”: done is false but the status is “done”, so todoi follows done: it's open",
+    "“Clean up”: the due time (18:00) has no due date, so it's left out",
+    "“Open the window”: todoi doesn't know the status “waiting”, so it's kept under fields",
+    "“Open the window”: todoi doesn't know the priority “someday”, so it's kept under fields",
+    "“Order grout” repeats the id “same-1”, so todoi treats it as a new item"
+  ],
+  "read": {
+    "title": "Kitchen",
+    "uuid": null,
+    "lists": [
+      {
+        "id": null,
+        "name": "To do",
+        "items": [
+          {
+            "id": null,
+            "key": null,
+            "title": "Paint the wall",
+            "done": false,
+            "status": "DOING",
+            "priority": "URGENT",
+            "start": null,
+            "due": "2026-03-01",
+            "dueTime": null,
+            "labels": [
+              "Paint",
+              "Café"
+            ],
+            "assignees": [
+              "sam",
+              "robin"
+            ],
+            "description": null,
+            "comments": [
+              {
+                "author": "sam",
+                "at": "2026-02-01 07:15",
+                "text": "Bought the paint",
+                "depth": 1
+              },
+              {
+                "author": null,
+                "at": null,
+                "text": "Which colour?",
+                "depth": 2
+              },
+              {
+                "author": null,
+                "at": null,
+                "text": "Blue",
+                "depth": 2
+              },
+              {
+                "author": "robin",
+                "at": "last tuesday",
+                "text": "Done the first coat",
+                "depth": 1
+              },
+              {
+                "author": null,
+                "at": "2026-02-03 18:00",
+                "text": "Second coat tomorrow",
+                "depth": 1
+              },
+              {
+                "author": null,
+                "at": "2026-02-04",
+                "text": "Dry",
+                "depth": 1
+              }
+            ],
+            "attachments": [
+              {
+                "label": "",
+                "url": "photos/wall.png",
+                "image": true
+              },
+              {
+                "label": "Shop",
+                "url": "https://example.com/paint",
+                "image": false
+              },
+              {
+                "label": "Script",
+                "url": "javascript:alert(1)",
+                "image": false
+              }
+            ],
+            "fields": {
+              "room": "kitchen",
+              "cost": "",
+              "status": "blocked"
+            },
+            "subitems": [
+              {
+                "id": null,
+                "key": null,
+                "title": "Buy brushes",
+                "done": true,
+                "status": "DONE",
+                "priority": null,
+                "start": null,
+                "due": null,
+                "dueTime": null,
+                "labels": [],
+                "assignees": [],
+                "description": null,
+                "comments": [],
+                "attachments": [],
+                "fields": {}
+              },
+              {
+                "id": null,
+                "key": null,
+                "title": "Tape the edges",
+                "done": false,
+                "status": null,
+                "priority": "HIGH",
+                "start": null,
+                "due": null,
+                "dueTime": null,
+                "labels": [],
+                "assignees": [],
+                "description": null,
+                "comments": [],
+                "attachments": [],
+                "fields": {}
+              },
+              {
+                "id": null,
+                "key": null,
+                "title": "Clean up",
+                "done": true,
+                "status": "DONE",
+                "priority": null,
+                "start": null,
+                "due": null,
+                "dueTime": null,
+                "labels": [],
+                "assignees": [],
+                "description": null,
+                "comments": [],
+                "attachments": [],
+                "fields": {}
+              },
+              {
+                "id": null,
+                "key": null,
+                "title": "Open the window",
+                "done": false,
+                "status": null,
+                "priority": null,
+                "start": null,
+                "due": null,
+                "dueTime": null,
+                "labels": [],
+                "assignees": [],
+                "description": null,
+                "comments": [],
+                "attachments": [],
+                "fields": {
+                  "status": "waiting",
+                  "prio": "someday"
+                }
+              }
+            ]
+          },
+          {
+            "id": "same-1",
+            "key": null,
+            "title": "Order tiles",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {},
+            "subitems": []
+          },
+          {
+            "id": null,
+            "key": null,
+            "title": "Order grout",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {},
+            "subitems": []
+          }
+        ]
+      },
+      {
+        "id": null,
+        "name": "Later",
+        "items": []
+      }
+    ]
+  }
+}

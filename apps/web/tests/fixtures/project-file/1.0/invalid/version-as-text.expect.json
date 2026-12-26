@@ -1,0 +1,6 @@
+{
+  "schema": false,
+  "refused": [
+    "version: must be 1"
+  ]
+}

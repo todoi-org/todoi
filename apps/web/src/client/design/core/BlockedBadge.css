@@ -1,0 +1,12 @@
+/* BlockedBadge — the ban glyph in the danger red; the word is Minimal's (minimal-components.css › Blocked). */
+@layer components {
+  .td-blocked {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    color: var(--danger);
+  }
+  .td-blocked-word {
+    display: none;
+  }
+}

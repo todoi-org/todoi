@@ -1,0 +1,134 @@
+@layer components {
+  .td-aside-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    align-items: stretch;
+  }
+  .td-aside-divider {
+    height: 1px;
+    margin: var(--sp-1) var(--sp-2);
+    background: var(--border-divider);
+  }
+  /* Phone sheet: the aside section holds a notification's link, the one-line Details line and the
+     field grid it opens. The section keeps no padding of its own, so the line's press fills and focus rings reach the
+     sheet's edge; the grid shows only once opened. */
+  .td-modal.is-sheet .td-modal-aside:has(> .td-item-details) {
+    padding: 0;
+  }
+  .td-item-details-about {
+    padding: var(--sp-3) var(--sp-4) 0;
+  }
+  .td-item-details-about .td-btn {
+    min-height: 44px;
+    width: 100%;
+  }
+  /* The fields' glyphs on the line's glyph column (the gutter): the grid pulls its buttons out by their inset (12px
+     padding and a 1px border); its hairlines stay on the gutter */
+  .td-modal.is-sheet .td-item-details > .td-aside-stack {
+    padding: 0 calc(var(--sp-4) - 13px) var(--sp-3);
+  }
+  .td-modal.is-sheet .td-item-details > .td-aside-stack > .td-aside-divider,
+  .td-modal.is-sheet .td-item-details > .td-aside-stack::before {
+    margin-inline: 13px;
+  }
+  /* A due date with its time and year needs the whole width ("Dec 4, 2026 · 14:00") */
+  .td-modal.is-sheet .td-item-details > .td-aside-stack > [aria-label^="Dates"] {
+    grid-column: 1 / -1;
+  }
+  .td-modal.is-sheet .td-item-details > .td-aside-stack[hidden] {
+    display: none;
+  }
+  /* Opened, a hairline (the grid's own divider) sets the fields apart from the Details header over them */
+  .td-modal.is-sheet .td-item-details > .td-aside-stack::before {
+    content: "";
+    grid-column: 1 / -1;
+    height: 1px;
+    margin-bottom: var(--sp-1);
+    background: var(--border-divider);
+  }
+  .td-modal.is-sheet .td-overlay-select-value {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .td-select-foot {
+    width: 100%;
+    border: 0;
+    background: none;
+    text-align: left;
+    color: var(--ink-900);
+    gap: var(--sp-2);
+  }
+  .td-item-section-hidden {
+    display: none;
+  }
+  .td-overlay-description {
+    margin-top: var(--sp-3);
+  }
+  .td-overlay-addsub {
+    margin-top: var(--sp-4);
+  }
+  .td-overlay-subitems {
+    margin-top: var(--sp-6);
+  }
+  /* Comments, files and links still loading, or failed: said where they would be, never shown as empty. */
+  .td-overlay-details-state {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-2);
+    margin-top: var(--sp-6);
+  }
+  .td-activity {
+    margin-top: var(--sp-6);
+  }
+  .td-activity-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    color: var(--ink-900);
+    margin-bottom: var(--sp-3);
+  }
+  .td-activity-glyph {
+    flex: none;
+  }
+  .td-activity-title {
+    flex: 1 1 auto;
+    font: var(--weight-semibold) var(--text-md) / var(--lh-md) var(--font-ui);
+  }
+  .td-activity-head > .td-iconbtn {
+    flex: none;
+  }
+  /* The search overlays the head row (right-aligned, left of the icon), so opening it never changes the head height or moves the divider */
+  .td-activity-search {
+    position: absolute;
+    z-index: var(--z-raised);
+    top: 0;
+    right: 44px;
+    height: 32px;
+    width: min(240px, calc(100% - 154px));
+    display: flex;
+    align-items: center;
+    background: var(--surface-card);
+    animation: td-activity-search-in var(--duration-base) var(--ease-standard);
+  }
+  /* The field wipes open from the search button's edge (right to left) */
+  @keyframes td-activity-search-in {
+    from {
+      clip-path: inset(0 0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  .td-activity-search > * {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}

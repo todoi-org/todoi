@@ -1,0 +1,6 @@
+{
+  "schema": true,
+  "refused": [
+    "Line 5 isn't UTF-8 text. Save the file as UTF-8 and try again"
+  ]
+}

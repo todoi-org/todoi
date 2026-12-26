@@ -1,0 +1,10 @@
+{
+  "$schema": "https://todoi.org/schema/project-v1.json",
+  "format": "todoi.project",
+  "version": 1,
+  "minor": 0,
+  "scope": "project",
+  "title": "Nothing yet",
+  "uuid": "1c2d3e4f-0000-4000-8000-000000000000",
+  "lists": []
+}

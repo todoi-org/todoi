@@ -1,0 +1,84 @@
+{
+  "documentMetadata": null,
+  "lists": [
+    {
+      "title": null,
+      "preamble": null,
+      "items": [
+        {
+          "title": "Parent task",
+          "completed": false,
+          "marker": { "type": "bullet" },
+          "attachment": null,
+          "fields": { "id": "abc123d" },
+          "description": null,
+          "comments": [],
+          "subitems": [
+            {
+              "title": "[Design spec](docs/spec.pdf)",
+              "completed": null,
+              "marker": { "type": "bullet" },
+              "attachment": {"kind":"link","label":"Design spec","destination":"docs/spec.pdf","linkTitle":null},
+              "fields": {},
+              "description": null,
+              "comments": [],
+              "subitems": []
+            },
+            {
+              "title": "[Demo video](media/demo.mp4)",
+              "completed": null,
+              "marker": { "type": "bullet" },
+              "attachment": {"kind":"link","label":"Demo video","destination":"media/demo.mp4","linkTitle":null},
+              "fields": {},
+              "description": null,
+              "comments": [],
+              "subitems": []
+            },
+            {
+              "title": "[Installer](dist/app.exe)",
+              "completed": null,
+              "marker": { "type": "bullet" },
+              "attachment": {"kind":"link","label":"Installer","destination":"dist/app.exe","linkTitle":null},
+              "fields": {},
+              "description": null,
+              "comments": [],
+              "subitems": []
+            },
+            {
+              "title": "![Screenshot](assets/login.png)",
+              "completed": null,
+              "marker": { "type": "bullet" },
+              "attachment": {"kind":"image","label":"Screenshot","destination":"assets/login.png","linkTitle":null},
+              "fields": {},
+              "description": null,
+              "comments": [],
+              "subitems": []
+            }
+          ]
+        },
+        {
+          "title": "Task with checkbox on attachment",
+          "completed": false,
+          "marker": { "type": "bullet" },
+          "attachment": null,
+          "fields": { "id": "def456a" },
+          "description": null,
+          "comments": [],
+          "subitems": [
+            {
+              "title": "[Report](docs/report.pdf)",
+              "completed": false,
+              "marker": { "type": "bullet" },
+              "attachment": {"kind":"link","label":"Report","destination":"docs/report.pdf","linkTitle":null},
+              "fields": {},
+              "description": null,
+              "comments": [],
+              "subitems": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagnostics": []
+}

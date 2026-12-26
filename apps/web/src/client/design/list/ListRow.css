@@ -1,0 +1,498 @@
+@layer components {
+  .td-list-row-group {
+    background: var(--surface-card);
+  }
+  .td-list-row {
+    --td-row-bg: var(--surface-card);
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-2);
+    min-height: 36px;
+    padding: var(--sp-2) 13px;
+    box-sizing: border-box;
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-standard);
+  }
+  .td-list-row:hover {
+    --td-row-bg: var(--action-subtle);
+    background: var(--action-subtle);
+  }
+  .td-list-row:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus-ring);
+  }
+  .td-list-row-group.is-selected {
+    --td-row-bg: var(--blue-100);
+    --td-sel-ring: var(--blue-500);
+    --td-sel-seam: color-mix(in srgb, var(--blue-500) 30%, transparent);
+    background: var(--blue-100);
+    box-shadow: inset 0 0 0 2px var(--td-sel-ring);
+  }
+  /* A run of touching selected rows is one block: the ring goes round the run once, with a faint seam between its rows,
+     instead of two 2px rules meeting */
+  .td-list-row-group.is-selected:has(+ .td-list-row-group.is-selected) {
+    box-shadow:
+      inset 2px 0 0 var(--td-sel-ring),
+      inset -2px 0 0 var(--td-sel-ring),
+      inset 0 2px 0 var(--td-sel-ring);
+  }
+  .td-list-row-group.is-selected + .td-list-row-group.is-selected {
+    box-shadow:
+      inset 2px 0 0 var(--td-sel-ring),
+      inset -2px 0 0 var(--td-sel-ring),
+      inset 0 -2px 0 var(--td-sel-ring),
+      inset 0 1px 0 var(--td-sel-seam);
+  }
+  .td-list-row-group.is-selected + .td-list-row-group.is-selected:has(+ .td-list-row-group.is-selected) {
+    box-shadow:
+      inset 2px 0 0 var(--td-sel-ring),
+      inset -2px 0 0 var(--td-sel-ring),
+      inset 0 1px 0 var(--td-sel-seam);
+  }
+  .td-list-row-group.is-selected .td-list-row {
+    --td-row-bg: var(--blue-100);
+  }
+  .td-list-row-group.is-selected .td-list-row:hover {
+    background: transparent;
+  }
+  /* todoi's find in long lists (ListFind): every match, and the current one. */
+  .td-list-row-group[data-find="hit"] {
+    --td-row-bg: var(--action-subtle);
+    background: var(--action-subtle);
+  }
+  .td-list-row-group[data-find="current"] {
+    --td-row-bg: var(--action-subtle);
+    background: var(--action-subtle);
+    box-shadow: inset 0 0 0 2px var(--focus-ring);
+  }
+  .td-list-row.is-unread {
+    --td-row-bg: var(--surface-unread);
+    background: var(--td-row-bg);
+  }
+  .td-list-row.is-unread:hover {
+    --td-row-bg: var(--action-subtle);
+  }
+  .td-list-row.is-unread .td-list-row-title {
+    font-weight: var(--weight-semibold);
+  }
+  .td-list-row.is-unread .td-list-row-badge {
+    color: var(--ink-600);
+  }
+  .td-list-row-sub {
+    padding-left: 37px;
+  }
+  /* The six dots that say a row drags, on hover: they hang left of the row, clear of its hover fill and its rings, in the
+     margin ListView leaves them (--td-row-grip). As high as the row, so the pointer finds them without aiming; the dots sit
+     on the first line, beside the checkbox. On the page's own surface, so in its colors (a Project's Background too).
+     The dots are the grip-vertical icon as a mask: hundreds of rows have a grip, which as an svg is eight elements each */
+  .td-list-row-grip {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(-1 * var(--td-row-grip, 20px));
+    align-self: stretch;
+    width: var(--td-row-grip, 20px);
+    background: var(--chrome-text);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='5' r='2'/%3E%3Ccircle cx='9' cy='12' r='2'/%3E%3Ccircle cx='9' cy='19' r='2'/%3E%3Ccircle cx='15' cy='5' r='2'/%3E%3Ccircle cx='15' cy='12' r='2'/%3E%3Ccircle cx='15' cy='19' r='2'/%3E%3C/svg%3E") 2px 10px / 16px no-repeat;
+    opacity: 0;
+    cursor: grab;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+  .td-list-row:hover > .td-list-row-grip {
+    opacity: 0.5;
+  }
+  .td-list-row > .td-list-row-grip:hover {
+    opacity: 1;
+  }
+  .td-list-row-grip:active {
+    cursor: grabbing;
+  }
+  /* Carried, the row's grip has left with the pointer (rowDrag.css), but the browser holds the hover through a drag */
+  .td-list-row.td-drag-src > .td-list-row-grip {
+    opacity: 0;
+  }
+  /* Touch has no hover: a long-press on the row lifts it */
+  html[data-touch="true"] .td-list-row-grip,
+  [data-readonly="true"] .td-list-row-grip {
+    display: none;
+  }
+  .td-list-row-check {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  /* The Inbox's lead: no Status there, so in place of the Done circle a dot says the row is unread.
+     The button marks it read or unread; read, it keeps its 10px column (titles hold one x) and shows a hollow ring on
+     hover. Mark all read fades every dot out at once. */
+  .td-list-row-read {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0 -5px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    cursor: pointer;
+  }
+  .td-list-row-read::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--action-primary);
+    opacity: 0;
+    transform: scale(0.4);
+    transition:
+      opacity var(--duration-overlay) var(--ease-standard),
+      transform var(--duration-overlay) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+  }
+  .td-list-row-read[data-unread="true"]::before {
+    opacity: 1;
+    transform: none;
+  }
+  .td-list-row-read:not([data-unread]):hover::before,
+  .td-list-row-read:not([data-unread]):focus-visible::before {
+    opacity: 1;
+    transform: none;
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--ink-400);
+  }
+  .td-list-row-read:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+  .td-list-row-sub[data-lead="none"] {
+    padding-left: 55px;
+  }
+  .td-list-row-from {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 20px;
+  }
+  .td-list-row-apptile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-md);
+    background: var(--action-subtle);
+    color: var(--ink-600);
+  }
+  .td-list-row-about {
+    color: var(--ink-600);
+  }
+  .td-list-row-about:hover {
+    color: var(--ink-900);
+  }
+  .td-list-row-aboutcell {
+    gap: var(--sp-3);
+  }
+  /* "About" keys share one column and a row without a key keeps that slot free, so Created dates hold one x down the list. The list sets --td-about-ch (the widest key in ch); unset, nothing changes. The slot is a pseudo-element in the key's own font, so its ch is the key's ch; the 4px takes back the badge gap */
+  .td-list-row-end .td-list-row-about {
+    min-width: calc(var(--td-about-ch, 0) * 1ch);
+    justify-content: flex-end;
+    font-variant-numeric: tabular-nums;
+  }
+  .td-list-row-about .td-list-row-key-icon {
+    justify-content: flex-end;
+  }
+  .td-list-row-badge[title^="Created"] {
+    font-variant-numeric: tabular-nums;
+  }
+  .td-list-row-end > .td-list-row-badge[title^="Created"]::after {
+    content: "";
+    flex: none;
+    width: calc(var(--td-about-ch, 0) * 1ch);
+    margin-left: calc(min(12px, var(--td-about-ch, 0) * 999px) - 4px);
+    font: var(--weight-medium) 11px / 16px var(--font-mono);
+  }
+  /* A phone's row has no room for the date, the key and a title side by side (the date ran over the title), so the key
+     sits under its date, on the title's second line: no slot to keep free, and the date's width is all the title gives up */
+  html[data-device="phone"] .td-inbox .td-list-row-end {
+    --td-about-ch: 0;
+    align-items: flex-start;
+    min-width: min-content;
+  }
+  html[data-device="phone"] .td-list-row-aboutcell {
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: var(--sp-1);
+    height: 40px;
+  }
+  .td-list-row-title {
+    font: var(--type-body);
+    color: var(--ink-900);
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  /* Editing a title in place: the same 1px accent frame as the add row's field (QuickAddInput.css) */
+  .td-list-row-title-text.is-editing {
+    display: block;
+    min-height: 1lh;
+    outline: 1px solid var(--focus-ring);
+    outline-offset: 3px;
+    border-radius: 1px;
+    cursor: text;
+    white-space: pre-wrap;
+  }
+  .td-list-row-labels {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    max-width: 100%;
+    /* The pointer leaves a fanned row: its group keeps the width it has at rest until the labels have folded back. Without
+       it they took the title's room on their way, a title near the end of its line wrapped, and the rows below jumped */
+    transition: width var(--duration-base) step-end allow-discrete;
+  }
+  .td-list-row-labels .td-list-row-label {
+    position: relative;
+    z-index: var(--td-z, 0);
+    overflow: hidden;
+    box-sizing: border-box;
+    max-width: 120px;
+    min-width: 0;
+    flex: 0 1 auto;
+    transition:
+      max-width var(--duration-base) var(--ease-standard),
+      margin var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+  }
+  .td-list-row-labels .td-list-row-label + .td-list-row-label {
+    max-width: 14px;
+    margin-left: -6px;
+    box-shadow: 0 0 0 2px var(--td-row-bg);
+    color: transparent;
+  }
+  .td-list-row-labels .td-list-row-label.td-list-row-label-more {
+    display: inline-flex;
+    align-items: center;
+    z-index: var(--z-raised);
+    flex-shrink: 0;
+    max-width: 44px;
+    padding: 2px 6px;
+    border-radius: var(--radius-md);
+    background: var(--action-subtle);
+    color: var(--ink-600);
+    font: var(--weight-semibold) 11px / 16px var(--font-ui);
+    white-space: nowrap;
+  }
+  /* A hovered or keyboard-focused row fans its stacked labels out, so every one is readable. The group
+     keeps its width at rest (ListRow sets --td-labels-rest): the labels spread out leftwards over the end of the title,
+     each ringed in the row's colour, instead of taking room from it, so the title doesn't rewrap. */
+  .td-list-row:is(:hover, :focus-visible) .td-list-row-labels {
+    width: var(--td-labels-rest, auto);
+    transition: none;
+  }
+  .td-list-row:is(:hover, :focus-visible) .td-list-row-labels > * {
+    flex-shrink: 0;
+  }
+  /* The row's hover fill is translucent: the same fill over the card's own colour hides the title behind the labels,
+     and the first one fades the title out on its left */
+  .td-list-row:is(:hover, :focus-visible) .td-list-row-labels .td-list-row-label {
+    box-shadow:
+      0 0 0 3px var(--td-row-bg),
+      0 0 0 3px var(--surface-card);
+  }
+  .td-list-row:is(:hover, :focus-visible) .td-list-row-labels .td-list-row-label:first-child {
+    box-shadow:
+      0 0 0 3px var(--td-row-bg),
+      0 0 0 3px var(--surface-card),
+      -10px 0 6px -2px var(--td-row-bg),
+      -10px 0 6px -2px var(--surface-card);
+  }
+  .td-list-row:is(:hover, :focus-visible) .td-list-row-labels .td-list-row-label + .td-list-row-label {
+    max-width: 120px;
+    margin-left: 4px;
+    color: inherit;
+  }
+  .td-list-row:is(:hover, :focus-visible) .td-list-row-labels .td-list-row-label[data-ink="light"] + .td-list-row-label[data-ink="light"],
+  .td-list-row:is(:hover, :focus-visible) .td-list-row-labels .td-list-row-label[data-ink="light"] {
+    color: var(--text-inverse);
+  }
+  .td-list-row:is(:hover, :focus-visible) .td-list-row-labels .td-list-row-label[data-ink="dark"] {
+    color: var(--label-text);
+  }
+  .td-list-row-labels .td-list-row-label-extra {
+    display: none;
+  }
+  .td-list-row-labels button.td-list-row-label-more {
+    border: 0;
+    cursor: pointer;
+  }
+  .td-list-row-labels button.td-list-row-label-more:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .td-row-label-panel {
+    padding: var(--sp-3);
+  }
+  .td-row-label-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-2);
+    font: var(--type-body);
+    color: var(--ink-900);
+  }
+  .td-row-label-head strong {
+    font-weight: var(--weight-semibold);
+  }
+  .td-row-label-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
+  .td-row-label-list .td-label {
+    max-width: 100%;
+    height: auto;
+    min-height: 20px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* No shrink: a long title wraps instead of squeezing the meta group, which wraps only past its max-width cap. */
+  .td-list-row-end {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    align-content: flex-start;
+    gap: 6px var(--sp-3);
+    margin-left: auto;
+    min-height: 20px;
+    min-width: 0;
+    max-width: 60%;
+  }
+  .td-list-row-end > * {
+    height: 20px;
+    white-space: nowrap;
+  }
+  .td-list-row-cell {
+    display: inline-flex;
+    align-items: center;
+  }
+  html:not([data-device="desktop"]) .td-list-row-end {
+    max-width: calc(50% - 34px);
+  }
+  .td-list-row-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    color: var(--ink-400);
+    font: var(--type-small);
+  }
+  .td-list-row-avatars {
+    display: inline-flex;
+    align-items: center;
+  }
+  .td-list-row-avatars .td-list-row-avatar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    flex-shrink: 0;
+    transition:
+      width var(--duration-base) var(--ease-standard),
+      margin var(--duration-base) var(--ease-standard);
+  }
+  .td-list-row-avatars .td-list-row-avatar + .td-list-row-avatar {
+    margin-left: 2px;
+  }
+  .td-list-row-avatars .td-list-row-avatar.td-list-row-avatar-extra {
+    width: 0;
+    margin-left: 0;
+  }
+  .td-list-row-avatars .td-list-row-avatar.td-list-row-avatar-more {
+    background: var(--action-subtle-hover);
+    color: var(--ink-600);
+    font: var(--weight-semibold) 9px / 1 var(--font-ui);
+  }
+  .td-list-row .td-list-row-avatars:hover .td-list-row-avatar {
+    width: 20px;
+  }
+  .td-list-row .td-list-row-avatars:hover .td-list-row-avatar + .td-list-row-avatar {
+    margin-left: 2px;
+  }
+  .td-list-row .td-list-row-avatars:hover .td-list-row-avatar.td-list-row-avatar-more {
+    width: 0;
+    margin-left: 0;
+  }
+  .td-list-row-key {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    font: var(--weight-medium) 11px / 16px var(--font-mono);
+    text-transform: uppercase;
+    color: var(--ink-400);
+    letter-spacing: 0; /* mono needs no tracking (Design 2026-11-23) */
+    cursor: pointer;
+    border: 0;
+    padding: 0;
+    background: none;
+  }
+  /* The item key sits after .td-list-row-end on the row itself: 20px is the title line, 4px plus the row gap equals the meta gap. */
+  .td-list-row > .td-list-row-idkey {
+    flex: none;
+    height: 20px;
+    margin-left: var(--sp-1);
+  }
+  .td-list-row-key:hover {
+    color: var(--ink-600);
+  }
+  .td-list-row-key:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+    border-radius: var(--radius-xs);
+  }
+  .td-list-row-key-text {
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+  .td-list-row-key:hover .td-list-row-key-text,
+  .td-list-row-key:focus-visible .td-list-row-key-text,
+  .td-list-row-key.is-copied .td-list-row-key-text {
+    opacity: 0;
+  }
+  .td-list-row-key-icon {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .td-list-row-key:hover .td-list-row-key-icon,
+  .td-list-row-key:focus-visible .td-list-row-key-icon,
+  .td-list-row-key.is-copied .td-list-row-key-icon {
+    display: inline-flex;
+  }
+  .td-list-row-group.td-drag-src,
+  .td-list-row.td-drag-src {
+    opacity: 0.45;
+  }
+  .td-list-row.td-drop-before {
+    box-shadow: inset 0 2px 0 var(--blue-500);
+  }
+  .td-list-row.td-drop-after {
+    box-shadow: inset 0 -2px 0 var(--blue-500);
+  }
+  .td-list-row.td-drop-into {
+    box-shadow: inset 0 0 0 2px var(--blue-500);
+    background: var(--action-subtle);
+  }
+}

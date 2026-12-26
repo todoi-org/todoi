@@ -1,0 +1,74 @@
+/* NewItemDialog — the item overlay's shell (Modal) for an Item still to be made: the
+   title row holds the quick-add field in the overlay title's type, framed as the overlay's rename field is; the main
+   column ends in the Add Item row, kept at its foot when the aside runs taller. */
+@layer components {
+  .td-new-item-title {
+    gap: var(--sp-1);
+  }
+  .td-new-item-title .td-quick-add-input {
+    margin: -3px -7px;
+    width: calc(100% + 14px);
+    padding: 2px 6px;
+    font: var(--weight-semibold) 18px / 24px var(--font-ui);
+    color: var(--ink-900);
+    background: var(--surface-card);
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-xs);
+  }
+  .td-new-item-title .td-quick-add-input:focus {
+    border-color: var(--ink-400);
+  }
+  .td-new-item-title .td-quick-add-chips {
+    padding-top: var(--sp-1);
+  }
+  .td-modal.is-sheet .td-new-item-title .td-quick-add-input {
+    font: var(--weight-semibold) 15px / 20px var(--font-ui);
+  }
+  .td-new-item-key {
+    cursor: default;
+  }
+  /* The Project's glyph in its colour, as the sidebar shows it, and "Project: <name>" cut short, aligned with the aside's other rows */
+  .td-new-item-to:disabled {
+    opacity: 1;
+  }
+  .td-new-item-to-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+  }
+  .td-modal-main:has(> .td-new-item-main) {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: var(--sp-4);
+  }
+  .td-new-item-main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .td-new-item-foot {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-top: auto;
+    padding-top: var(--sp-6);
+  }
+  .td-new-item-hint {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--ink-400);
+    font: var(--weight-regular) var(--text-xs) / var(--lh-xs) var(--font-ui);
+  }
+  .td-modal.is-sheet .td-new-item-hint {
+    display: none;
+  }
+}
+
+/* Minimal marks typing with its ink hairline under the text (minimal-components.css, unlayered): the frame gives way to it */
+html[data-theme="minimal"] .td-new-item-title .td-quick-add-input {
+  border-color: transparent;
+  border-radius: 0;
+}

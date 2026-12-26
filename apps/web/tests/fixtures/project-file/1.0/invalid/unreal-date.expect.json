@@ -1,0 +1,8 @@
+{
+  "schema": false,
+  "refused": [
+    "lists[0].items[0].due “Ship”: must be a real date, YYYY-MM-DD",
+    "lists[0].items[1].start “Plan”: must be a real date, YYYY-MM-DD",
+    "lists[0].items[2].dueTime “Call”: must be a time from 00:00 to 23:59, HH:MM"
+  ]
+}

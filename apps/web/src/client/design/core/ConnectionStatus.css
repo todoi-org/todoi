@@ -1,0 +1,81 @@
+/* ConnectionStatus — the top-bar pill for offline work; nothing while synced. */
+@layer components {
+  .td-connection {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px 0 var(--sp-2);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: var(--chrome-hover);
+    color: var(--chrome-text);
+    font: var(--weight-medium) 13px / 18px var(--font-ui);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-standard);
+    animation: td-connection-in var(--duration-base) var(--ease-standard);
+  }
+  .td-connection:hover,
+  .td-connection[aria-expanded="true"] {
+    background: var(--chrome-active);
+  }
+  .td-connection:active {
+    background: var(--chrome-pressed);
+  }
+  .td-connection-static {
+    cursor: default;
+  }
+  .td-connection:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+  .td-connection-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .td-connection-count {
+    color: var(--chrome-text-dim);
+  }
+  /* Phone: the crossed-out cloud says "Offline" alone in the page header, so the page's title keeps room beside the
+     row's buttons. Its name, hint and menu still say it in words */
+  html[data-device="phone"] .td-pagehead .td-connection[data-offline] {
+    padding: 0 var(--sp-2);
+  }
+  html[data-device="phone"] .td-pagehead .td-connection[data-offline] .td-connection-label {
+    display: none;
+  }
+  .td-connection-card {
+    background: var(--action-subtle);
+    color: var(--ink-900);
+  }
+  .td-connection-card:hover,
+  .td-connection-card[aria-expanded="true"] {
+    background: var(--action-subtle-hover);
+  }
+  .td-connection-card .td-connection-count {
+    color: var(--ink-600);
+  }
+  .td-connection-menu-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: 6px var(--sp-2) 2px;
+    font: var(--weight-semibold) 13px / 18px var(--font-ui);
+    color: var(--ink-900);
+  }
+  .td-connection-menu-head-warn {
+    color: var(--warning);
+  }
+  .td-connection-menu-head-info {
+    color: var(--blue-500);
+  }
+  @keyframes td-connection-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

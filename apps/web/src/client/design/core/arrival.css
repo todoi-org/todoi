@@ -1,0 +1,28 @@
+/* arrival — an Item just made at the keyboard (a ⇧ C copy) flashes once where it lands, and a refused move
+   shakes: it starts in the
+   selection blue and settles to its own background. Reduced motion collapses it to a frame (tokens/motion.css); the
+   focus ring still points at it. */
+@layer components {
+  [data-drag-id][data-arrived] {
+    animation: td-arrive 900ms var(--ease-standard) 1;
+  }
+  @keyframes td-arrive {
+    from {
+      background-color: var(--blue-100);
+    }
+  }
+  /* A refused move: one short shake, beside the toast that says why */
+  [data-drag-id][data-refused] {
+    animation: td-refuse 360ms var(--ease-standard) 1;
+  }
+  @keyframes td-refuse {
+    20%,
+    60% {
+      translate: -3px 0;
+    }
+    40%,
+    80% {
+      translate: 3px 0;
+    }
+  }
+}

@@ -1,0 +1,104 @@
+@layer components {
+  .td-board {
+    display: flex;
+    align-items: flex-start;
+    /* The space between lists; the landing line of a List drag sits in its middle (listHeader.css) */
+    --td-list-gap: 11px;
+    gap: var(--td-list-gap);
+    /* The first List's edge on the page header's hairline (its 20px gutter) */
+    --td-board-pad-x: var(--sp-5);
+    padding: var(--sp-3) var(--td-board-pad-x);
+    overflow-x: auto;
+    overflow-y: hidden;
+    height: 100%;
+    box-sizing: border-box;
+    background: var(--chrome-canvas);
+    container: td-board / inline-size;
+  }
+  .td-board > * {
+    flex-shrink: 0;
+  }
+  /* A board that runs past an edge fades out on that side, so a List under the edge doesn't look like
+     the last one. Sticky end pieces (not a mask, which would also cut the pickers a card opens in place); the scroll
+     position drives their opacity, so the fade shows only on a side with more to see. Browsers without scroll-driven
+     animations show no fade. */
+  @supports (animation-timeline: scroll()) {
+    .td-board::before,
+    .td-board::after {
+      --td-board-fade: 40px;
+      content: "";
+      position: sticky;
+      z-index: var(--z-raised);
+      flex: none;
+      align-self: stretch;
+      width: var(--td-board-fade);
+      margin-block: calc(-1 * var(--sp-3));
+      pointer-events: none;
+      opacity: 0;
+      animation: linear both;
+      animation-timeline: scroll(nearest inline);
+    }
+    /* From the Board's very edge: stuck at 0 they started inside its side padding and left a strip of full-contrast
+       cards outside the fade */
+    .td-board::before {
+      left: calc(-1 * var(--td-board-pad-x));
+      /* Takes no room: its width and the gap after it are pulled back, so the board's padding stays as it was */
+      margin-right: calc(-1 * (var(--td-board-fade) + var(--td-list-gap)));
+      background: linear-gradient(to left, transparent, var(--chrome-canvas));
+      animation-name: td-board-fade-in;
+      animation-range: 0 var(--td-board-fade);
+    }
+    .td-board::after {
+      right: calc(-1 * var(--td-board-pad-x));
+      margin-left: calc(-1 * (var(--td-board-fade) + var(--td-list-gap)));
+      background: linear-gradient(to right, transparent, var(--chrome-canvas));
+      animation-name: td-board-fade-out;
+      animation-range: calc(100% - var(--td-board-fade)) 100%;
+    }
+  }
+  @keyframes td-board-fade-in {
+    to { opacity: 1; }
+  }
+  @keyframes td-board-fade-out {
+    from { opacity: 1; }
+  }
+  /* On a wide canvas (a 1400px window with the sidebar open) a board of a few lists sits in the middle,
+     Add list included. Auto margins rather than justify-content: they fall to 0 once the lists overflow, so a long
+     board still scrolls from its first list. The board is its own query container (no @media in components: DESIGN.md › Responsive). */
+  @container td-board (min-width: 1200px) {
+    .td-board > :first-child {
+      margin-left: auto;
+    }
+    .td-board > :last-child {
+      margin-right: auto;
+    }
+  }
+  .td-board-tail {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-1);
+  }
+  .td-board-addlist {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: var(--size-list-width);
+    height: 44px;
+    padding: 0 var(--sp-3);
+    border: none;
+    border-radius: var(--radius-lg);
+    background: var(--chrome-hover);
+    color: var(--chrome-text);
+    font: var(--weight-medium) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    cursor: pointer;
+    transition: background var(--duration-base) var(--ease-standard);
+  }
+  .td-board-addlist:hover {
+    background: var(--chrome-active);
+  }
+  .td-board-addlist:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--chrome-border);
+  }
+}

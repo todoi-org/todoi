@@ -1,0 +1,113 @@
+@layer components {
+  .td-sort-menu {
+    width: 296px;
+    max-width: 100%;
+    box-sizing: border-box;
+    /* Head, the scrolling sort rows, then the grouping footer (GroupOptions.css): opening the footer shrinks the rows above it, so it stays in view */
+    display: flex;
+    flex-direction: column;
+    max-height: min(640px, calc(100dvh - 96px));
+  }
+  .td-sort-menu-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: 10px var(--sp-3);
+    border-bottom: 1px solid var(--border-divider);
+    font: var(--weight-semibold) 13px / 18px var(--font-ui);
+    color: var(--ink-900);
+  }
+  .td-sort-menu-head > .td-icon {
+    color: var(--ink-600);
+  }
+  .td-sort-menu-title {
+    flex: 1;
+    min-width: 0;
+  }
+  .td-sort-menu-reset {
+    height: 26px;
+    padding: 0 var(--sp-2);
+    font: var(--weight-medium) var(--text-xs) / var(--lh-xs) var(--font-ui);
+    color: var(--text-link);
+  }
+  .td-sort-menu-scroll {
+    flex: 0 100 auto;
+    min-height: 0;
+    max-height: 380px;
+    overflow-y: auto;
+    padding: 6px;
+  }
+  /* The fixed positioner sizes to its contents. Cap the sheet against the viewport. */
+  .td-popover[data-sheet="true"]:has(> .td-sort-menu) {
+    max-height: min(80dvh, calc(100dvh - 48px));
+  }
+  /* The phone sheet itself scrolls, so the controls share a single scroll area. */
+  .td-popover[data-sheet="true"] .td-sort-menu {
+    display: block;
+    max-height: none;
+  }
+  .td-popover[data-sheet="true"] .td-sort-menu-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+  .td-sort-menu-section {
+    padding: var(--sp-2) 10px var(--sp-1);
+    font: var(--weight-semibold) 11px / 16px var(--font-ui);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-400);
+  }
+  .td-sort-menu-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 6px 10px;
+    border: none;
+    border-radius: var(--radius-md);
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    font: var(--type-body);
+    color: var(--ink-900);
+    box-sizing: border-box;
+  }
+  .td-sort-menu-row:hover {
+    background: var(--surface-list);
+  }
+  .td-sort-menu-row[aria-checked="true"] {
+    background: var(--blue-100);
+  }
+  .td-sort-menu-row:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring) inset;
+  }
+  .td-sort-menu-check {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .td-sort-menu-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .td-sort-menu-hint {
+    flex-shrink: 0;
+    font: var(--type-small);
+    color: var(--ink-400);
+  }
+  .td-sort-menu-direction {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    flex-shrink: 0;
+    font: var(--weight-medium) var(--text-xs) / var(--lh-xs) var(--font-ui);
+    color: var(--text-link);
+  }
+}

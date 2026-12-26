@@ -1,0 +1,197 @@
+{
+  "schema": true,
+  "newer": false,
+  "warnings": [],
+  "read": {
+    "title": "Website relaunch",
+    "uuid": "0f8fad5b-d9cb-469f-a165-70867728950e",
+    "scope": "project",
+    "schema": "https://todoi.org/schema/project-v1.json",
+    "lists": [
+      {
+        "id": "w7q2e1b",
+        "name": "Doing",
+        "items": [
+          {
+            "id": "k3f9q2a",
+            "key": "WEB-12",
+            "title": "Ship the hero section",
+            "done": false,
+            "status": "DOING",
+            "priority": "HIGH",
+            "start": "2026-10-01",
+            "due": "2026-10-03",
+            "dueTime": "14:30",
+            "labels": [
+              "design",
+              "web"
+            ],
+            "assignees": [
+              "sam",
+              "Robin Ito"
+            ],
+            "description": "Use the **new** photos from the shoot.\n\n- Crop to 16:9\n- Keep the sky",
+            "comments": [
+              {
+                "author": "sam",
+                "at": "2026-09-20 14:30",
+                "text": "Looks good. Ship it",
+                "depth": 1
+              },
+              {
+                "author": "Robin-Ito",
+                "at": "2026-09-20 15:05",
+                "text": "Shipping tomorrow",
+                "depth": 2
+              },
+              {
+                "author": null,
+                "at": "2026-09-21",
+                "text": "Moved to Doing",
+                "depth": 1
+              }
+            ],
+            "attachments": [
+              {
+                "label": "Hero photo",
+                "url": "files/hero.jpg",
+                "image": true
+              },
+              {
+                "label": "Brand guide",
+                "url": "https://todoi.org/",
+                "image": false
+              }
+            ],
+            "fields": {
+              "2": "two",
+              "10": "ten",
+              "Sprint": "12",
+              "estimate": "3",
+              "story points": "5",
+              "été": "oui"
+            },
+            "subitems": [
+              {
+                "id": "p2m8x4c",
+                "key": "WEB-13",
+                "title": "Pick the photo",
+                "done": true,
+                "status": "DONE",
+                "priority": null,
+                "start": null,
+                "due": null,
+                "dueTime": null,
+                "labels": [],
+                "assignees": [],
+                "description": null,
+                "comments": [],
+                "attachments": [],
+                "fields": {}
+              },
+              {
+                "id": "q9r4s1t",
+                "key": "WEB-14",
+                "title": "Write the alt text",
+                "done": false,
+                "status": "TODO",
+                "priority": "LOW",
+                "start": null,
+                "due": "2026-10-02",
+                "dueTime": null,
+                "labels": [],
+                "assignees": [
+                  "sam"
+                ],
+                "description": null,
+                "comments": [],
+                "attachments": [],
+                "fields": {}
+              }
+            ]
+          },
+          {
+            "id": "m4n5b6v",
+            "key": "WEB-15",
+            "title": "Review the copy",
+            "done": false,
+            "status": "NEW",
+            "priority": "URGENT",
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [
+              "copy"
+            ],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {},
+            "subitems": []
+          }
+        ]
+      },
+      {
+        "id": "h8j9k0l",
+        "name": "Backlog",
+        "items": [
+          {
+            "id": "c7v8b9n",
+            "key": "WEB-16",
+            "title": "Plan the launch email",
+            "done": false,
+            "status": "BACKLOG",
+            "priority": "MEDIUM",
+            "start": "2026-11-02",
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {},
+            "subitems": []
+          }
+        ]
+      },
+      {
+        "id": "t5y6u7e",
+        "name": "Done",
+        "items": [
+          {
+            "id": "a1b2c3d",
+            "key": "WEB-9",
+            "title": "Write the brief",
+            "done": true,
+            "status": "DONE",
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [
+              {
+                "author": "sam",
+                "at": "2026-09-01 08:00",
+                "text": "Brief approved",
+                "depth": 1
+              }
+            ],
+            "attachments": [],
+            "fields": {},
+            "subitems": []
+          }
+        ]
+      },
+      {
+        "id": "z1x2c3v",
+        "name": "Ideas",
+        "items": []
+      }
+    ]
+  }
+}

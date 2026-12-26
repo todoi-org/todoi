@@ -1,0 +1,22 @@
+@layer components {
+  /* Both groups in view for a small team: a taller list than MemberPicker's one group */
+  .td-creator-picker-list {
+    max-height: min(400px, 50vh);
+  }
+  /* The bot and plus glyphs in the avatars' 20px slot, so names share one column */
+  .td-creator-picker-glyph {
+    margin: 0 2px;
+  }
+  .td-member-picker-action > .td-creator-picker-glyph {
+    margin: 0 2px;
+  }
+  /* A finger's target around the small text action, without moving the line */
+  .td-creator-picker-trigger {
+    position: relative;
+  }
+  html:is([data-device="phone"], [data-device="tablet"]) .td-creator-picker-trigger::after {
+    content: "";
+    position: absolute;
+    inset: -14px -10px;
+  }
+}

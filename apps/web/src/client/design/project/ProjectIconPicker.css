@@ -1,0 +1,111 @@
+@layer components {
+  .td-project-icon-picker-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--action-subtle);
+    cursor: pointer;
+    padding: 0;
+    transition: background var(--duration-base) var(--ease-standard);
+  }
+  .td-project-icon-picker-tile:hover {
+    background: var(--action-subtle-hover);
+  }
+  .td-project-icon-picker-tile:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+  .td-project-icon-picker-tile[aria-expanded="true"] {
+    background: var(--blue-100);
+  }
+  /* Bare: the glyph alone (the Projects table's icon column); a wash only while hovered or open */
+  .td-project-icon-picker-tile.is-bare {
+    display: flex;
+    background: none;
+  }
+  .td-project-icon-picker-tile.is-bare:hover,
+  .td-project-icon-picker-tile.is-bare[aria-expanded="true"] {
+    background: var(--action-subtle);
+  }
+  .td-project-icon-picker-tile:disabled {
+    cursor: default;
+  }
+  /* The pencil on the tile's bottom-right corner: the tile is a control, not a picture of the icon */
+  .td-project-icon-picker-tile:has(.td-project-icon-picker-badge) {
+    position: relative;
+  }
+  .td-project-icon-picker-badge {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: var(--radius-full);
+    background: var(--surface-card);
+    box-shadow: 0 0 0 1px var(--border-divider);
+    color: var(--ink-600);
+    pointer-events: none;
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+  .td-project-icon-picker-tile:is(:hover, [aria-expanded="true"], :focus-visible) .td-project-icon-picker-badge {
+    color: var(--ink-900);
+  }
+  .td-project-icon-picker-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 2px;
+  }
+  /* The icon-color row (IconColorRow) on the glyph grid's columns: Automatic and eleven colors, two rows of six */
+  .td-project-icon-picker-colors.td-icon-picker-grid {
+    grid-template-columns: repeat(6, 32px);
+    gap: 7px;
+    padding: 4px 0 2px;
+  }
+  .td-project-icon-picker-colors .td-icon-picker-swatch {
+    width: 32px;
+    height: 32px;
+  }
+  .td-project-icon-picker-divider {
+    height: 1px;
+    background: var(--border-divider);
+    margin: 0 8px;
+  }
+  .td-project-icon-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 32px);
+    gap: 7px;
+    /* Eight rows of glyphs: where the room below or above the tile is shorter (a short window), the grid scrolls under the colours */
+    max-height: max(120px, calc(var(--available-height, 100dvh) - 72px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .td-project-icon-picker-option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    padding: 0;
+  }
+  .td-project-icon-picker-option:hover {
+    background: var(--action-subtle);
+  }
+  .td-project-icon-picker-option:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring) inset;
+  }
+  .td-project-icon-picker-option[aria-checked="true"] {
+    background: var(--blue-100);
+  }
+}

@@ -1,0 +1,35 @@
+/* The mono kbd chip: menu shortcuts, the palette footer, the ? dialog, ShortcutHint, Settings › Keyboard. */
+@layer components {
+  .td-keys {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--sp-1);
+  }
+  .td-keys-separator {
+    color: var(--ink-400);
+    font: var(--weight-regular) 11px / 16px var(--font-ui);
+  }
+  .td-kbd {
+    display: inline-block;
+    padding: 0 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border-input);
+    background: var(--surface-panel);
+    font: var(--weight-regular) 11px / 17px var(--font-mono);
+    color: var(--ink-600);
+  }
+  /* Suggest shortcuts: the N chip at the end of an "Add Item" row, on hover or keyboard focus only. */
+  .td-add-kbd {
+    margin-left: auto;
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+  :hover > .td-add-kbd,
+  :focus-visible > .td-add-kbd {
+    opacity: 1;
+  }
+  html[data-touch="true"] .td-add-kbd {
+    display: none;
+  }
+}

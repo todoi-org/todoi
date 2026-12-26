@@ -1,0 +1,221 @@
+@layer components {
+  .td-checklist-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: 0 var(--sp-2);
+    min-height: 24px;
+  }
+  .td-checklist-head-icon {
+    display: none;
+    flex: none;
+  }
+  .td-checklist-head-label {
+    font: var(--weight-semibold) var(--text-xs) / var(--lh-xs) var(--font-ui);
+    color: var(--ink-600);
+    flex-shrink: 0;
+  }
+  .td-checklist-head-count {
+    font: var(--weight-medium) var(--text-xs) / var(--lh-xs) var(--font-ui);
+    color: var(--ink-400);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .td-checklist-head-bar {
+    flex: 0 0 auto;
+    width: 88px;
+  }
+  .td-checklist-head-actions {
+    display: flex;
+    gap: 2px;
+    margin-left: auto;
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+  .td-checklist:hover .td-checklist-head-actions,
+  .td-checklist:focus-within .td-checklist-head-actions {
+    opacity: 1;
+  }
+  .td-checklist-list {
+    margin-top: 2px;
+    position: relative;
+  }
+  .td-checklist-row {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: var(--sp-2);
+    border-radius: var(--radius-md);
+    transition: background var(--duration-fast) var(--ease-standard);
+  }
+  .td-checklist-row:hover {
+    background: var(--n-a06);
+  }
+  .td-checklist-row.is-draggable {
+    cursor: grab;
+  }
+  .td-checklist-row.is-draggable:active {
+    cursor: grabbing;
+  }
+  .td-checklist-row-text {
+    flex: 1;
+    min-width: 0;
+    font: var(--type-body);
+    color: var(--ink-900);
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+  .td-checklist-row-done {
+    text-decoration: line-through;
+    color: var(--ink-300);
+  }
+  /* Drag handle: in the row's trailing hover cluster, beside the ⋯ (grip, then ⋯), on the first text line. Pointer only; the whole row still drags. */
+  .td-checklist-grip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 24px;
+    margin: -2px 0;
+    color: var(--ink-400);
+    opacity: 0;
+    cursor: grab;
+    transition:
+      opacity var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+  .td-checklist-grip:not(:last-child) {
+    margin-right: -6px;
+  }
+  .td-checklist-grip:hover {
+    color: var(--ink-900);
+  }
+  .td-checklist-grip:active {
+    cursor: grabbing;
+  }
+  .td-checklist-row:hover .td-checklist-grip {
+    opacity: 1;
+  }
+  .td-checklist.is-dragging .td-checklist-row {
+    transition: none;
+  }
+  .td-checklist.is-dragging .td-checklist-row:hover {
+    background: none;
+  }
+  .td-checklist.is-dragging .td-checklist-grip,
+  .td-checklist.is-dragging .td-checklist-row-more {
+    opacity: 0;
+  }
+  .td-checklist-row.td-drag-src {
+    opacity: 0.4;
+  }
+  .td-checklist-row-more {
+    flex: none;
+    margin: -2px 0;
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+  .td-checklist-row:hover .td-checklist-row-more,
+  .td-checklist-row:focus-within .td-checklist-row-more,
+  .td-checklist-row-more[aria-expanded="true"] {
+    opacity: 1;
+  }
+  html[data-touch="true"] .td-checklist-row-more,
+  html[data-touch="true"] .td-checklist-head-actions {
+    opacity: 1;
+  }
+  html[data-touch="true"] .td-checklist-grip {
+    display: none;
+  }
+  html[data-touch="true"] .td-checklist-row {
+    padding: 10px var(--sp-2);
+  }
+  html[data-touch="true"] .td-checklist-row.is-draggable {
+    cursor: default;
+  }
+  .td-checklist-line {
+    position: absolute;
+    left: var(--sp-2);
+    right: var(--sp-2);
+    height: 2px;
+    margin-top: -1px;
+    border-radius: 1px;
+    background: var(--blue-500);
+    pointer-events: none;
+  }
+  .td-checklist-line.is-before {
+    top: 0;
+  }
+  .td-checklist-line.is-after {
+    bottom: -1px;
+  }
+  .td-checklist-line::before {
+    content: "";
+    position: absolute;
+    left: -4px;
+    top: -2px;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: var(--blue-500);
+  }
+  .td-checklist-add {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: var(--sp-2);
+    border: none;
+    background: none;
+    border-radius: var(--radius-md);
+    font: var(--type-body);
+    color: var(--ink-600);
+    cursor: pointer;
+    text-align: left;
+    transition:
+      background var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+  .td-checklist-add:hover {
+    background: var(--n-a06);
+    color: var(--ink-900);
+  }
+  .td-checklist-add:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+  .td-checklist-add.is-editing {
+    cursor: text;
+    color: var(--ink-400);
+    background: none;
+  }
+  .td-checklist-add-commit {
+    flex: none;
+    display: inline-flex;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-900);
+    cursor: pointer;
+  }
+  .td-checklist-add-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    padding: 0;
+    font: var(--type-body);
+    color: var(--ink-900);
+  }
+  .td-checklist-add-input::placeholder {
+    color: var(--ink-400);
+  }
+  /* The subitem's key inside "Open MP-113" */
+  .td-checklist-open-key {
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,52 @@
+@layer components {
+  /* A row in the hand (rowDrag.ts): its grip, checkbox, title and key on a raised card, one line high */
+  .td-list-row-carried {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    box-sizing: border-box;
+    width: max-content;
+    height: 36px;
+    padding: 0 13px 0 4px;
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
+    box-shadow:
+      0 0 0 1px var(--border-divider),
+      var(--shadow-overlay);
+  }
+  .td-list-row-carried > .td-list-row-grip {
+    position: static;
+    align-self: center;
+    width: 16px;
+    height: 16px;
+    margin-right: -4px;
+    background: var(--ink-600);
+    mask-position: center;
+    opacity: 1;
+    transition: none;
+  }
+  .td-list-row-carried > .td-list-row-check {
+    margin-top: 0;
+  }
+  .td-list-row-carried > .td-list-row-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .td-list-row-carried > .td-list-row-idkey {
+    flex: none;
+    margin-left: var(--sp-1);
+  }
+  /* What goes along: an Item's Subitems dim with it */
+  .td-list-row.td-drag-src + .td-list-row-subs {
+    opacity: 0.45;
+  }
+  /* A row that was let go slides over the others, which aren't clipped by their List meanwhile */
+  .td-list-row-landing {
+    position: relative;
+    z-index: var(--z-raised);
+  }
+  .td-list-view[data-row-landing] .td-list-section-fold[data-collapsed="false"] > .td-list-section-fold-in {
+    overflow: visible;
+  }
+}

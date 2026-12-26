@@ -1,0 +1,12 @@
+{
+  "schema": true,
+  "newer": false,
+  "warnings": [],
+  "read": {
+    "title": "Nothing yet",
+    "uuid": "1c2d3e4f-0000-4000-8000-000000000000",
+    "scope": "project",
+    "schema": "https://todoi.org/schema/project-v1.json",
+    "lists": []
+  }
+}

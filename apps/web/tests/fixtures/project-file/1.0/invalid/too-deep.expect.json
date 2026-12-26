@@ -1,0 +1,6 @@
+{
+  "schema": false,
+  "refused": [
+    "Line 5: the file nests more than 32 levels deep. A project file never needs that many"
+  ]
+}

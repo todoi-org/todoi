@@ -1,0 +1,142 @@
+@layer components {
+  .td-saved-view-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: none;
+    border-radius: var(--radius-md);
+    font: var(--weight-medium) 13px / 18px var(--font-ui);
+    color: var(--chrome-text-dim);
+    background: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+  .td-saved-view-tab:hover {
+    background: var(--chrome-hover);
+    color: var(--chrome-text);
+  }
+  .td-saved-view-tab[aria-current="true"] {
+    background: var(--chrome-selected);
+    color: var(--chrome-selected-text);
+    box-shadow: inset 0 0 0 1px var(--chrome-selected-ring);
+  }
+  .td-saved-view-tab[aria-current="true"]:hover {
+    background: var(--chrome-selected-hover);
+  }
+  /* The app's focus ring, drawn inside: the rail clips what stands outside its tabs */
+  .td-saved-view-tab:focus-visible {
+    outline-offset: -2px;
+  }
+  /* Room for the ⋯ that sits over the tab's right edge */
+  .td-saved-view-tab.has-menu {
+    padding-right: 24px;
+  }
+  .td-saved-view-shared {
+    opacity: 0.7;
+  }
+  .td-saved-view-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: var(--blue-500);
+    flex-shrink: 0;
+  }
+  /* The per-tab ⋯ sits over the tab's right padding, as a sibling (a tab can't contain a button). */
+  .td-saved-view-more {
+    position: absolute;
+    right: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    opacity: 0.65;
+  }
+  .td-saved-view-more:hover,
+  .td-saved-view-more:focus-within {
+    opacity: 1;
+  }
+  .td-saved-view-save {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: none;
+    border-radius: var(--radius-md);
+    font: var(--weight-medium) 13px / 18px var(--font-ui);
+    color: var(--chrome-text);
+    background: transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background var(--duration-base) var(--ease-standard);
+  }
+  .td-saved-view-save:hover {
+    background: var(--chrome-hover);
+  }
+  .td-saved-view-save[aria-expanded="true"] {
+    background: var(--chrome-active);
+  }
+  .td-saved-view-save:focus-visible {
+    outline-offset: -2px;
+  }
+  .td-saved-view-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+  .td-saved-view-popover {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: var(--sp-2);
+    cursor: default;
+  }
+  .td-saved-view-popover-title {
+    font: var(--weight-semibold) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    color: var(--ink-900);
+  }
+  .td-saved-view-input {
+    width: 100%;
+    height: 32px;
+    box-sizing: border-box;
+    padding: 0 10px;
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-md);
+    background: var(--surface-card);
+    font: var(--type-body);
+    color: var(--ink-900);
+    outline: none;
+  }
+  .td-saved-view-input:focus {
+    border-color: var(--ink-400);
+  }
+  .td-saved-view-renaming {
+    height: 28px;
+    width: 160px;
+    font: var(--weight-medium) 13px / 18px var(--font-ui);
+  }
+  .td-saved-view-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1);
+    font: var(--type-small);
+    color: var(--ink-600);
+  }
+  .td-saved-view-summary code {
+    font: var(--weight-regular) 11px / 16px var(--font-mono);
+    color: var(--ink-600);
+    padding: 0 5px;
+    border-radius: 3px;
+    background: var(--surface-list);
+  }
+  .td-saved-view-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    justify-content: flex-end;
+  }
+}

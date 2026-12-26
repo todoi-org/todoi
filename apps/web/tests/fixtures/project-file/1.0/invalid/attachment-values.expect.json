@@ -1,0 +1,7 @@
+{
+  "schema": false,
+  "refused": [
+    "lists[0].items[0].attachments[0].cover “Pick the hero photo”: must be true or false",
+    "lists[0].items[0].attachments[1].fields.iso “Pick the hero photo”: must be text"
+  ]
+}

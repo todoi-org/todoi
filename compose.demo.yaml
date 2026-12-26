@@ -1,0 +1,45 @@
+# Todoi with sample data, to try it on your own machine (README › Try it):
+#   docker compose -f compose.demo.yaml up --build
+# Never put this one on the internet: the sample account's password is public, and it runs with development settings.
+# compose.yaml is the one for a server. The two share nothing, so they can run side by side (TODOI_PORT changes the port).
+name: todoi-demo
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: todoi
+      POSTGRES_PASSWORD: todoi
+      POSTGRES_DB: todoi
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U todoi -d todoi"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Production refuses the sample accounts.
+      NODE_ENV: development
+      CLIENT_DIR: dist
+      DATABASE_URL: postgres://todoi:todoi@db:5432/todoi
+      APP_URL: http://localhost:${TODOI_PORT:-3000}
+      MIGRATE_ON_START: "true"
+      SEED_ON_START: "true"
+    ports:
+      # This machine only.
+      - "127.0.0.1:${TODOI_PORT:-3000}:3000"
+    volumes:
+      - data:/data
+
+volumes:
+  db:
+  data:

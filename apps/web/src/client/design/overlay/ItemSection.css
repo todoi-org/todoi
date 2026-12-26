@@ -1,0 +1,24 @@
+@layer components {
+  .td-item-section {
+    margin-top: var(--sp-6);
+  }
+  .td-item-section-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    color: var(--ink-900);
+  }
+  .td-item-section-spacer {
+    width: 16px;
+  }
+  .td-item-section-title {
+    flex: 1;
+    font: var(--weight-semibold) var(--text-md) / var(--lh-md) var(--font-ui);
+  }
+  .td-item-section-body {
+    margin-top: var(--sp-2);
+  }
+  .td-item-section-body.is-inset {
+    margin-left: 28px;
+  }
+}

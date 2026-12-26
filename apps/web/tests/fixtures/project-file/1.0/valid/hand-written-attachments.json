@@ -1,0 +1,22 @@
+{
+  "format": "todoi.project",
+  "version": 1,
+  "minor": 0,
+  "lists": [
+    {
+      "name": "Shoot",
+      "items": [
+        {
+          "title": "Pick the hero photo",
+          "attachments": [
+            { "name": "Wide", "url": "photos/wide.jpg", "image": true, "cover": false, "caption": null },
+            { "name": "Close", "url": "photos/close.jpg", "image": true, "cover": true, "caption": "" },
+            { "name": "Night", "url": "photos/night.jpg", "image": true, "cover": true, "type": "image/jpeg" },
+            { "url": "notes.md", "fields": {}, "tooltip": "" },
+            { "id": "ext-1", "name": "Script", "url": "javascript:alert(1)", "cover": null, "fields": { "source": "an export" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

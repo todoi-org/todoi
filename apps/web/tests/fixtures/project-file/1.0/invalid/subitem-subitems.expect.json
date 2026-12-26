@@ -1,0 +1,6 @@
+{
+  "schema": false,
+  "refused": [
+    "lists[0].items[0].subitems[0] “Crop”: a subitem can't have its own subitems. Make them subitems of “Ship” or items in the list"
+  ]
+}

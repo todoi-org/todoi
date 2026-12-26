@@ -1,0 +1,101 @@
+/* Select — one-of-N picker: a Button trigger over a Popover of radio rows; a filter field above 8 options. */
+@layer components {
+  .td-select-trigger {
+    justify-content: flex-start;
+  }
+  /* Full width in the overlay rail. No flex: 1 — the trigger is the rail column's own flex item (Base UI renders
+     no anchor span around it), and a 0% basis there collapsed the 28px button to its 20px text line */
+  .td-select-trigger[data-block="true"] {
+    width: 100%;
+  }
+  /* Busy (its options are loading): full ink, unlike a disabled trigger's fade; it just doesn't open yet */
+  .td-select-trigger[aria-busy="true"] {
+    cursor: progress;
+  }
+  .td-select-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+  }
+  .td-select-value[data-placeholder="true"] {
+    color: var(--ink-600);
+    font-weight: var(--weight-regular);
+  }
+  .td-btn-chrome .td-select-value[data-placeholder="true"],
+  .td-btn-chrome-ghost .td-select-value[data-placeholder="true"] {
+    color: var(--chrome-text-dim);
+  }
+  .td-select-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 var(--sp-1);
+    padding: 0 var(--sp-2);
+    height: 30px;
+    border-radius: var(--radius-md);
+    background: var(--surface-list);
+    color: var(--ink-400);
+  }
+  .td-select-input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: none;
+    outline: none;
+    font: var(--weight-regular) 13px / 18px var(--font-ui);
+    color: var(--ink-900);
+  }
+  .td-select-input::placeholder {
+    color: var(--ink-400);
+  }
+  .td-select-list {
+    max-height: 320px;
+    overflow-y: auto;
+    margin: 0 calc(var(--sp-1) * -1);
+    padding: 0 var(--sp-1);
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    outline: none;
+  }
+  /* Opened with the pointer: the picked row shows its check, not a wash (see Select.tsx) */
+  .td-popover[data-quiet-highlight="true"] .td-menu-item[data-highlighted]:not(:hover) {
+    background: none;
+  }
+  /* create: the "New List" row under the last option, and the name field it turns into (in place: same glyph, same row) */
+  .td-select-create[data-naming="true"],
+  .td-select-create[data-naming="true"]:hover {
+    background: none;
+    cursor: text;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .td-select-create-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 26px;
+    padding: 0 6px;
+    margin-left: -6px;
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-md);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-input);
+    outline: none;
+    font: var(--weight-regular) 13px / 18px var(--font-ui);
+    color: var(--ink-900);
+  }
+  .td-select-create-input:focus {
+    border-color: var(--ink-400);
+  }
+  .td-select-create-input::placeholder {
+    color: var(--ink-400);
+  }
+  /* A touch screen: 16px keeps a phone from zooming in on the field, and the row keeps its 44px */
+  html[data-touch="true"] .td-select-create-input {
+    height: 36px;
+    font-size: 16px;
+  }
+}

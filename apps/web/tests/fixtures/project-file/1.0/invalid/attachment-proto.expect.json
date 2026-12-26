@@ -1,0 +1,6 @@
+{
+  "schema": true,
+  "refused": [
+    "lists[0].items[0].attachments[0].fields “Pick the hero photo”: “__proto__” can't be the name of a custom field"
+  ]
+}

@@ -1,0 +1,77 @@
+/* App frame: the sidebar, full height, beside the page: its header (title row, views row), then the content. */
+@layer components {
+  .td-app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    background: var(--chrome-canvas);
+    color: var(--chrome-text);
+    overflow: hidden;
+  }
+  .td-app-subrow {
+    flex-shrink: 0;
+  }
+  /* The Project's bar before its Project loads: its height kept, nothing shown */
+  .td-app-subrow[data-pending] {
+    visibility: hidden;
+  }
+  .td-app-body {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  /* The page: header, then content. In Rounded it is the card surface (white in light), flush with the window, and
+     the Background is the sidebar's; so the chrome tokens its header, toolbar and rows are drawn with take the
+     surface's own ink and tints here. Minimal's page is its canvas already. */
+  .td-app-page {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--chrome-canvas);
+  }
+  html:not([data-theme="minimal"]) .td-app-page {
+    --chrome-canvas: var(--surface-card);
+    --chrome-text: var(--ink-900);
+    --chrome-text-dim: var(--ink-600);
+    --chrome-hover: var(--action-subtle);
+    --chrome-active: var(--action-subtle-hover);
+    --chrome-pressed: var(--n-a14);
+    --chrome-border: var(--border-input);
+    /* What is selected on the page (an active filter chip, the current saved view) is a tint with full ink, as the
+       current Settings page is: the white pill the Background carries would not show on a white page, and an ink
+       block outweighed everything on it. What isn't selected beside it has no fill. */
+    --chrome-selected: var(--chrome-active);
+    --chrome-selected-text: var(--chrome-text);
+    --chrome-selected-ring: transparent;
+    --chrome-selected-hover: var(--chrome-pressed);
+  }
+  .td-app-content {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  /* Views · Filter by · Sort by rows, under the page header: their labels start on the title's edge (21px here + the
+     rows' own 12px = the header's 20px gutter + 13px). They span the page in every view, as the header does. */
+  .td-app-rows {
+    flex-shrink: 0;
+    background: var(--chrome-canvas);
+  }
+  .td-app-rows > .td-app-rows-inner {
+    padding: 0 21px;
+    box-sizing: border-box;
+  }
+  html[data-device="phone"] .td-app-rows > .td-app-rows-inner {
+    padding: 0 21px;
+  }
+  /* Room under the last chip row, so a scrolled row is not cut right against the chips */
+  .td-app-rows .td-chip-bar:last-child {
+    padding-bottom: var(--sp-2);
+  }
+}

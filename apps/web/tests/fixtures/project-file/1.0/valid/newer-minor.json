@@ -1,0 +1,24 @@
+{
+  "format": "todoi.project",
+  "version": 1,
+  "minor": 99,
+  "scope": "project",
+  "colour": "green",
+  "lists": [
+    {
+      "id": "l1",
+      "name": "Doing",
+      "wip": 3,
+      "items": [
+        {
+          "id": "i1",
+          "title": "Ship it",
+          "done": false,
+          "estimate": { "points": 5 },
+          "comments": [{ "text": "Soon", "reactions": ["👍"] }],
+          "subitems": [{ "id": "i2", "title": "Check", "estimate": 1 }]
+        }
+      ]
+    }
+  ]
+}

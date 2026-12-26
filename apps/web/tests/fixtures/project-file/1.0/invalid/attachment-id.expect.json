@@ -1,0 +1,7 @@
+{
+  "schema": false,
+  "refused": [
+    "lists[0].items[0].attachments[0].caption “Pick the hero photo”: contains a NUL character (\\u0000)",
+    "lists[0].items[0].attachments[0].id “Pick the hero photo”: the id “two words” has a space in it; an id has no spaces or commas"
+  ]
+}

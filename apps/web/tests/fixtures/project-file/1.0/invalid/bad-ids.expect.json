@@ -1,0 +1,8 @@
+{
+  "schema": false,
+  "refused": [
+    "lists[0].id: the id “a b” has a space in it; an id has no spaces or commas",
+    "lists[0].items[0].id “Ship”: the id “x,y” has a comma in it; an id has no spaces or commas",
+    "lists[0].items[1].id “Plan”: the id “iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii…” is 65 characters long; the most is 64"
+  ]
+}

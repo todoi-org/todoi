@@ -1,0 +1,104 @@
+/* Import: the blocks composed into SettingsCards (paste area, review body); the page and cards are the settings shell's. */
+@layer components {
+  .td-import-file {
+    display: none;
+  }
+  /* On a phone the four formats fit the row as words alone; at 320px the room beside each word gives way too */
+  html[data-device="phone"] .td-import-format svg {
+    /* Icon writes an inline display */
+    display: none !important;
+  }
+  html[data-device="phone"] :is(.td-import-format, .td-import-format > .td-segmented-btn) {
+    min-width: 0;
+  }
+  /* …and there the words stay at a segment's own 13px, so each keeps clear of its edges */
+  @container (max-width: 320px) {
+    .td-settings-group .td-import-format.td-segmented > .td-segmented-btn {
+      font-size: 13px;
+    }
+  }
+  .td-import-paste {
+    padding: var(--sp-2) var(--sp-5) 14px;
+    border-top: 1px solid var(--border-divider);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+  .td-import-paste .td-field {
+    font: var(--weight-regular) 13px / 18px var(--font-mono);
+    /* Source text: "-->" must read as three characters, not an arrow. */
+    font-variant-ligatures: none;
+  }
+  .td-import-paste-foot {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .td-import-body {
+    padding: var(--sp-2) var(--sp-5) var(--sp-3);
+    border-top: 1px solid var(--border-divider);
+    font: var(--type-body);
+    color: var(--ink-600);
+  }
+  .td-import-head {
+    font: var(--weight-semibold) var(--text-xs) / var(--lh-xs) var(--font-ui);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-400);
+    margin: var(--sp-3) 0 6px;
+  }
+  .td-import-list {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--ink-900);
+  }
+  .td-import-table {
+    width: 100%;
+    border-collapse: collapse;
+    font: var(--type-small);
+    color: var(--ink-600);
+  }
+  .td-import-table th {
+    text-align: left;
+    font-weight: var(--weight-medium);
+    color: var(--ink-400);
+    padding: 6px var(--sp-2);
+    border-bottom: 1px solid var(--border-divider);
+  }
+  .td-import-table td {
+    padding: var(--sp-2);
+    border-bottom: 1px solid var(--border-divider);
+    vertical-align: top;
+  }
+  /* The source column is syntax: mono, and "-->" stays three characters. */
+  .td-import-strong {
+    color: var(--ink-900);
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+  }
+  .td-import-warn {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: 6px 0;
+    color: var(--ink-900);
+    font: var(--type-body);
+  }
+  /* "Import these lines as Items", under the warnings it answers */
+  .td-import-warn-action {
+    padding: var(--sp-1) 0 var(--sp-2);
+  }
+  /* The tone lives on the icon; the sentence stays ink so it reads on every theme. */
+  .td-import-warn > svg {
+    flex: none;
+    /* Deepened toward the ink so the glyph holds 3:1 on a light card too. */
+    color: color-mix(in oklab, var(--warning) 55%, var(--ink-900));
+  }
+}
+
+/* Minimal: the blocks sit on the ledger's edges, as its rows do, and the line above them is the row's or the head's own */
+@layer theme {
+  html[data-theme="minimal"] :is(.td-import-paste, .td-import-body) {
+    padding: 10px 0;
+    border-top: 0;
+  }
+}

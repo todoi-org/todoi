@@ -1,0 +1,262 @@
+@layer components {
+  .td-calendar-grid {
+    --td-cal-numrow: 24px;
+    --td-cal-lane: 20px;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-list);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    min-height: 0;
+    container: td-calendar-grid / inline-size;
+  }
+  /* Columns start on whole pixels: six equal tracks rounded down, the seventh takes the remainder (the 1fr line is the fallback). The .01px keeps a width that divides by 7 from landing a hair under the integer and losing a pixel per track */
+  .td-calendar-grid-weekday {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(6, round(down, calc(100% / 7 + 0.01px), 1px)) minmax(0, 1fr);
+    flex-shrink: 0;
+  }
+  .td-calendar-grid-weekday > div {
+    padding: 6px var(--sp-2) var(--sp-1);
+    font: var(--weight-medium) var(--text-xs) / var(--lh-xs) var(--font-ui);
+    color: var(--ink-400);
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    min-width: 0;
+  }
+  .td-calendar-grid-weekday > div.is-wknd {
+    background: var(--n-a03);
+  }
+  .td-calendar-grid-weekday > div.is-today {
+    background: var(--blue-500);
+    color: var(--text-inverse);
+  }
+  .td-calendar-grid-weekday-number {
+    color: var(--ink-900);
+    font-weight: var(--weight-semibold);
+  }
+  .td-calendar-grid-weekday > div.is-today .td-calendar-grid-weekday-number {
+    color: var(--text-inverse);
+  }
+  /* Week heights are whole pixels set by CalendarGrid (never less than its lanes plus one chip row), so a crowded month scrolls here instead of spilling over the next week */
+  .td-calendar-weeks {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .td-calendar-week {
+    flex: 1;
+    min-height: 0;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(6, round(down, calc(100% / 7 + 0.01px), 1px)) minmax(0, 1fr);
+    border-top: 1px solid var(--border-divider);
+  }
+  .td-calendar-cell {
+    position: relative;
+    grid-row: 1 / -1;
+    display: grid;
+    grid-template-rows: subgrid;
+    border-right: 1px solid var(--border-divider);
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-standard);
+  }
+  /* The seventh day: cells come first in a week row, before its span bars. */
+  .td-calendar-cell:nth-child(7) {
+    border-right: none;
+  }
+  .td-calendar-cell.is-wknd {
+    background: var(--n-a03);
+  }
+  .td-calendar-cell:hover {
+    background: var(--n-a06);
+  }
+  .td-calendar-cell:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus-ring);
+  }
+  .td-calendar-cell.is-drop {
+    background: var(--n-a06);
+    box-shadow: inset 0 0 0 2px var(--blue-500);
+  }
+  .td-calendar-day-number {
+    position: absolute;
+    top: 5px;
+    left: 7px;
+    font: var(--weight-medium) var(--text-xs) / var(--lh-xs) var(--font-ui);
+    color: var(--ink-600);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .td-calendar-day-number.is-out {
+    color: var(--ink-300);
+  }
+  .td-calendar-day-number.is-today {
+    top: 3px;
+    left: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: var(--radius-full);
+    background: var(--blue-500);
+    color: var(--text-inverse);
+    font-weight: var(--weight-semibold);
+    box-sizing: border-box;
+  }
+  .td-calendar-cell-add {
+    display: none;
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 22px;
+    height: 22px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    border-radius: var(--radius-xs);
+    color: var(--ink-400);
+    cursor: pointer;
+  }
+  /* The tooltip rule (.td-tooltip[data-tip] { position: relative }) would otherwise pull the button into the flow, onto the day number */
+  .td-calendar-cell > .td-calendar-cell-add.td-tooltip {
+    position: absolute;
+  }
+  .td-calendar-cell:hover .td-calendar-cell-add,
+  .td-calendar-cell:focus-visible .td-calendar-cell-add,
+  .td-calendar-cell-add:focus-visible {
+    display: inline-flex;
+  }
+  .td-calendar-cell-add:hover {
+    background: var(--n-a06);
+    color: var(--ink-900);
+  }
+  .td-calendar-cell-add:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+  .td-calendar-span-cell {
+    position: relative;
+    z-index: var(--z-raised);
+    display: flex;
+    min-width: 0;
+  }
+  .td-calendar-span {
+    --td-span: var(--ink-400);
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 18px;
+    margin: 1px var(--sp-1);
+    padding: 0 6px 0 5px;
+    border: 0;
+    border-left: 3px solid var(--td-span);
+    border-radius: var(--radius-xs);
+    background: color-mix(in srgb, var(--td-span) 18%, transparent);
+    font: var(--weight-medium) var(--text-xs) / var(--lh-xs) var(--font-ui);
+    color: var(--ink-900);
+    cursor: pointer;
+    overflow: hidden;
+    white-space: nowrap;
+    text-align: left;
+    min-width: 0;
+    transition: box-shadow var(--duration-fast) var(--ease-standard);
+  }
+  .td-calendar-span:hover {
+    box-shadow: 0 0 0 2px var(--blue-500);
+  }
+  .td-calendar-span:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+  .td-calendar-span.is-l {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    margin-left: 0;
+    border-left-width: 0;
+    padding-left: var(--sp-2);
+  }
+  .td-calendar-span.is-r {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    margin-right: 0;
+  }
+  .td-calendar-span.is-done {
+    --td-span: var(--ink-300);
+    color: var(--ink-600);
+  }
+  .td-calendar-span-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .td-calendar-chips {
+    grid-row: -2 / -1;
+    position: relative;
+    z-index: var(--z-raised);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 2px 5px var(--sp-1);
+    margin-top: -2px;
+    /* The day's width decides what a chip keeps (CalendarItemChip.css: the key gives way to the title) */
+    container: td-calendar-day / inline-size;
+    min-height: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .td-calendar-chips > * {
+    pointer-events: auto;
+  }
+  .td-calendar-more {
+    align-self: flex-start;
+    border: 0;
+    background: none;
+    margin: 0;
+    padding: 1px 3px;
+    border-radius: var(--radius-xs);
+    font: var(--weight-medium) 11px / 14px var(--font-ui);
+    color: var(--ink-400);
+    cursor: pointer;
+  }
+  .td-calendar-more:hover {
+    color: var(--ink-600);
+    background: var(--n-a06);
+  }
+  .td-calendar-more:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+  /* Week period: the date is in the weekday header, so the 24px number row is a 6px inset (set by CalendarGrid) and the hover + moves to the foot of the day column, clear of the bars and chips; the chips leave it 28px */
+  .td-calendar-grid[data-period="week"] .td-calendar-cell-add {
+    top: auto;
+    bottom: 3px;
+  }
+  .td-calendar-grid[data-period="week"] .td-calendar-chips {
+    padding-bottom: 28px;
+  }
+  /* Bars and chips are two kinds of row: the first chip sits 4px under the last bar (was 1px, tighter than the 3px between chips) */
+  .td-calendar-grid[data-period="week"] .td-calendar-week:has(> .td-calendar-span-cell) .td-calendar-chips {
+    padding-top: 5px;
+  }
+  /* Day columns under 80px (a phone): "Mon 24" no longer fits one line, so the weekday sits above its number */
+  @container td-calendar-grid (max-width: 560px) {
+    .td-calendar-grid[data-period="week"] .td-calendar-grid-weekday > div {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
+  }
+}

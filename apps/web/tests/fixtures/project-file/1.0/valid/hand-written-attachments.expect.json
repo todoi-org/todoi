@@ -1,0 +1,70 @@
+{
+  "schema": true,
+  "newer": false,
+  "warnings": [
+    "“Pick the hero photo”: the attachment “Script” points at “javascript:alert(1)”, which isn't a web link or a file path, so it's kept as text and never opened"
+  ],
+  "read": {
+    "title": "",
+    "uuid": null,
+    "lists": [
+      {
+        "id": null,
+        "name": "Shoot",
+        "items": [
+          {
+            "id": null,
+            "key": null,
+            "title": "Pick the hero photo",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [
+              {
+                "label": "Wide",
+                "url": "photos/wide.jpg",
+                "image": true
+              },
+              {
+                "label": "Close",
+                "url": "photos/close.jpg",
+                "image": true,
+                "cover": true
+              },
+              {
+                "label": "Night",
+                "url": "photos/night.jpg",
+                "image": true,
+                "cover": true,
+                "type": "image/jpeg"
+              },
+              {
+                "label": "",
+                "url": "notes.md",
+                "image": false
+              },
+              {
+                "label": "Script",
+                "url": "javascript:alert(1)",
+                "image": false,
+                "id": "ext-1",
+                "fields": {
+                  "source": "an export"
+                }
+              }
+            ],
+            "fields": {},
+            "subitems": []
+          }
+        ]
+      }
+    ]
+  }
+}

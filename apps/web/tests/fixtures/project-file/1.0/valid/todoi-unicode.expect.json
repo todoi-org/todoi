@@ -1,0 +1,44 @@
+{
+  "schema": true,
+  "newer": false,
+  "warnings": [],
+  "read": {
+    "title": "Café ☕ プロジェクト",
+    "uuid": "2d3e4f50-0000-4000-8000-000000000000",
+    "scope": "project",
+    "schema": "https://todoi.org/schema/project-v1.json",
+    "lists": [
+      {
+        "id": "u1",
+        "name": "שלב א",
+        "items": [
+          {
+            "id": "u2",
+            "key": "CAF-1",
+            "title": "Écrire « bonjour » 👋🏽",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [
+              "über",
+              "日本"
+            ],
+            "assignees": [
+              "José"
+            ],
+            "description": "Tab\there, quote \" and backslash \\ kept\nLine two",
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "名前": "値"
+            },
+            "subitems": []
+          }
+        ]
+      }
+    ]
+  }
+}

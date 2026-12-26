@@ -1,0 +1,50 @@
+{
+  "format": "todoi.project",
+  "version": 1,
+  "minor": null,
+  "scope": null,
+  "title": "  Kitchen  ",
+  "uuid": null,
+  "lists": [
+    {
+      "id": null,
+      "name": " To do ",
+      "items": [
+        {
+          "title": " Paint the wall ",
+          "done": null,
+          "status": "in progress",
+          "priority": "critical",
+          "start": "2026-03-10",
+          "due": "2026-03-01",
+          "labels": ["Paint", "paint", "PAINT ", "Café", "Cafe\u0301"],
+          "assignees": ["@sam", " robin "],
+          "description": null,
+          "comments": [
+            { "author": " sam ", "at": "2026-02-01T09:15:42+02:00", "text": "Bought the paint" },
+            { "text": "Which colour?", "depth": 3 },
+            { "author": "", "at": "", "text": "Blue", "depth": 2 },
+            { "author": "robin", "at": "last tuesday", "text": "Done the first coat" },
+            { "at": "2026-02-03 18:00", "text": "Second coat tomorrow" },
+            { "at": "2026-02-04", "text": "Dry" }
+          ],
+          "attachments": [
+            { "url": "photos/wall.png", "image": true },
+            { "name": "Shop", "url": "https://example.com/paint" },
+            { "name": "Script", "url": "javascript:alert(1)" }
+          ],
+          "fields": { "room": "kitchen", "cost": "", "status": "blocked" },
+          "subitems": [
+            { "title": "Buy brushes", "done": true, "status": "todo" },
+            { "title": "Tape the edges", "done": false, "status": "done", "priority": "1" },
+            { "title": "Clean up", "status": "done", "dueTime": "18:00" },
+            { "title": "Open the window", "status": "waiting", "priority": "someday" }
+          ]
+        },
+        { "id": "same-1", "title": "Order tiles" },
+        { "id": "same-1", "title": "Order grout" }
+      ]
+    },
+    { "name": "Later" }
+  ]
+}

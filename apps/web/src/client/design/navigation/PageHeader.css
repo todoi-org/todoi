@@ -1,0 +1,84 @@
+/* PageHeader — the head of the page: the title row, then a Project's views row. No bar and no fill of its own. */
+@layer components {
+  .td-pagehead {
+    flex-shrink: 0;
+    padding: var(--sp-4) var(--sp-5) 0;
+    background: var(--chrome-canvas);
+    color: var(--chrome-text);
+  }
+  /* The title starts on the edge the List rows' text starts on (the content's 20px gutter + the rows' 13px). */
+  .td-pagehead-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    height: 32px;
+    padding-left: 13px;
+  }
+  /* A page without a views row (Inbox, Projects, Settings…) ends its header with the hairline the views row draws. */
+  .td-pagehead:not(:has(.td-subnav))::after {
+    content: "";
+    display: block;
+    height: 1px;
+    margin-top: 14px;
+    background: var(--border-divider);
+  }
+  /* The Project's own buttons (the SubNavbar renders them here) */
+  .td-pagehead-actions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .td-pagehead-actions:empty {
+    display: none;
+  }
+  /* Sidebar hidden: + Create, the account button and the toggle, set apart from the Project's buttons by a short hairline */
+  .td-pagehead-edge {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    flex-shrink: 0;
+  }
+  /* The hairline stands midway between the glyphs either side of it: + brings 8px of its own box, the title none */
+  .td-pagehead-sep {
+    width: 1px;
+    height: 20px;
+    margin: 0 var(--sp-2);
+    background: var(--chrome-border);
+  }
+  /* Rounded: the three stand where they stand in the sidebar (8px from the window's edge, inside the header's 20px
+     gutter), so none of them moves when the sidebar hides or shows */
+  html:not([data-theme="minimal"], [data-device="phone"]) .td-pagehead[data-sidebar-side="right"] .td-pagehead-edge {
+    margin-right: calc(-1 * var(--sp-3));
+  }
+  html:not([data-theme="minimal"], [data-device="phone"]) .td-pagehead[data-sidebar-side="left"] .td-pagehead-edge {
+    margin-left: calc(-1 * var(--sp-3));
+  }
+  /* Docked left, the group leads the row: the hairline follows it, and the title keeps its edge after it */
+  .td-pagehead[data-sidebar-side="left"][data-edge] .td-pagehead-row {
+    padding-left: 0;
+  }
+  .td-pagehead[data-sidebar-side="left"] .td-pagehead-sep {
+    order: 1;
+    margin: 0 var(--sp-3) 0 var(--sp-1);
+  }
+  /* Phone: the content's 20px gutter (the title on the List rows' edge), a smaller title, no hairline before
+     + Create */
+  html[data-device="phone"] .td-pagehead {
+    padding: 10px var(--sp-5) 0;
+  }
+  html[data-device="phone"] .td-pagehead .td-nav-title {
+    font-size: var(--text-lg);
+    line-height: var(--lh-lg);
+  }
+  html[data-device="phone"] .td-pagehead-sep {
+    display: none;
+  }
+  /* Docked left with no hairline between them, + keeps the distance from the title it has from the buttons on the right */
+  html[data-device="phone"]:not([data-theme="minimal"]) .td-pagehead[data-sidebar-side="left"] .td-pagehead-edge {
+    margin-right: var(--sp-2);
+  }
+  /* A Project on its way: its buttons hold their places unseen */
+  .td-pagehead[data-pending] .td-pagehead-actions .td-subnav-project > * {
+    visibility: hidden;
+  }
+}

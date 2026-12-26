@@ -1,0 +1,16 @@
+{
+  "format": "todoi.project",
+  "version": 1,
+  "lists": [
+    {
+      "name": "Doing",
+      "items": [
+<<<<<<< HEAD
+        { "title": "Ship the hero" }
+=======
+        { "title": "Ship the header" }
+>>>>>>> origin/main
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "format": "todoi.project",
+  "version": 1,
+  "minor": 0,
+  "lists": [
+    {
+      "name": "Shoot",
+      "items": [
+        { "title": "Pick the hero photo", "attachments": [{ "id": "two words", "name": "Wide", "url": "photos/wide.jpg", "caption": "Wide \u0000 angle" }] }
+      ]
+    }
+  ]
+}

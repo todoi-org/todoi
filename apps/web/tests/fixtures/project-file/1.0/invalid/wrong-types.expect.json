@@ -1,0 +1,8 @@
+{
+  "schema": false,
+  "refused": [
+    "lists[0].items[0].done “Ship”: must be true or false",
+    "lists[0].items[0].labels “Ship”: must be a list ([…])",
+    "lists[0].items[0].fields.points “Ship”: must be text"
+  ]
+}

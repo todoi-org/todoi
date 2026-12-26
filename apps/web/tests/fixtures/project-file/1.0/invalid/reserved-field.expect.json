@@ -1,0 +1,7 @@
+{
+  "schema": true,
+  "refused": [
+    "lists[0].items[0].fields “Ship”: “__proto__” can't be the name of a custom field",
+    "lists[0].items[0].fields “Ship”: “Constructor” can't be the name of a custom field"
+  ]
+}

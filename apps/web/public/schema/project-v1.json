@@ -1,0 +1,803 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Todoi project file",
+  "description": "A Todoi Project: its Lists, Items and subitems. The format: https://github.com/todoi-org/todoi/blob/main/docs/guide/project-file.md",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Where this schema is, for editors: at the Todoi that wrote the file",
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000,
+      "examples": [
+        "https://todoi.org/schema/project-v1.json"
+      ]
+    },
+    "format": {
+      "description": "What the file is",
+      "type": "string",
+      "const": "todoi.project",
+      "examples": [
+        "todoi.project"
+      ]
+    },
+    "version": {
+      "description": "The format's version. A file of a version this Todoi doesn't know is refused whole",
+      "type": "integer",
+      "const": 1,
+      "examples": [
+        1
+      ]
+    },
+    "minor": {
+      "description": "Additions since version 1 (0 when absent). A reader that knows a lower minor reads what it knows and leaves out the rest",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "examples": [
+        0
+      ]
+    },
+    "scope": {
+      "description": "What the file holds: the whole Project, or a selection of it (a view or an Item) that says nothing about what it leaves out.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "project",
+        "selection",
+        null
+      ],
+      "examples": [
+        "project"
+      ]
+    },
+    "title": {
+      "description": "The Project's name",
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120,
+      "examples": [
+        "Website relaunch"
+      ]
+    },
+    "uuid": {
+      "description": "The Project's identity across copies of the file, kept as written",
+      "type": [
+        "string",
+        "null"
+      ],
+      "examples": [
+        "0f8fad5b-d9cb-469f-a165-70867728950e"
+      ]
+    },
+    "lists": {
+      "description": "The Project's Lists, in order",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/List"
+      },
+      "examples": [
+        [
+          {
+            "name": "Doing",
+            "items": [
+              {
+                "title": "Ship the hero section"
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "lists"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "List": {
+      "description": "A List of Items",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable within the file, like an Item's id",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[^\\s,]+$",
+          "examples": [
+            "w7q2e1b"
+          ]
+        },
+        "name": {
+          "description": "The List's name",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S",
+          "examples": [
+            "Doing"
+          ]
+        },
+        "items": {
+          "description": "Its Items, in order",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Item"
+          },
+          "examples": [
+            [
+              {
+                "title": "Ship the hero section",
+                "due": "2026-10-03"
+              }
+            ]
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "Item": {
+      "description": "An Item in a List",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable within the file: tools add one when they first write the Item, and match on it",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[^\\s,]+$",
+          "examples": [
+            "k3f9q2a"
+          ]
+        },
+        "key": {
+          "description": "The Item's key as Todoi shows it. Todoi writes it; changing it in the file changes nothing in Todoi",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64,
+          "examples": [
+            "WEB-12"
+          ]
+        },
+        "title": {
+          "description": "What to do",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000,
+          "pattern": "\\S",
+          "examples": [
+            "Ship the hero section"
+          ]
+        },
+        "done": {
+          "description": "Whether it's done. When the status says otherwise, done wins",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "examples": [
+            false
+          ]
+        },
+        "status": {
+          "description": "Where it stands: new, backlog, todo, doing, review, done, canceled. When it disagrees with done, done wins. Another word is kept under fields as \"status\"",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "examples": [
+            "new",
+            "backlog",
+            "todo",
+            "doing",
+            "review",
+            "done",
+            "canceled"
+          ]
+        },
+        "priority": {
+          "description": "urgent, high, medium, low, from most to least urgent. Another word is kept under fields as \"prio\"",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "examples": [
+            "urgent",
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "start": {
+          "description": "The day work starts, YYYY-MM-DD",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "examples": [
+            "2026-10-01"
+          ]
+        },
+        "due": {
+          "description": "The day it's due, YYYY-MM-DD",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "examples": [
+            "2026-10-03"
+          ]
+        },
+        "dueTime": {
+          "description": "The time on the due day, 24-hour HH:MM, as Todoi shows it (no time zone). Only with due",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "examples": [
+            "14:30"
+          ]
+        },
+        "labels": {
+          "description": "Label names, at most 50. A name written twice (case aside) counts once",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "\\S"
+          },
+          "maxItems": 50,
+          "examples": [
+            [
+              "design",
+              "web"
+            ]
+          ]
+        },
+        "assignees": {
+          "description": "Who it's assigned to, as names or handles without @",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "examples": [
+            [
+              "sam",
+              "Robin Ito"
+            ]
+          ]
+        },
+        "description": {
+          "description": "Notes, in Markdown",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 100000,
+          "examples": [
+            "Use the **new** photos from the shoot."
+          ]
+        },
+        "comments": {
+          "description": "Comments, oldest first, each followed by its replies",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Comment"
+          },
+          "examples": [
+            [
+              {
+                "author": "sam",
+                "at": "2026-09-20T14:30:00Z",
+                "text": "Looks good"
+              }
+            ]
+          ]
+        },
+        "attachments": {
+          "description": "Files and links. Use name for the display label. Set cover only when requested. Omit image and cover for documents.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Attachment"
+          },
+          "examples": [
+            [
+              {
+                "name": "Map",
+                "url": "todo/files/map.v2.final.PNG",
+                "image": true,
+                "cover": true
+              }
+            ]
+          ]
+        },
+        "fields": {
+          "description": "Your own values, by name. Todoi keeps them as they are",
+          "type": [
+            "object",
+            "null"
+          ],
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          },
+          "examples": [
+            {
+              "sprint": "12"
+            }
+          ]
+        },
+        "subitems": {
+          "description": "Its subitems, in order",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Subitem"
+          },
+          "examples": [
+            [
+              {
+                "title": "Pick the photo"
+              }
+            ]
+          ]
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "Comment": {
+      "description": "A Comment on an Item. Replies follow the Comment they answer",
+      "type": "object",
+      "properties": {
+        "author": {
+          "description": "Who wrote it, as a name or handle without @",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "sam"
+          ]
+        },
+        "at": {
+          "description": "When it was written, in UTC to the minute (2026-09-20T14:30:00Z), or a day (2026-09-20). 2026-09-20 14:30 is read too; other text is kept as written",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "2026-09-20T14:30:00Z"
+          ]
+        },
+        "text": {
+          "description": "The Comment, in Markdown",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "pattern": "\\S",
+          "examples": [
+            "Looks good. Ship it"
+          ]
+        },
+        "depth": {
+          "description": "1 (the default) for a Comment, 2 for a reply to the Comment above it, 3 for a reply to that reply, …",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "examples": [
+            2
+          ]
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "Attachment": {
+      "description": "A file or link attached to an Item",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Its id in the file, if you give one. Todoi tells attachments apart by url and keeps the id as it is",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[^\\s,]+$",
+          "examples": [
+            "att-hero"
+          ]
+        },
+        "name": {
+          "description": "The name to show",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "Hero photo"
+          ]
+        },
+        "url": {
+          "description": "An http(s) link, or a path relative to this file. Use the exact filename, including its extension. Any other address is kept as text and never opened",
+          "type": "string",
+          "minLength": 1,
+          "examples": [
+            "files/hero.jpg",
+            "https://todoi.org/"
+          ]
+        },
+        "image": {
+          "description": "true when it's a picture to show",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "examples": [
+            true
+          ]
+        },
+        "cover": {
+          "description": "true for the Item's cover. When several are, the first one is",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "examples": [
+            true
+          ]
+        },
+        "caption": {
+          "description": "Short text to show with it",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 500,
+          "examples": [
+            "The front, before the paint"
+          ]
+        },
+        "type": {
+          "description": "A hint at what it is: image, video, audio, file or link, a MIME type, or your own word",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "image",
+            "video/mp4"
+          ]
+        },
+        "description": {
+          "description": "Longer notes about it, in Markdown",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 100000,
+          "examples": [
+            "Shot on the pad, morning light."
+          ]
+        },
+        "tooltip": {
+          "description": "The link's tooltip",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "Service guide"
+          ]
+        },
+        "fields": {
+          "description": "Your own values about it, by name. Todoi keeps them as they are",
+          "type": [
+            "object",
+            "null"
+          ],
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          },
+          "examples": [
+            {
+              "credit": "Sam"
+            }
+          ]
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "Subitem": {
+      "description": "A subitem. Todoi has two levels, Items and subitems, so a subitem has no subitems",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable within the file: tools add one when they first write the Item, and match on it",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[^\\s,]+$",
+          "examples": [
+            "k3f9q2a"
+          ]
+        },
+        "key": {
+          "description": "The Item's key as Todoi shows it. Todoi writes it; changing it in the file changes nothing in Todoi",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64,
+          "examples": [
+            "WEB-12"
+          ]
+        },
+        "title": {
+          "description": "What to do",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000,
+          "pattern": "\\S",
+          "examples": [
+            "Ship the hero section"
+          ]
+        },
+        "done": {
+          "description": "Whether it's done. When the status says otherwise, done wins",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "examples": [
+            false
+          ]
+        },
+        "status": {
+          "description": "Where it stands: new, backlog, todo, doing, review, done, canceled. When it disagrees with done, done wins. Another word is kept under fields as \"status\"",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "examples": [
+            "new",
+            "backlog",
+            "todo",
+            "doing",
+            "review",
+            "done",
+            "canceled"
+          ]
+        },
+        "priority": {
+          "description": "urgent, high, medium, low, from most to least urgent. Another word is kept under fields as \"prio\"",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "examples": [
+            "urgent",
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "start": {
+          "description": "The day work starts, YYYY-MM-DD",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "examples": [
+            "2026-10-01"
+          ]
+        },
+        "due": {
+          "description": "The day it's due, YYYY-MM-DD",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "examples": [
+            "2026-10-03"
+          ]
+        },
+        "dueTime": {
+          "description": "The time on the due day, 24-hour HH:MM, as Todoi shows it (no time zone). Only with due",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "examples": [
+            "14:30"
+          ]
+        },
+        "labels": {
+          "description": "Label names, at most 50. A name written twice (case aside) counts once",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "\\S"
+          },
+          "maxItems": 50,
+          "examples": [
+            [
+              "design",
+              "web"
+            ]
+          ]
+        },
+        "assignees": {
+          "description": "Who it's assigned to, as names or handles without @",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "examples": [
+            [
+              "sam",
+              "Robin Ito"
+            ]
+          ]
+        },
+        "description": {
+          "description": "Notes, in Markdown",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 100000,
+          "examples": [
+            "Use the **new** photos from the shoot."
+          ]
+        },
+        "comments": {
+          "description": "Comments, oldest first, each followed by its replies",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Comment"
+          },
+          "examples": [
+            [
+              {
+                "author": "sam",
+                "at": "2026-09-20T14:30:00Z",
+                "text": "Looks good"
+              }
+            ]
+          ]
+        },
+        "attachments": {
+          "description": "Files and links. Use name for the display label. Set cover only when requested. Omit image and cover for documents.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/Attachment"
+          },
+          "examples": [
+            [
+              {
+                "name": "Map",
+                "url": "todo/files/map.v2.final.PNG",
+                "image": true,
+                "cover": true
+              }
+            ]
+          ]
+        },
+        "fields": {
+          "description": "Your own values, by name. Todoi keeps them as they are",
+          "type": [
+            "object",
+            "null"
+          ],
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string"
+          },
+          "examples": [
+            {
+              "sprint": "12"
+            }
+          ]
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,326 @@
+/* ListColumn — fixed-width column; Colorize columns tints by data-status-role via the --status-* tokens, and a list
+   with no role by data-column-tint via the --column-tint-* pool. */
+@layer components {
+  .td-list-column {
+    position: relative;
+    width: var(--size-list-width);
+    max-width: var(--size-list-width);
+    flex-shrink: 0;
+    background: var(--surface-list);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 5px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+    transition:
+      background var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-fast) var(--ease-standard);
+  }
+  .td-list-column.is-drop-target {
+    box-shadow: var(--shadow-card), 0 0 0 2px var(--blue-500);
+  }
+  html[data-colorize-columns="true"] .td-list-column[data-status-role="NEW"] {
+    background: var(--status-new-list);
+  }
+  html[data-colorize-columns="true"] .td-list-column[data-status-role="NEW"] .td-card {
+    background: var(--status-new-card);
+    box-shadow: var(--shadow-card), inset 0 0 0 1px var(--status-new-card-ring);
+  }
+  html[data-colorize-columns="true"] .td-list-column[data-status-role="NEW"] .td-card:hover {
+    box-shadow: var(--shadow-raised), inset 0 0 0 1px var(--status-new-card-ring), 0 0 0 1px var(--td-card-hover-edge);
+  }
+  html[data-colorize-columns="true"] .td-list-column[data-status-role="TODO"] {
+    background: var(--status-todo-list);
+  }
+  html[data-colorize-columns="true"] .td-list-column[data-status-role="TODO"] .td-card {
+    background: var(--status-todo-card);
+  }
+  html[data-colorize-columns="true"] .td-list-column[data-status-role="DOING"] {
+    background: var(--status-doing-list);
+  }
+  html[data-colorize-columns="true"] .td-list-column[data-status-role="DOING"] .td-card {
+    background: var(--status-doing-card);
+  }
+  /* A Doing list named Ongoing (isOngoing in core/statuses): after DOING, whose role it also has */
+  html[data-colorize-columns="true"] .td-list-column[data-status-kind="ongoing"] {
+    background: var(--status-ongoing-list);
+  }
+  html[data-colorize-columns="true"] .td-list-column[data-status-kind="ongoing"] .td-card {
+    background: var(--status-ongoing-card);
+  }
+  html[data-colorize-columns="true"] .td-list-column[data-status-role="REVIEW"] {
+    background: var(--status-review-list);
+  }
+  html[data-colorize-columns="true"] .td-list-column[data-status-role="REVIEW"] .td-card {
+    background: var(--status-review-card);
+  }
+  html[data-colorize-columns="true"] .td-list-column[data-status-role="DONE"] {
+    background: var(--status-done-list);
+  }
+  html[data-colorize-columns="true"] .td-list-column[data-status-role="DONE"] .td-card {
+    background: var(--status-done-card);
+  }
+  /* Colorize pool: a list with no Status role takes one of 20 column tints (tint → data-column-tint; tokens
+     --column-tint-1 … -20 per theme × mode). The attribute names the hue once (--td-wash-line) and the list and card
+     surfaces are mixed from it; Minimal reads the same --td-wash / --td-wash-line in minimal-components.css. */
+  [data-column-tint] {
+    --td-wash: color-mix(in srgb, var(--surface-list) var(--column-tint-list-mix), var(--td-wash-line));
+    --td-wash-card: color-mix(in srgb, var(--surface-card) var(--column-tint-card-mix), var(--td-wash-line));
+  }
+  [data-column-tint="1"] {
+    --td-wash-line: var(--column-tint-1);
+  }
+  [data-column-tint="2"] {
+    --td-wash-line: var(--column-tint-2);
+  }
+  [data-column-tint="3"] {
+    --td-wash-line: var(--column-tint-3);
+  }
+  [data-column-tint="4"] {
+    --td-wash-line: var(--column-tint-4);
+  }
+  [data-column-tint="5"] {
+    --td-wash-line: var(--column-tint-5);
+  }
+  [data-column-tint="6"] {
+    --td-wash-line: var(--column-tint-6);
+  }
+  [data-column-tint="7"] {
+    --td-wash-line: var(--column-tint-7);
+  }
+  [data-column-tint="8"] {
+    --td-wash-line: var(--column-tint-8);
+  }
+  [data-column-tint="9"] {
+    --td-wash-line: var(--column-tint-9);
+  }
+  [data-column-tint="10"] {
+    --td-wash-line: var(--column-tint-10);
+  }
+  [data-column-tint="11"] {
+    --td-wash-line: var(--column-tint-11);
+  }
+  [data-column-tint="12"] {
+    --td-wash-line: var(--column-tint-12);
+  }
+  [data-column-tint="13"] {
+    --td-wash-line: var(--column-tint-13);
+  }
+  [data-column-tint="14"] {
+    --td-wash-line: var(--column-tint-14);
+  }
+  [data-column-tint="15"] {
+    --td-wash-line: var(--column-tint-15);
+  }
+  [data-column-tint="16"] {
+    --td-wash-line: var(--column-tint-16);
+  }
+  [data-column-tint="17"] {
+    --td-wash-line: var(--column-tint-17);
+  }
+  [data-column-tint="18"] {
+    --td-wash-line: var(--column-tint-18);
+  }
+  [data-column-tint="19"] {
+    --td-wash-line: var(--column-tint-19);
+  }
+  [data-column-tint="20"] {
+    --td-wash-line: var(--column-tint-20);
+  }
+  html[data-colorize-columns="true"] .td-list-column[data-column-tint]:not([data-status-role]) {
+    background: var(--td-wash);
+  }
+  html[data-colorize-columns="true"] .td-list-column[data-column-tint]:not([data-status-role]) .td-card {
+    background: var(--td-wash-card);
+  }
+  .td-list-column-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: 2px 3px var(--sp-1) 5px;
+    color: var(--ink-900);
+  }
+  .td-list-column-name {
+    flex: 1;
+    font: var(--type-list-name);
+  }
+  /* Editable (ListName, listHeader.css): the wrap takes the free space, the name button hugs its text and the pencil follows it */
+  .td-list-column-namewrap {
+    flex: 1;
+  }
+  /* Reaches the ⋯, so no space between them drags the List (ListGrip) */
+  .td-list-column-count {
+    margin-right: calc(-1 * var(--sp-2));
+    padding-right: var(--sp-2);
+    font: var(--type-body);
+    color: var(--ink-600);
+  }
+  .td-list-column-rename {
+    flex: 1;
+    min-width: 0;
+    height: 24px;
+    border: none;
+    outline: 1px solid var(--focus-ring);
+    outline-offset: 0;
+    border-radius: var(--radius-xs);
+    background: var(--surface-card);
+    padding: 0 var(--sp-1);
+    font: var(--weight-semibold) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    color: var(--ink-900);
+  }
+  .td-list-column-more[aria-expanded="true"] {
+    background: var(--action-subtle);
+  }
+  .td-list-column-iconbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    margin: 0 -6px 0 -4px;
+    border: 0;
+    padding: 0;
+    background: none;
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-standard);
+  }
+  .td-list-column-iconbtn:hover,
+  .td-list-column-iconbtn[aria-expanded="true"] {
+    background: var(--action-subtle);
+  }
+  .td-list-column-iconbtn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+  .td-list-column-cards {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    overflow-y: auto;
+    padding: 2px;
+    /* A card scrolled into view (nearest) stops at the padding, not the edge, so its 2px selected ring stays whole */
+    scroll-padding-block: 2px;
+    min-height: 8px;
+  }
+  .td-list-column-cards:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+  .td-list-column-cards > * {
+    flex: 0 0 auto;
+  }
+  /* Drop cue: a 2px action-blue line in the slot, which opens to take it: the cards from the slot on are ordered
+     after the column's own ::after line, so a gap of its own lies on either side of it. An empty column's line has
+     6px of room above and below. A line of its own rather than a shadow on the card next to it: a card's own states
+     (selected, hovered, a colorized New column's ring) replaced that shadow, and a line in the 8px gap alone was easy to
+     miss in another column. useItemDnd sets these classes. */
+  .td-list-column-cards > .td-drop-before,
+  .td-list-column-cards > .td-drop-before ~ *,
+  .td-list-column-cards > .td-drop-after ~ * {
+    order: 1;
+  }
+  .td-list-column-cards:has(> .td-drop-before, > .td-drop-after)::after,
+  .td-list-column-cards.td-drop-end::after {
+    content: "";
+    display: block;
+    flex: none;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--blue-500);
+    pointer-events: none;
+  }
+  .td-list-column-cards.td-drop-end::after {
+    margin: 6px 0;
+  }
+  /* While a card is lifted the opening slot moves the cards after it, not the scroll: the browser's scroll anchoring
+     answered each move of the slot with a 10px jump of the column, against an edge scroll too. */
+  .td-board:has(.td-drag-src) .td-list-column-cards {
+    overflow-anchor: none;
+  }
+  /* A List the filters emptied says so, in the empty line's quiet type */
+  .td-list-column-empty {
+    padding: var(--sp-1) var(--sp-3);
+    font: var(--weight-regular) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    color: var(--ink-400);
+  }
+  /* "3 closed items hidden": as quiet as the empty line, a button that shows them */
+  .td-list-column-closed {
+    align-self: flex-start;
+    margin: 0 var(--sp-1);
+    padding: var(--sp-1) var(--sp-2);
+    border: none;
+    border-radius: var(--radius-md);
+    background: transparent;
+    font: var(--weight-regular) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    color: var(--ink-400);
+    cursor: pointer;
+    text-align: left;
+  }
+  .td-list-column-closed:hover {
+    color: var(--ink-900);
+    background: var(--action-subtle-hover);
+  }
+  .td-list-column-closed:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+  .td-list-column-foot {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    padding-top: 5px;
+  }
+  .td-list-column-add {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 5px;
+    border: none;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--ink-600);
+    font: var(--weight-medium) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    cursor: pointer;
+    transition: background var(--duration-base) var(--ease-standard);
+  }
+  .td-list-column-add:hover {
+    background: var(--action-subtle-hover);
+    color: var(--ink-900);
+  }
+  .td-list-column-composer {
+    margin-top: 5px;
+    padding: 6px var(--sp-2) 7px;
+    background: var(--surface-card);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    transition: box-shadow var(--duration-fast) var(--ease-standard);
+  }
+  /* Typing a new item: the card itself is the field, framed by the 1px accent line (QuickAddInput.css) */
+  .td-list-column-composer:focus-within {
+    box-shadow:
+      var(--shadow-card),
+      0 0 0 1px var(--focus-ring);
+  }
+  /* ⋯ › Add Item: the same white composer card, opened above the first card (2px card inset, 6px + the 2px scroller pad = the 8px card gap) */
+  .td-list-column-composer.is-top {
+    margin: 2px 2px 6px;
+  }
+  .td-list-column-composer-plus {
+    display: none;
+  }
+  /* The space that drags a List (ListGrip, listHeader.css): the header is narrow, so all of it up to the count or the ⋯,
+     and the column's own padding too. A name that fills it still leaves a strip to hold. */
+  .td-list-column-head > .td-list-grip {
+    top: -5px;
+    right: 31px;
+    left: -5px;
+  }
+}

@@ -1,0 +1,38 @@
+/* A Project's background (projectBackground.ts): the element wearing data-project-bg takes the
+   theme's soft floor for that color as its canvas, so everything inside that paints --chrome-canvas (the Board, List and
+   Calendar floors, their sticky headers, the Board's edge fades, the Filter and Sort rows) follows it. */
+@layer components {
+  [data-project-bg="gray"] {
+    --chrome-canvas: var(--project-bg-gray);
+  }
+  [data-project-bg="red"] {
+    --chrome-canvas: var(--project-bg-red);
+  }
+  [data-project-bg="orange"] {
+    --chrome-canvas: var(--project-bg-orange);
+  }
+  [data-project-bg="amber"] {
+    --chrome-canvas: var(--project-bg-amber);
+  }
+  [data-project-bg="lime"] {
+    --chrome-canvas: var(--project-bg-lime);
+  }
+  [data-project-bg="green"] {
+    --chrome-canvas: var(--project-bg-green);
+  }
+  [data-project-bg="teal"] {
+    --chrome-canvas: var(--project-bg-teal);
+  }
+  [data-project-bg="sky"] {
+    --chrome-canvas: var(--project-bg-sky);
+  }
+  [data-project-bg="blue"] {
+    --chrome-canvas: var(--project-bg-blue);
+  }
+  [data-project-bg="violet"] {
+    --chrome-canvas: var(--project-bg-violet);
+  }
+  [data-project-bg="pink"] {
+    --chrome-canvas: var(--project-bg-pink);
+  }
+}

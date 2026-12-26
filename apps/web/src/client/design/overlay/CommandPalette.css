@@ -1,0 +1,156 @@
+@layer components {
+  .td-command-palette-backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--backdrop);
+    z-index: var(--z-palette);
+    transition: opacity var(--duration-overlay) var(--ease-standard);
+  }
+  .td-command-palette-backdrop[data-starting-style] {
+    opacity: 0;
+  }
+  .td-command-palette-viewport {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-palette);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 12vh var(--sp-4) var(--sp-4);
+  }
+  .td-command-palette {
+    width: 560px;
+    max-width: 100%;
+    background: var(--surface-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-overlay);
+    overflow: hidden;
+    outline: none;
+    transition:
+      opacity var(--duration-overlay) var(--ease-standard),
+      transform var(--duration-overlay) var(--ease-standard);
+  }
+  .td-command-palette[data-starting-style] {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  .td-command-palette-input {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px var(--sp-4);
+    border-bottom: 1px solid var(--border-divider);
+    color: var(--ink-400);
+  }
+  .td-command-palette-input input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font: var(--weight-regular) var(--text-md) / var(--lh-md) var(--font-ui);
+    color: var(--ink-900);
+    padding: 0;
+  }
+  .td-command-palette-input input::placeholder {
+    color: var(--ink-400);
+  }
+  .td-command-palette-list {
+    max-height: 348px;
+    overflow-y: auto;
+    padding: 6px;
+  }
+  .td-command-palette-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    width: 100%;
+    padding: var(--sp-2) 10px;
+    border: none;
+    border-radius: var(--radius-md);
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    font: var(--type-body);
+    color: var(--ink-900);
+    box-sizing: border-box;
+  }
+  .td-command-palette-row[aria-selected="true"] {
+    background: var(--blue-100);
+  }
+  /* A command row: glyph, title, its shortcut at the right edge */
+  .td-command-palette-row[data-command] {
+    align-items: center;
+  }
+  .td-command-palette-icon {
+    flex-shrink: 0;
+    color: var(--ink-400);
+  }
+  .td-command-palette-keys {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    margin-left: auto;
+  }
+  .td-command-palette-heading {
+    padding: var(--sp-2) 10px var(--sp-1);
+    font: var(--type-small);
+    color: var(--ink-400);
+  }
+  .td-command-palette-foot-end {
+    margin-left: auto;
+  }
+  .td-command-palette-id {
+    font: var(--weight-medium) var(--text-xs) / var(--lh-xs) var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-400);
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+  .td-command-palette-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .td-command-palette-title[data-done="true"] {
+    color: var(--ink-400);
+  }
+  .td-command-palette-list-name {
+    flex-shrink: 0;
+    max-width: 40%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: var(--type-small);
+    color: var(--ink-400);
+  }
+  .td-command-palette-empty {
+    padding: var(--sp-6) var(--sp-4);
+    font: var(--type-body);
+    color: var(--ink-600);
+    text-align: center;
+  }
+  .td-command-palette-empty[data-tone="error"] {
+    color: var(--danger);
+  }
+  .td-command-palette-foot {
+    display: flex;
+    /* On a 320px phone the four hints do not fit one line: wrap, do not clip the last one */
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding: var(--sp-2) var(--sp-4);
+    border-top: 1px solid var(--border-divider);
+    font: var(--type-small);
+    color: var(--ink-400);
+  }
+  /* Key + word as one centred pair: the 18px key sets the line, so the footer is 35px on whole pixels */
+  .td-command-palette-foot > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .td-command-palette-foot .td-kbd {
+    line-height: 16px;
+  }
+}

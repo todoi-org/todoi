@@ -1,0 +1,53 @@
+# Todoi with its own PostgreSQL, for a server of your own (README › Production).
+# Put APP_URL, BETTER_AUTH_SECRET and POSTGRES_PASSWORD in a `.env` file beside this one, then:
+#   docker compose up -d --build
+# Every other setting in that file (apps/web/.env.example lists them) reaches the app too.
+# Port 3000 answers on this machine only: put a proxy that terminates TLS in front of it. Back up with scripts/backup.sh.
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: todoi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: todoi
+    volumes:
+      # PostgreSQL 18's image keeps its data under /var/lib/postgresql/18
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U todoi -d todoi"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgres://todoi:${POSTGRES_PASSWORD}@db:5432/todoi
+      APP_URL: ${APP_URL:?Set APP_URL in .env to the public https address}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET in .env (openssl rand -base64 32)}
+      MIGRATE_ON_START: "true"
+      # A .env copied from .env.example turns the sample accounts on, which production refuses.
+      SEED_ON_START: "false"
+      # The image's own: uploads and unsent emails live in the `data` volume, whatever .env says.
+      PORT: "3000"
+      UPLOAD_DIR: /data/uploads
+      EMAIL_DIR: /data/emails
+    ports:
+      # Not on every interface: with TRUST_PROXY_HOPS set, whoever reaches the app past the proxy could claim any address.
+      - "127.0.0.1:${TODOI_PORT:-3000}:3000"
+    volumes:
+      - data:/data
+
+volumes:
+  db:
+  data:

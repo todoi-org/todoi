@@ -1,0 +1,352 @@
+@layer components {
+  .td-card {
+    position: relative;
+    background: var(--surface-card);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+    overflow: hidden;
+    text-align: left;
+    transition: box-shadow var(--duration-fast) var(--ease-standard);
+    --td-card-hover-edge: color-mix(in srgb, var(--blue-500) 35%, transparent);
+  }
+  /* Hover lifts the card with a faint 1px edge; keyboard focus keeps the solid 2px ring, so a card under a resting
+     mouse never looks like a second current card. The ring is an outline on the card's edge: no
+     column's own card shadow can replace it (a colorized New column's did), and a gap would put it past the column's
+     2px scroll padding, where it was cut away. */
+  .td-card:hover {
+    box-shadow: var(--shadow-raised), 0 0 0 1px var(--td-card-hover-edge);
+  }
+  .td-card:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 0;
+  }
+  .td-card.is-selected,
+  .td-card.is-selected:hover,
+  html[data-colorize-columns] .td-list-column[data-status-role] .td-card.is-selected,
+  html[data-colorize-columns] .td-list-column[data-column-tint]:not([data-status-role]) .td-card.is-selected {
+    background: var(--blue-100);
+    box-shadow: var(--shadow-card), 0 0 0 2px var(--blue-500);
+  }
+  .td-card-cover {
+    /* The strip's height, which placing the image over its subject needs (shared/focus.ts › focusPosition); the card sets it */
+    --td-card-cover-h: 82px;
+
+    display: block;
+    width: 100%;
+    object-fit: cover;
+    background: var(--surface-cover);
+  }
+  /* Minimal's strip is 96px whatever the card says, and an image without a focus (none yet, or a transparent one)
+     sits at its top left there (minimal-components.css › .td-card>img): its placeholder too, so the image lands on it */
+  html[data-theme="minimal"] .td-card-cover {
+    --td-card-cover-h: 96px !important;
+    --td-placeholder-position: left top;
+  }
+  /* A transparent image (a logo) shows whole on its backdrop, not cropped into arcs; its placeholder too */
+  .td-card-cover[data-backdrop] {
+    object-fit: contain;
+    padding: var(--sp-2);
+    box-sizing: border-box;
+    background-origin: content-box;
+    --td-placeholder-size: contain;
+  }
+  .td-card-body {
+    padding: 5px var(--sp-2);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .td-card-title {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    font: var(--type-body);
+    color: var(--ink-900);
+    /* A run longer than the card (a link, a path) breaks where softBreaks() put hints, else anywhere */
+    overflow-wrap: anywhere;
+  }
+  .td-card-title > span {
+    min-width: 0;
+  }
+  /* The title's first line wraps short of the ⋯ in the card's top corner, so no word slips under it.
+     A float only shortens the lines beside it: 1px tall, it holds back the first line alone and the rest keep the full
+     width. 20px is the ⋯'s reach past the title's edge in each theme (Rounded: 26px less the 8px padding, plus a gap;
+     Minimal: 16px plus its 6px fade over a title that runs to the edge). A cover puts the ⋯ over the image instead,
+     and a card without one (read only) keeps the whole line. */
+  .td-card:has(> .td-card-more-anchor):not([data-readonly="true"] *) > .td-card-body:first-child > .td-card-title > span::before {
+    content: "";
+    float: right;
+    width: 20px;
+    height: 1px;
+  }
+  .td-card-done {
+    margin-top: 2px;
+  }
+  .td-card-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1);
+    margin: 2px 0;
+    align-items: center;
+  }
+  .td-card-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-3);
+    min-width: 0;
+    white-space: nowrap;
+    color: var(--ink-400);
+    font: var(--type-small);
+  }
+  .td-card-badges > * {
+    flex: 0 0 auto;
+  }
+  .td-card-badges > .td-card-due {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .td-card-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+  }
+  .td-card-badge[data-complete="true"] {
+    color: var(--success-icon);
+  }
+  /* Assignees sit side by side (2px gap, no ring, no overlap) so no initials are clipped: two faces, then "+n". The third face stays in the DOM for Minimal, which prints names. */
+  .td-card-avatars {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .td-card-avatars .td-card-avatar {
+    display: inline-flex;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .td-card-avatars .td-card-avatar-extra {
+    display: none;
+  }
+  .td-card-avatars .td-card-avatar-more {
+    align-items: center;
+    justify-content: center;
+    background: var(--action-subtle-hover);
+    color: var(--ink-600);
+    font: var(--weight-semibold) 9px / 1 var(--font-ui);
+  }
+  .td-card-id {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    font: var(--weight-medium) 11px / 16px var(--font-mono);
+    text-transform: uppercase;
+    color: var(--ink-400);
+    letter-spacing: 0; /* mono needs no tracking (Design 2026-11-23) */
+    margin-left: auto;
+    cursor: pointer;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .td-card-id:hover {
+    color: var(--ink-600);
+  }
+  .td-card-id.is-pending {
+    cursor: default;
+    text-transform: none;
+  }
+  .td-card-id-popover {
+    position: absolute;
+    right: calc(100% + 5px);
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+    align-items: center;
+    opacity: 0.7;
+    pointer-events: none;
+  }
+  .td-card-id:hover .td-card-id-popover,
+  .td-card-id.is-copied .td-card-id-popover {
+    display: inline-flex;
+  }
+  html[data-touch="true"] .td-card-id {
+    padding: 4px 0 4px var(--sp-2);
+    margin: -4px 0;
+  }
+  /* The ⋯ menu's key handler wrapper (← steps back a view) adds no box: its rows lay out as the menu's own,
+     with the menu's row gap (1px Rounded, 0 Minimal) and MenuGroup inheriting it */
+  .td-card-menu-body {
+    display: contents;
+    gap: inherit;
+  }
+  /* The details row the ⋯ menu expands under the card: Created date + quick actions */
+  .td-card-details {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--duration-base) var(--ease-standard);
+  }
+  .td-card-details[data-expanded="true"] {
+    grid-template-rows: 1fr;
+  }
+  .td-card-details > .td-card-meta {
+    overflow: hidden;
+    min-height: 0;
+  }
+  .td-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px var(--sp-2) 5px;
+    cursor: default;
+  }
+  .td-card-details:not([data-expanded="true"]) > .td-card-meta {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .td-card-meta-created {
+    margin-right: auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: var(--weight-regular) 11px / 16px var(--font-ui);
+    color: var(--ink-400);
+    letter-spacing: 0.01em;
+  }
+  .td-card-qa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    padding: 0;
+    background: none;
+    border-radius: var(--radius-xs);
+    color: var(--ink-400);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  /* Touch: the row stays open (ItemCard), its icons as 32px targets */
+  html[data-touch="true"] .td-card-qa {
+    width: 32px;
+    height: 32px;
+  }
+  /* …so the date keeps its room: "Dec 15", the word "Created" left to its title (as Minimal does everywhere) */
+  html[data-touch="true"] .td-card-meta-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .td-card-qa:hover {
+    background: var(--action-subtle);
+    color: var(--ink-900);
+  }
+  .td-card-qa:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+  /* Quick edit (CardQuickEdit): the card keeps its ring while one of its pickers is open, the open icon reads pressed */
+  .td-card.is-quickedit,
+  .td-card.is-quickedit:hover,
+  html[data-colorize-columns] .td-list-column[data-status-role] .td-card.is-quickedit,
+  html[data-colorize-columns] .td-list-column[data-column-tint]:not([data-status-role]) .td-card.is-quickedit {
+    box-shadow: var(--shadow-card), 0 0 0 2px var(--blue-500);
+  }
+  .td-card-qa[aria-expanded="true"],
+  .td-card-qa[aria-expanded="true"]:hover {
+    background: var(--blue-100);
+    color: var(--blue-500);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--blue-500) 35%, transparent);
+  }
+  /* The due pill as the dates quick action: one click opens the picker at the pill */
+  .td-card-due.is-action {
+    cursor: pointer;
+  }
+  /* A badge whose value a quick pick changed pops in once (tokens/motion.css stills it under reduced motion) */
+  .td-card-pop {
+    animation: td-card-pop 260ms var(--ease-standard);
+  }
+  /* The anchor passes the card's own background on to the ⋯ (inherit), so the ⋯ matches whatever the card shows:
+     a Status column's tint, a list tint, a selected card. The anchor itself paints nothing. */
+  .td-card-more-anchor {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: var(--z-hover-control);
+    background: inherit;
+  }
+  /* Positioned itself, as in the kit, so a theme can offset it (Minimal sets top: 10px). */
+  /* Hidden by opacity, not display: Base UI hands focus back to the ⋯ when its menu closes, and a display:none
+     trigger can't take it (focus fell to <body>). Focused, it shows (the card is :focus-within). */
+  .td-card-more {
+    display: inline-flex;
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 26px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    padding: 0;
+    background: inherit;
+    border-radius: 0 var(--radius-md) 0 var(--radius-xs);
+    color: var(--ink-400);
+    cursor: pointer;
+    box-shadow: none;
+    outline: none;
+  }
+  /* The shared hint makes its anchor position: relative; the ⋯ stays pinned to the corner. */
+  .td-card-more.td-tooltip[data-tip] {
+    position: absolute;
+  }
+  .td-card:hover .td-card-more,
+  .td-card:focus-within .td-card-more,
+  .td-card-more[aria-expanded="true"],
+  html[data-touch="true"] .td-card-more {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .td-card-more:hover,
+  .td-card-more:active,
+  .td-card-more[aria-expanded="true"] {
+    color: var(--ink-900);
+  }
+  .td-card-more:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring) inset;
+  }
+  .td-card.td-drag-src {
+    opacity: 0.4;
+  }
+  .td-card.is-drag-ghost {
+    box-shadow: var(--shadow-card);
+    pointer-events: none;
+  }
+  @keyframes td-card-pop {
+    0% {
+      transform: scale(0.55);
+      opacity: 0;
+    }
+    60% {
+      transform: scale(1.08);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+}

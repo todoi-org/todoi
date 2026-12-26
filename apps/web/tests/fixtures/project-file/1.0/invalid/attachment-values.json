@@ -1,0 +1,29 @@
+{
+  "format": "todoi.project",
+  "version": 1,
+  "minor": 0,
+  "lists": [
+    {
+      "name": "Shoot",
+      "items": [
+        {
+          "title": "Pick the hero photo",
+          "attachments": [
+            {
+              "name": "Close",
+              "url": "photos/close.jpg",
+              "cover": "yes"
+            },
+            {
+              "name": "Night",
+              "url": "photos/night.jpg",
+              "fields": {
+                "iso": 3200
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "format": "todoi.project",
+  "version": 1,
+  "lists": [
+    { "name": "Doing", "items": [{ "title": "Ship\u0000it" }] }
+  ]
+}
