@@ -1,0 +1,176 @@
+@layer components {
+  .td-comment {
+    display: flex;
+    gap: 10px;
+    margin-top: var(--sp-4);
+  }
+  /* An activity row "See all activity" showed takes focus; the ring only shows when it came from the keyboard */
+  .td-comment:focus {
+    outline: none;
+  }
+  .td-comment:focus-visible {
+    border-radius: var(--radius-xs);
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+  .td-comment-main {
+    flex: 1;
+    min-width: 0;
+  }
+  .td-comment-meta {
+    font: var(--type-small);
+    color: var(--ink-600);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .td-comment-meta b {
+    font: var(--weight-bold) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    color: var(--ink-900);
+  }
+  .td-comment-meta-action {
+    margin-top: 2px;
+  }
+  .td-comment-bubble {
+    margin-top: var(--sp-1);
+    background: var(--surface-card);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    padding: var(--sp-2) var(--sp-3);
+  }
+  .td-comment-actions {
+    margin-top: var(--sp-1);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font: var(--type-small);
+    color: var(--ink-600);
+  }
+  .td-comment-action {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    color: var(--ink-600);
+    cursor: pointer;
+  }
+  .td-comment-action:hover {
+    color: var(--ink-900);
+    text-decoration: underline;
+  }
+  .td-comment-action.is-danger {
+    color: var(--danger);
+  }
+  .td-comment-body {
+    font: var(--type-body);
+    color: var(--ink-900);
+  }
+  .td-comment-body b {
+    font-weight: var(--weight-bold);
+  }
+  .td-comment-edit {
+    margin-top: var(--sp-1);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .td-comment-edit-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .td-comment-edit-foot .td-btn {
+    height: 28px;
+    padding: 0 10px;
+    font: var(--weight-medium) 13px / 18px var(--font-ui);
+  }
+  .td-comment-edit-hint {
+    margin-left: auto;
+    font: var(--weight-regular) 11px / 16px var(--font-mono);
+    color: var(--ink-400);
+  }
+  .td-reaction-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .td-reaction {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    height: 24px;
+    padding: 0 var(--sp-2);
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-input);
+    background: var(--surface-card);
+    font: var(--weight-medium) var(--text-xs) / var(--lh-xs) var(--font-ui);
+    color: var(--ink-600);
+    cursor: pointer;
+    transition:
+      background var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard);
+  }
+  .td-reaction:hover {
+    background: var(--surface-panel);
+  }
+  .td-reaction[aria-pressed="true"] {
+    border-color: var(--blue-500);
+    background: var(--blue-100);
+    color: var(--ink-900);
+  }
+  /* Add reaction: a quiet glyph at the end of the Reply · Edit · Delete row, in the actions' colour */
+  .td-comment-react {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-left: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .td-comment-react:hover,
+  .td-comment-react[aria-expanded="true"] {
+    color: var(--ink-900);
+    background: var(--action-subtle);
+  }
+  .td-comment-react:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+  .td-reaction-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 32px);
+    gap: 2px;
+    padding: 2px;
+  }
+  .td-reaction-pick {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  /* A phone's bottom sheet: the grid spans it, thumb-sized */
+  [data-sheet="true"] .td-reaction-grid {
+    grid-template-columns: repeat(6, 1fr);
+    padding: 0 var(--sp-4) var(--sp-4);
+  }
+  [data-sheet="true"] .td-reaction-pick {
+    width: 100%;
+    height: 44px;
+  }
+  .td-reaction-pick:hover {
+    background: var(--action-subtle);
+  }
+}

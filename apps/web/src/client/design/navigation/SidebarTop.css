@@ -1,0 +1,27 @@
+/* SidebarTop — the sidebar's first rows: Create, account and toggle at the outer end of one row, search under it. */
+@layer components {
+  .td-sidebar-top {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    padding: var(--sp-4) var(--sp-2) 0;
+  }
+  /* Level with the page's title row (32px, 16px from the top). The three sit 12px apart, glyph to glyph. */
+  .td-sidebar-toprow {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--sp-1);
+    height: 32px;
+  }
+  .td-sidebar-top[data-side="left"] .td-sidebar-toprow {
+    justify-content: flex-start;
+  }
+  /* × is a smaller glyph than the toggle: pulled in, it keeps the same distance from the account button */
+  .td-sidebar-top .td-sidebar-close {
+    margin-inline-start: -3px;
+  }
+  .td-sidebar-top[data-side="left"] .td-sidebar-close {
+    margin-inline: 0 -3px;
+  }
+}

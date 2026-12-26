@@ -1,0 +1,59 @@
+#!/bin/sh
+# Runs `npm run check` (typecheck, lint, unit tests) on each commit being pushed, rather than on the working tree.
+# It needs no database and no browser: GitHub runs the slower suites (.github/workflows/ci.yml).
+# Each run leaves nothing behind but what it printed: the last 10 are in .git/todoi-pre-push-logs, to look back at a flaky test.
+# Installed by `npm install` (package.json › prepare sets core.hooksPath).
+set -eu
+
+zero=0000000000000000000000000000000000000000
+root=$(git rev-parse --show-toplevel)
+# Commits that passed already (a push retried after a network error, or the same commit to two branches).
+common=$(cd "$(git rev-parse --git-common-dir)" && pwd)
+passed="$common/todoi-checked"
+# What each run printed, named <when>-<commit>-<process>-passed|failed.log (neither: still running, or interrupted).
+logs="$common/todoi-pre-push-logs"
+mkdir -p "$passed" "$logs"
+
+# The run's temporary checkout, removed however the run ends.
+dir=
+cleanup() {
+  [ -n "$dir" ] || return 0
+  git worktree remove --force "$dir/tree" 2>/dev/null || true
+  rm -rf "$dir"
+  dir=
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' HUP TERM
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue # deleting a branch
+  [ -e "$passed/$local_sha" ] && continue
+  short=$(git rev-parse --short "$local_sha")
+
+  dir=$(mktemp -d "${TMPDIR:-/tmp}/todoi-pre-push.XXXXXX")
+  git worktree add --quiet --detach "$dir/tree" "$local_sha"
+  ln -s "$root/node_modules" "$dir/tree/node_modules"
+  log="$logs/$(date +%Y%m%d-%H%M%S)-$short-$$"
+  # Without git's own variables for this hook (GIT_DIR and the like, set when the push comes from a linked
+  # worktree): a test that makes a repository of its own would otherwise commit into this one, and rewrite its config.
+  # The file `ok` carries the result, as a pipe's own status is tee's.
+  {
+    echo "pre-push: npm run check on $short ($local_ref)…"
+    # shellcheck disable=SC2046
+    if (cd "$dir/tree" && unset $(git rev-parse --local-env-vars) && npm run -s check); then
+      touch "$dir/ok"
+    fi
+  } 2>&1 | tee -a "$log.log"
+  if [ -e "$dir/ok" ]; then result=passed; else result=failed; fi
+  cleanup
+  mv "$log.log" "$log-$result.log" || true
+  find "$logs" -name '*.log' | sort -r | tail -n +11 | while IFS= read -r old; do rm -f "$old"; done
+  if [ "$result" = failed ]; then
+    echo "pre-push: $short fails npm run check, so it isn't pushed. Fix it and push again." >&2
+    echo "(What it printed is in $log-failed.log)" >&2
+    echo "(A dependency missing here? npm install first: the checks use this checkout's node_modules.)" >&2
+    exit 1
+  fi
+  touch "$passed/$local_sha"
+done

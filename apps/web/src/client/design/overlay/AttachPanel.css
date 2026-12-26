@@ -1,0 +1,50 @@
+@layer components {
+  .td-attach {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    padding: var(--sp-2);
+  }
+  .td-attach-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+  }
+  .td-attach-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+  }
+  .td-attach-field label {
+    font: var(--weight-semibold) var(--text-xs) / var(--lh-xs) var(--font-ui);
+    color: var(--ink-600);
+  }
+  .td-attach-place {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font: var(--type-small);
+    color: var(--ink-600);
+  }
+  .td-attach-place span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .td-attach-form > .td-btn {
+    justify-content: center;
+  }
+  .td-attach-upload {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    padding-top: var(--sp-3);
+    border-top: 1px solid var(--border-divider);
+    font: var(--type-small);
+    color: var(--ink-600);
+  }
+  .td-attach-upload .td-btn {
+    flex: none;
+  }
+}

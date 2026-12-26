@@ -1,0 +1,38 @@
+@layer components {
+  .td-calendar-view {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    background: var(--chrome-canvas);
+  }
+  .td-calendar-view-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--sp-5) var(--sp-4);
+  }
+  .td-calendar-view-grid {
+    flex: 1;
+    min-height: 0;
+  }
+  .td-calendar-year {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--sp-3);
+    align-content: start;
+  }
+  .td-calendar-day {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: var(--sp-2);
+  }
+  html[data-device="phone"] .td-calendar-view-body {
+    padding: 0 var(--sp-2) var(--sp-2);
+  }
+}

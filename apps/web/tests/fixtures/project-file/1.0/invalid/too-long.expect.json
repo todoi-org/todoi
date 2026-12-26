@@ -1,0 +1,7 @@
+{
+  "schema": false,
+  "refused": [
+    "lists[0].name: the name is 121 characters long; the most is 120",
+    "lists[0].items[0].labels “tttttttttttttttttttttttttttttttttttttttt…”: the Label “llllllllllllllllllll…” is 61 characters long; the most is 60"
+  ]
+}

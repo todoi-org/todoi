@@ -1,0 +1,55 @@
+/* ShortcutHint — bottom centre of the content area (--td-content-center-x, AppShell), like the Toast, the BulkBar and
+   the TourBar; while one of them is up, the pill sits 8px above it (ShortcutHint.tsx sets its bottom). */
+@layer components {
+  .td-hint {
+    position: fixed;
+    left: var(--td-content-center-x, 50%);
+    translate: -50% 0;
+    bottom: var(--sp-4);
+    z-index: var(--z-toast);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    /* Never squeezed by the edge it is near: ShortcutHint leaves out the parts that don't fit */
+    width: max-content;
+    height: 28px;
+    padding: 0 var(--sp-3) 0 10px;
+    border-radius: var(--radius-full);
+    background: var(--surface-card);
+    color: var(--ink-600);
+    box-shadow: var(--shadow-card);
+    font: var(--type-small);
+    white-space: nowrap;
+    pointer-events: none;
+    animation: td-hint-in var(--duration-overlay) var(--ease-standard);
+  }
+  /* An open window (the Item, a dialog) centres it on the window, as it does the Toast */
+  body:has(:is(.td-modal, .td-dialog)) .td-hint {
+    left: 50%;
+  }
+  .td-hint-part {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .td-hint .td-keys {
+    flex-wrap: nowrap;
+  }
+  .td-hint-dot {
+    width: 3px;
+    height: 3px;
+    border-radius: var(--radius-full);
+    background: var(--ink-300);
+    margin-right: 5px;
+  }
+  @keyframes td-hint-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

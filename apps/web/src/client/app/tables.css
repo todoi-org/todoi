@@ -1,0 +1,379 @@
+/* The Projects / Project groups pages: a titled table in one card on the canvas. */
+@layer components {
+  .td-table-page {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    background: var(--chrome-canvas);
+    box-sizing: border-box;
+    padding: var(--sp-4) var(--sp-5) var(--sp-6);
+    /* The narrow-table rule below measures the page, not the card: a query container can't grow with its content */
+    container-type: inline-size;
+  }
+  /* A table too wide for the page (a phone, a narrow window) widens its card, which the page scrolls sideways: the
+     outline, the add row and the drop line keep the table's width */
+  .td-table-inner {
+    min-width: min-content;
+    max-width: var(--size-content-max);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .td-table-card {
+    position: relative;
+    background: var(--surface-card);
+    border-radius: var(--radius-lg);
+    /* On the page's own surface: a hairline outline, as the Settings cards have */
+    box-shadow: inset 0 0 0 1px var(--border-divider);
+    padding: var(--sp-2);
+  }
+  /* Centred on a whole pixel (see --size-content-offset for the guard) */
+  @supports (margin-left: round(down, 1px, 1px)) {
+    .td-table-inner {
+      margin-left: var(--size-content-offset);
+    }
+  }
+  .td-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  /* Headers in the rows' body size, told apart by weight and tone */
+  .td-table th {
+    font: var(--type-body);
+    font-weight: var(--weight-medium);
+    color: var(--ink-600);
+    text-align: left;
+    padding: 6px var(--sp-3);
+    vertical-align: bottom;
+    white-space: nowrap;
+    /* Two label lines on every table page, so the first row sits at the same height on Projects and Project groups */
+    height: calc(2 * var(--lh-sm));
+  }
+  .td-table th.td-table-link {
+    white-space: normal;
+    min-width: 132px;
+    text-wrap: balance;
+  }
+  .td-table td {
+    font: var(--type-body);
+    color: var(--ink-900);
+    padding: 9px var(--sp-3);
+    white-space: nowrap;
+  }
+  .td-table td.td-table-name {
+    white-space: normal;
+    width: 100%;
+    font-weight: var(--weight-medium);
+  }
+  .td-table-sub {
+    display: block;
+    font: var(--type-small);
+    font-weight: var(--weight-regular);
+    color: var(--ink-400);
+  }
+  /* The group under a project's name: a quiet link to the Project groups page */
+  .td-table-sublink {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .td-table-sublink:hover {
+    color: var(--ink-900);
+  }
+  .td-table-sublink:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+  .td-table-row {
+    cursor: pointer;
+  }
+  .td-table-row:hover td {
+    background: var(--surface-list);
+  }
+  .td-table-row:focus-visible {
+    outline: none;
+  }
+  .td-table-row:focus-visible td {
+    background: var(--surface-list);
+    box-shadow:
+      inset 0 2px 0 var(--focus-ring),
+      inset 0 -2px 0 var(--focus-ring);
+  }
+  .td-table-row td:first-child {
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+  }
+  .td-table-row td:last-child {
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+  /* The cell classes outrank `.td-table th` / `td` by specificity, not !important: an !important inside this layer
+     would beat the theme files' unlayered !important (Minimal's icon padding, right-aligned numbers). */
+  .td-table :is(th, td).td-table-icon {
+    width: 32px;
+    padding-right: 0;
+  }
+  /* The Project groups page's drag handle, as in Settings › Sidebar order: the grip-vertical glyph, row-high so a finger
+     catches it; touch-action:none keeps the page from scrolling under a finger that drags it */
+  .td-table :is(th, td).td-table-grip {
+    width: 24px;
+    padding: 0;
+    cursor: default;
+  }
+  .td-table-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 38px;
+    color: var(--ink-400);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .td-table-handle:hover {
+    color: var(--ink-900);
+  }
+  .td-table-card[data-dragging="true"] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .td-table-card[data-dragging="true"] .td-table-handle {
+    cursor: grabbing;
+  }
+  html[data-touch="true"] .td-table-handle,
+  html[data-device="phone"] .td-table-handle {
+    width: 44px;
+    height: 44px;
+  }
+  html[data-touch="true"] .td-table :is(th, td).td-table-grip,
+  html[data-device="phone"] .td-table :is(th, td).td-table-grip {
+    width: 44px;
+  }
+  /* Cues as in the Sidebar: the dragged row at 40%, a 2px blue line where it lands, one wash on the row that moved
+     (two identical keyframes let a second move of the same row restart it) */
+  .td-table-row[data-drag-self="true"] {
+    opacity: 0.4;
+  }
+  .td-table-line {
+    position: absolute;
+    left: var(--sp-2);
+    right: var(--sp-2);
+    z-index: var(--z-raised);
+    height: 2px;
+    border-radius: 1px;
+    background: var(--blue-500);
+    pointer-events: none;
+  }
+  .td-table-row[data-moved="a"] td {
+    animation: td-table-moved-a 1.2s var(--ease-standard);
+  }
+  .td-table-row[data-moved="b"] td {
+    animation: td-table-moved-b 1.2s var(--ease-standard);
+  }
+  @keyframes td-table-moved-a {
+    0%,
+    35% {
+      background: var(--action-subtle);
+    }
+    100% {
+      background: transparent;
+    }
+  }
+  @keyframes td-table-moved-b {
+    0%,
+    35% {
+      background: var(--action-subtle);
+    }
+    100% {
+      background: transparent;
+    }
+  }
+  .td-table-lead {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .td-table :is(th, td):is(.td-table-number, .td-table-center) {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .td-table :is(th, td).td-table-link {
+    text-align: center;
+    cursor: default;
+  }
+  .td-table-dim {
+    color: var(--ink-300);
+  }
+  .td-table-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    vertical-align: middle;
+  }
+  /* Rounded: a row's ⋯ rests at 60% and comes to full strength while the row is hovered or holds focus, or its menu is
+     open (Design's RowMenu). Minimal keeps it at full strength. */
+  html:not([data-theme="minimal"]) .td-table-tools .td-iconbtn {
+    opacity: 0.6;
+    transition:
+      background var(--duration-base) var(--ease-standard),
+      opacity var(--duration-base) var(--ease-standard);
+  }
+  html:not([data-theme="minimal"]) :is(.td-table-row:hover, .td-table-row:focus-within) .td-table-tools .td-iconbtn,
+  html:not([data-theme="minimal"]) .td-table-tools .td-iconbtn[aria-expanded="true"] {
+    opacity: 1;
+  }
+  .td-table :is(th, td).td-table-set {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .td-table-link .td-switch {
+    vertical-align: middle;
+  }
+  /* Creating is the table's last row (List view "Add Item" idiom): 12px padding + the 16px plus + 12px gap put the
+     plus under the row icons and the label on the name column. */
+  .td-table-add {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    width: 100%;
+    box-sizing: border-box;
+    height: 38px;
+    padding: 0 var(--sp-3);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--ink-600);
+    font: var(--weight-medium) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-standard);
+  }
+  .td-table-add-plus {
+    display: inline-flex;
+    justify-content: center;
+    flex: none;
+    width: 16px;
+  }
+  .td-table-add:hover {
+    background: var(--surface-list);
+    color: var(--ink-900);
+  }
+  .td-table-add:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus-ring);
+  }
+  .td-table-rename {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 2px 7px;
+    margin: -2px -7px;
+    border: none;
+    border-radius: var(--radius-xs);
+    box-shadow: inset 0 0 0 1px var(--ink-400);
+    background: var(--surface-card);
+    font: inherit;
+    color: var(--ink-900);
+    outline: none;
+  }
+  /* Project groups: the owner's group name edits where it's clicked; the pencil after it, as the Item ID cell's, shows
+     with the row's hover or focus */
+  .td-table-nametext {
+    cursor: text;
+  }
+  .td-table-nameedit {
+    margin: -2px 0 -2px 4px;
+    vertical-align: middle;
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+  .td-table-row:hover .td-table-nameedit,
+  .td-table-row:focus-within .td-table-nameedit,
+  .td-table-nameedit:focus-visible {
+    opacity: 1;
+  }
+  /* The prefix on the column's centre line, under its centred "Item ID" header: both
+     side tracks hold the pencil's 22px at least. A bare 1fr is minmax(auto, 1fr), so in a column no wider than its
+     header the pencil's track kept 22px and the empty one gave way, pushing the prefix ~11px left of the header */
+  .td-table-idcell {
+    display: grid;
+    grid-template-columns: minmax(22px, 1fr) auto minmax(22px, 1fr);
+    align-items: center;
+    column-gap: 2px;
+    min-height: 24px;
+  }
+  .td-table-idcell > .td-table-abbr,
+  .td-table-idcell > .td-table-idinput {
+    grid-column: 2;
+    text-align: center;
+  }
+  .td-table-idcell > .td-table-idedit {
+    grid-column: 3;
+    justify-self: start;
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+  /* Where the prefix isn't editable, a blank the pencil's width keeps it centred with the editable ones */
+  .td-table-idcell > .td-table-idspace {
+    grid-column: 3;
+    width: 22px;
+  }
+  .td-table-row:hover .td-table-idedit,
+  .td-table-row:focus-within .td-table-idedit,
+  .td-table-idedit:focus-visible {
+    opacity: 1;
+  }
+  .td-table-abbr {
+    display: inline-block;
+    min-width: 34px;
+    padding: 2px 7px;
+    border-radius: var(--radius-xs);
+    font: var(--weight-medium) 13px / 18px var(--font-mono);
+    color: var(--ink-600);
+  }
+  /* Editable for the group's owner; others read it as text in a row that opens */
+  .td-table-abbr[role="button"] {
+    cursor: text;
+  }
+  .td-table-abbr[role="button"]:hover {
+    box-shadow: inset 0 0 0 1px var(--border-input);
+    background: var(--surface-card);
+  }
+  .td-table-abbr:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus-ring);
+  }
+  .td-table-idinput {
+    width: 64px;
+    box-sizing: border-box;
+    padding: 2px 7px;
+    border: none;
+    border-radius: var(--radius-xs);
+    box-shadow: inset 0 0 0 1px var(--ink-400);
+    background: var(--surface-card);
+    font: var(--weight-medium) 13px / 18px var(--font-mono);
+    color: var(--ink-900);
+    text-transform: uppercase;
+    outline: none;
+  }
+  /* 720px of table in Rounded's card (8px padding each side). Minimal, with no avatar there, keeps the name. */
+  @container (max-width: 736px) {
+    html:not([data-theme="minimal"]) .td-table-leadname {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}

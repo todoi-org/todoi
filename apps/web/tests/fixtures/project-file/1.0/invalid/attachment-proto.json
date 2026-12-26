@@ -1,0 +1,13 @@
+{
+  "format": "todoi.project",
+  "version": 1,
+  "minor": 0,
+  "lists": [
+    {
+      "name": "Shoot",
+      "items": [
+        { "title": "Pick the hero photo", "attachments": [{ "url": "photos/close.jpg", "fields": { "__proto__": "x" } }] }
+      ]
+    }
+  ]
+}

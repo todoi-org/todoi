@@ -1,0 +1,124 @@
+@layer components {
+  .td-mention-field {
+    position: relative;
+    width: 100%;
+  }
+  .td-mention-field-textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    resize: none;
+    overflow: hidden;
+    font: var(--type-body);
+    color: var(--ink-900);
+    background: var(--surface-card);
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-md);
+    padding: var(--sp-2) var(--sp-3);
+    box-shadow: var(--shadow-input);
+    transition:
+      border-color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
+  }
+  .td-mention-field-textarea:focus {
+    outline: none;
+    border-color: var(--ink-400);
+  }
+  .td-mention-field-textarea::placeholder {
+    color: var(--ink-400);
+  }
+  /* Room for what sits inside the field at its right (the sending spinner) */
+  .td-mention-field[data-trailing="true"] .td-mention-field-textarea {
+    padding-right: 32px;
+  }
+  .td-composer-sending {
+    position: absolute;
+    top: 0;
+    right: var(--sp-3);
+    height: 36px;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+  }
+  /* A quiet ring with one turning arc; reduced motion leaves it still (tokens/motion.css) */
+  .td-composer-spinner {
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-full);
+    border: 1.5px solid var(--border-divider);
+    border-top-color: var(--ink-600);
+    animation: td-composer-spin 0.8s linear infinite;
+  }
+  @keyframes td-composer-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .td-mention-field-list {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 4px);
+    min-width: 220px;
+    max-width: 100%;
+    padding: var(--sp-1);
+    background: var(--surface-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-overlay);
+    z-index: var(--z-menu);
+  }
+  .td-mention-field-list[data-below="true"] {
+    bottom: auto;
+    top: calc(100% + 4px);
+  }
+  .td-mention-field-option {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    width: 100%;
+    min-height: 30px;
+    padding: var(--sp-1) var(--sp-2);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    font: var(--weight-regular) 13px / 18px var(--font-ui);
+    color: var(--ink-900);
+    cursor: pointer;
+    text-align: left;
+  }
+  .td-mention-field-option[aria-selected="true"],
+  .td-mention-field-option:hover {
+    background: var(--action-subtle);
+  }
+  .td-mention-field-sub {
+    margin-left: auto;
+    font: var(--weight-regular) 11px / 16px var(--font-ui);
+    color: var(--ink-400);
+  }
+  .td-composer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .td-composer-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .td-composer-hint {
+    margin-left: auto;
+    font: var(--weight-regular) 11px / 16px var(--font-mono);
+    color: var(--ink-400);
+    white-space: nowrap;
+  }
+  .td-composer-reply {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: var(--type-small);
+    color: var(--ink-600);
+  }
+  .td-composer-reply b {
+    font-weight: var(--weight-semibold);
+    color: var(--ink-900);
+  }
+}

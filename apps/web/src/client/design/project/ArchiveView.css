@@ -1,0 +1,182 @@
+@layer components {
+  /* The content column every page shares: the page's side gutter lies outside --size-content-max */
+  .td-archive {
+    --td-archive-gutter: var(--sp-5);
+    width: calc(100% - 2 * var(--td-archive-gutter));
+    max-width: var(--size-content-max);
+    margin: 0 auto;
+    box-sizing: border-box;
+    padding: var(--sp-5) 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--ink-900);
+  }
+  /* Centred on a whole pixel, like the List view column (see --size-content-offset for the guard) */
+  @supports (margin-left: round(down, 1px, 1px)) {
+    .td-archive {
+      margin-left: max(var(--td-archive-gutter), var(--size-content-offset));
+    }
+  }
+  .td-archive-oncard {
+    --td-archive-gutter: 0px;
+    padding: 0;
+  }
+  .td-archive-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    flex-wrap: wrap;
+  }
+  .td-archive-bar .td-field-wrap {
+    flex: 1 1 200px;
+    max-width: 280px;
+    min-width: 160px;
+  }
+  .td-archive-search {
+    height: 32px;
+    padding-top: 0;
+    padding-bottom: 0;
+    box-sizing: border-box;
+  }
+  .td-archive-spacer {
+    flex: 1;
+  }
+  .td-archive-confirm {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .td-archive-caption {
+    margin: 0;
+    font: var(--type-small);
+    color: var(--chrome-text-dim);
+    text-wrap: pretty;
+  }
+  .td-archive-caption-strong {
+    color: var(--chrome-text);
+    margin-right: var(--sp-1);
+  }
+  .td-archive-oncard .td-archive-caption {
+    color: var(--ink-400);
+  }
+  .td-archive-oncard .td-archive-caption-strong {
+    color: var(--ink-600);
+  }
+  /* On the page's own surface: a hairline outline, as the Settings cards have. A border, not their inset shadow: a row's
+     hover and confirm fills are opaque and would cover the shadow */
+  .td-archive-list,
+  .td-archive-empty {
+    background: var(--surface-card);
+    border: 1px solid var(--border-divider);
+    border-radius: var(--radius-lg);
+  }
+  .td-archive-list {
+    overflow: hidden;
+  }
+  /* Inside a card the card is the box */
+  .td-archive-oncard :is(.td-archive-list, .td-archive-empty) {
+    border: 0;
+  }
+  .td-archive-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px var(--sp-3) 2px;
+    font: var(--weight-semibold) var(--text-xs) / var(--lh-xs) var(--font-ui);
+    color: var(--ink-400);
+  }
+  .td-archive-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px var(--sp-3);
+    box-sizing: border-box;
+  }
+  /* The divider is an inset line, so every row is the same height and titles keep one pitch (a border made every row after the first 1px taller) */
+  .td-archive-row + .td-archive-row {
+    box-shadow: inset 0 1px 0 var(--border-divider);
+  }
+  .td-archive-row:hover,
+  .td-archive-row:focus-within {
+    background: var(--surface-panel);
+  }
+  .td-archive-row[data-confirm="true"] {
+    background: var(--surface-list);
+  }
+  /* The confirming question is read in full: it wraps instead of ending in an ellipsis beside the two buttons */
+  .td-archive-row[data-confirm="true"] .td-archive-meta {
+    white-space: normal;
+    text-wrap: pretty;
+  }
+  .td-archive-lead {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-md);
+    color: var(--ink-400);
+  }
+  .td-archive-lead[data-kind="project"] {
+    background: var(--action-subtle);
+  }
+  .td-archive-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .td-archive-title {
+    font: var(--type-body);
+    color: var(--ink-900);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .td-archive-title[data-done="true"] {
+    color: var(--ink-600);
+  }
+  .td-archive-meta {
+    font: var(--type-small);
+    color: var(--ink-400);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .td-archive-meta b {
+    font-weight: var(--weight-medium);
+    color: var(--ink-600);
+  }
+  .td-archive-soon {
+    color: var(--danger);
+  }
+  .td-archive-key {
+    flex: none;
+    font: var(--weight-regular) var(--text-xs) / var(--lh-xs) var(--font-mono);
+    color: var(--ink-400);
+  }
+  html[data-device="phone"] .td-archive-key {
+    display: none;
+  }
+  .td-archive-control {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+  }
+  .td-archive-more {
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+  .td-archive-row:hover .td-archive-more,
+  .td-archive-row:focus-within .td-archive-more,
+  .td-archive-more[aria-expanded="true"],
+  html[data-touch="true"] .td-archive-more {
+    opacity: 1;
+  }
+}

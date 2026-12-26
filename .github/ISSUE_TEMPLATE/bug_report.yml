@@ -1,0 +1,42 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "A security problem? Please don't report it here: see [SECURITY.md](https://github.com/todoi-org/todoi/blob/main/SECURITY.md)."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Ideally on the demo (README › Try it), from a fresh start. A screenshot helps.
+      placeholder: |
+        1. Open a Project in the Board view
+        2. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Settings › Help shows it under About, and `/api/health` gives it too.
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Setup
+      description: How Todoi runs, and the browser and system you use it in.
+      placeholder: Docker Compose, Firefox 150 on Ubuntu
+  - type: textarea
+    id: logs
+    attributes:
+      label: Server log
+      description: The lines around the problem, if there are any. Take out addresses and names first.
+      render: text

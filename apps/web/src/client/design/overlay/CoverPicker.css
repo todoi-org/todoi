@@ -1,0 +1,117 @@
+@layer components {
+  .td-cover-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 2px;
+  }
+  .td-cover-picker-swatches {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    padding: 0 6px var(--sp-1);
+  }
+  .td-cover-picker-swatch {
+    height: 32px;
+    border: 0;
+    padding: 0;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .td-cover-picker-swatch:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--surface-card),
+      0 0 0 4px var(--focus-ring);
+  }
+  .td-cover-picker-swatch[aria-checked="true"] {
+    box-shadow:
+      0 0 0 2px var(--surface-card),
+      0 0 0 4px var(--ink-900);
+  }
+  .td-cover-picker-images {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 0 6px var(--sp-1);
+  }
+  .td-cover-picker-image {
+    position: relative;
+    height: 44px;
+    border: 0;
+    padding: 0;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--surface-cover);
+    cursor: pointer;
+  }
+  .td-cover-picker-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .td-cover-picker-image[aria-pressed="true"] {
+    box-shadow:
+      0 0 0 2px var(--surface-card),
+      0 0 0 4px var(--ink-900);
+  }
+  .td-cover-picker-image:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--surface-card),
+      0 0 0 4px var(--focus-ring);
+  }
+  .td-cover-picker-upload {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 44px;
+    border: 1px dashed var(--border-input);
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--ink-600);
+    font: var(--weight-medium) 11px / 14px var(--font-ui);
+    cursor: pointer;
+  }
+  .td-cover-picker-upload:hover {
+    background: var(--action-subtle);
+    color: var(--ink-900);
+  }
+  .td-cover-picker-file {
+    display: none;
+  }
+  .td-cover-picker-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .td-cover-picker-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex: none;
+  }
+  .td-cover-picker-thumb {
+    width: 16px;
+    height: 12px;
+    object-fit: cover;
+    border-radius: 2px;
+    flex: none;
+  }
+  .td-cover-picker-remove {
+    width: 100%;
+    border: 0;
+    background: none;
+    text-align: left;
+    color: var(--ink-900);
+  }
+}

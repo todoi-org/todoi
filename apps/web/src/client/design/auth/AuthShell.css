@@ -1,0 +1,310 @@
+@layer components {
+  .td-auth {
+    flex: 1;
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    background: var(--chrome-canvas);
+    color: var(--chrome-text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Anchored at a fixed top offset, not centred: Log in → Reset → Sent swap in place, and an error
+       grows the card downward instead of nudging everything up. */
+    justify-content: flex-start;
+    padding: max(40px, 12vh) var(--sp-4) 40px;
+    gap: var(--sp-4);
+    overflow-y: auto;
+  }
+  .td-auth-mark {
+    font: var(--weight-semibold) 26px / 32px var(--font-ui);
+    color: var(--chrome-text);
+    letter-spacing: -0.015em;
+    margin-bottom: var(--sp-4);
+  }
+  .td-auth-card {
+    width: 400px;
+    max-width: 100%;
+    box-sizing: border-box;
+    background: var(--surface-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-overlay);
+    padding: var(--sp-6);
+  }
+  .td-auth-foot {
+    font: var(--type-small);
+    color: var(--chrome-text-dim);
+    display: flex;
+    gap: var(--sp-3);
+    align-items: center;
+  }
+  .td-auth-foot a {
+    color: var(--chrome-text-dim);
+  }
+  .td-auth-foot a:hover {
+    color: var(--chrome-text);
+  }
+  .td-auth-title {
+    margin: 0;
+    font: var(--weight-semibold) 18px / 24px var(--font-ui);
+    color: var(--ink-900);
+    text-wrap: pretty;
+  }
+  .td-auth-sub {
+    margin: var(--sp-1) 0 0;
+    font: var(--weight-regular) 13px / 18px var(--font-ui);
+    color: var(--ink-600);
+    text-wrap: pretty;
+  }
+  .td-auth-sub b {
+    font-weight: var(--weight-semibold);
+    color: var(--ink-900);
+  }
+  .td-auth-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    margin-top: var(--sp-4);
+  }
+  .td-auth-stack.is-tight {
+    margin-top: var(--sp-1);
+  }
+  .td-auth-stack .td-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .td-auth-or {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: var(--sp-4) 0 var(--sp-3);
+    font: var(--type-small);
+    color: var(--ink-400);
+  }
+  .td-auth-or::before,
+  .td-auth-or::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border-divider);
+  }
+  .td-auth-form {
+    margin-top: var(--sp-4);
+  }
+  /* A social provider's button (AuthProviders); an unavailable one keeps a warning-tinted outline and says why under it */
+  .td-auth-provider {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  /* Deepened with ink: the disabled button is drawn at half opacity, and Rounded's warning yellow is pale on white */
+  .td-auth-provider:has(.td-auth-provider-note) .td-btn {
+    border-color: color-mix(in oklab, var(--warning) 70%, var(--ink-900));
+  }
+  .td-auth-provider-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    font: var(--type-small);
+    /* 45%, not the 55% of other warning text: small type on white needs 4.5:1, and Rounded light reads 5.2:1 here */
+    color: color-mix(in oklab, var(--warning) 45%, var(--ink-900));
+  }
+  .td-auth-provider-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--warning);
+  }
+  /* The "or" rule already carries the gap under it; the form adds none */
+  .td-auth-or + .td-auth-form,
+  .td-auth-or + .td-auth-stack {
+    margin-top: 0;
+  }
+  .td-auth-check + .td-auth-stack {
+    margin-top: var(--sp-3);
+  }
+  .td-auth-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font: var(--weight-medium) 13px / 18px var(--font-ui);
+    color: var(--ink-900);
+    margin: 0 0 var(--sp-1);
+  }
+  .td-auth-label-extra {
+    display: flex;
+    gap: 10px;
+  }
+  .td-auth-link {
+    padding: 0;
+    border: none;
+    background: none;
+  }
+  .td-auth-link,
+  .td-auth-sub a {
+    font: var(--type-small);
+    color: var(--text-link);
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .td-auth-link:hover,
+  .td-auth-sub a:hover {
+    text-decoration: underline;
+  }
+  .td-auth-field {
+    margin-bottom: var(--sp-3);
+  }
+  .td-auth-field > .td-auth-link {
+    display: block;
+    margin-block-start: var(--sp-1);
+    margin-inline-start: auto;
+    min-block-size: var(--sp-6);
+  }
+  .td-auth-field .td-field {
+    height: 36px;
+    padding-top: 0;
+    padding-bottom: 0;
+    box-sizing: border-box;
+    width: 100%;
+  }
+  .td-auth-field .td-field[readonly] {
+    color: var(--ink-600);
+    background: var(--surface-list);
+  }
+  .td-auth-error {
+    margin: calc(-1 * var(--sp-1)) 0 var(--sp-3);
+  }
+  .td-auth-links {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    margin-top: 14px;
+    font: var(--type-small);
+    color: var(--ink-400);
+  }
+  .td-auth-links.is-center {
+    justify-content: center;
+    gap: var(--sp-1);
+    text-align: center;
+  }
+  .td-auth-who {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: var(--sp-4);
+    padding: 10px var(--sp-3);
+    border-radius: var(--radius-md);
+    background: var(--surface-list);
+  }
+  .td-auth-who-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .td-auth-who-text b {
+    font: var(--weight-medium) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    color: var(--ink-900);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .td-auth-who-text span {
+    font: var(--type-small);
+    color: var(--ink-400);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .td-auth-who .td-auth-link {
+    white-space: nowrap;
+  }
+  .td-auth-project {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-4);
+  }
+  .td-auth-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    border-radius: var(--radius-md);
+    background: var(--action-subtle);
+  }
+  .td-auth-project-name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .td-auth-project-name b {
+    font: var(--weight-semibold) var(--text-md) / var(--lh-md) var(--font-ui);
+    color: var(--ink-900);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .td-auth-project-name span {
+    font: var(--type-small);
+    color: var(--ink-400);
+  }
+  .td-auth-description {
+    margin: var(--sp-3) 0 0;
+    padding: var(--sp-2) var(--sp-3);
+    border-left: 2px solid var(--border-input);
+    font: var(--weight-regular) 13px / 18px var(--font-ui);
+    color: var(--ink-600);
+    text-wrap: pretty;
+  }
+  .td-auth-state {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .td-auth-state > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .td-auth-state-icon {
+    flex: none;
+    display: inline-flex;
+    margin-top: 2px;
+    color: var(--ink-400);
+  }
+  .td-auth-state-icon[data-tone="danger"] {
+    color: var(--danger);
+  }
+  .td-auth-state-icon[data-tone="success"] {
+    color: var(--success-icon);
+  }
+  .td-auth-check {
+    padding: 2px 0 var(--sp-1);
+  }
+  /* The checkbox line reads at the label size (13px), not the 14px control default */
+  .td-auth-check .td-check {
+    font: var(--weight-regular) 13px / 18px var(--font-ui);
+  }
+  .td-password-field-hint {
+    margin: var(--sp-1) 0 0;
+    font: var(--type-small);
+    color: var(--ink-400);
+  }
+  .td-password-field-hint[data-ok="true"] {
+    color: var(--success-icon);
+  }
+  .td-password-field-hint[data-error="true"] {
+    color: var(--danger);
+  }
+  /* A field refused on submit says why under it (AuthFieldError) */
+  .td-auth-field-error {
+    margin: var(--sp-1) 0 0;
+    font: var(--type-small);
+    color: var(--danger);
+  }
+}

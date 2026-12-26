@@ -1,0 +1,34 @@
+{
+  "name": "todoi",
+  "private": true,
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/todoi-org/todoi.git"
+  },
+  "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
+    "dev": "npm run dev -w apps/web --",
+    "storybook": "npm run storybook -w apps/web --",
+    "build-storybook": "npm run build-storybook -w apps/web --",
+    "build": "npm run build -w apps/web --",
+    "start": "npm run start -w apps/web --",
+    "typecheck": "npm run typecheck -w apps/web --",
+    "lint": "npm run lint -w apps/web --",
+    "check": "npm run check -w apps/web --",
+    "test": "npm run test -w apps/web --",
+    "test:integration": "npm run test:integration -w apps/web --",
+    "test:storybook": "npm run test:storybook -w apps/web --",
+    "test:e2e": "npm run test:e2e -w apps/web --",
+    "test:e2e:update": "npm run test:e2e:update -w apps/web --",
+    "db:generate": "npm run db:generate -w apps/web --",
+    "db:migrate": "npm run db:migrate -w apps/web --",
+    "db:studio": "npm run db:studio -w apps/web --",
+    "email:test": "npm run email:test -w apps/web --",
+    "storage": "npm run storage -w apps/web --"
+  }
+}

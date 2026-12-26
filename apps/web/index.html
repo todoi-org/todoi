@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="rounded" data-mode="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Todoi</title>
+    <link rel="icon" type="image/png" href="/favicon/rounded-light.v2.png" data-td-favicon />
+    <!-- Home-screen install (public/manifest.webmanifest, icons in public/icons). -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.v2.png" />
+    <meta name="apple-mobile-web-app-title" content="Todoi" />
+    <meta name="theme-color" content="#a9c9ea" />
+    <!-- The cascade-layer order, declared before any stylesheet. The build splits shared component CSS into chunks
+         that load ahead of the main sheet; without this the first `@layer components` they carry would rank
+         components below base, and base's focus outline would then win over every component and theme rule.
+         Keep in step with src/client/design/index.css (tokens/layerOrder.test.ts checks it). -->
+    <style>
+      @layer tokens, base, components, theme;
+    </style>
+    <script>
+      // Zod parses without compiling (`Function(…)`), which the Content-Security-Policy (src/server/csp.ts)
+      // doesn't allow; set here because a module-level z.config() can run after the first parse.
+      globalThis.__zod_globalConfig = { jitless: true };
+      // Pre-paint: apply the stored theme, mode and favicon before any CSS resolves, so there is no flash. Rounded light's
+      // favicon takes the stored Background (design/core/favicon.ts › ROUNDED_LIGHT_FAVICONS; Powder is the plain file, and .v2 is the icons' version: a new one gets a new name, past every cache).
+      // The appearance store (src/client/design/core/appearance.ts) owns these attributes once it loads.
+      // Nothing stored on this device yet: a log-in's td-look cookie (the account's theme and mode, src/shared/lookHint.ts).
+      (function () {
+        try {
+          var root = document.documentElement;
+          var raw = localStorage.getItem("td-appearance");
+          var look = raw ? null : /(?:^|;\s*)td-look=(rounded|minimal)\.(dark|light)(?:;|$)/.exec(document.cookie);
+          var s = raw ? JSON.parse(raw).state : look ? { theme: look[1], mode: look[2] } : null;
+          if (s && s.theme === "standard") s.theme = "rounded";
+          if (s && (s.theme === "rounded" || s.theme === "minimal")) root.setAttribute("data-theme", s.theme);
+          if (s && (s.mode === "dark" || s.mode === "light")) root.setAttribute("data-mode", s.mode);
+          var icon = document.querySelector("link[data-td-favicon]");
+          var slot = root.getAttribute("data-theme") + "-" + root.getAttribute("data-mode");
+          var picked = s && s.slots && s.slots[slot] && s.slots[slot].background;
+          var bar = document.querySelector('meta[name="theme-color"]');
+          var backgrounds = {
+            "rounded-light": ["#a9c9ea", "#6fb0ee", "#7c9fff", "#f6d653", "#b191ea", "#5ed8a9", "#fca676"],
+            "rounded-dark": ["#161617", "#111b32", "#1a1633", "#0c211e", "#251429"],
+            "minimal-light": ["#ffffff", "#f7f5f0"],
+            "minimal-dark": ["#1b1917", "#121110", "#15171c", "#141415", "#0e0e0e"]
+          }[slot];
+          if (bar && backgrounds) bar.content = backgrounds.indexOf(picked) >= 0 ? picked : backgrounds[0];
+          var tint = slot === "rounded-light" && { "#6fb0ee": "azure", "#7c9fff": "cornflower", "#f6d653": "butter", "#b191ea": "lavender", "#5ed8a9": "mint", "#fca676": "peach" }[picked];
+          if (icon) icon.setAttribute("href", "/favicon/" + slot + (tint ? "-" + tint : "") + ".v2.png");
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/client/main.tsx"></script>
+  </body>
+</html>

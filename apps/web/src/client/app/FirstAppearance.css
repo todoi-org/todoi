@@ -1,0 +1,223 @@
+@layer components {
+  /* The welcome: roomier than a form dialog, its title a size up. Minimal: minimal-components.css › Welcome. */
+  .td-first-look {
+    margin-block: auto;
+    --welcome-inset: var(--sp-10);
+  }
+  .td-first-look .td-dialog-head {
+    padding: var(--sp-8) var(--sp-5) 0 var(--welcome-inset);
+  }
+  .td-first-look .td-dialog-title {
+    font: var(--type-item-title);
+    letter-spacing: -0.01em;
+  }
+  .td-first-look .td-dialog-body {
+    padding: 0 var(--welcome-inset) var(--sp-8);
+  }
+  .td-first-look .td-dialog-foot {
+    padding: var(--sp-4) var(--welcome-inset);
+  }
+  /* Back's arrow, not its hover fill, stands on the column edge */
+  .td-first-look .td-dialog-foot-lead {
+    margin-left: calc(-1 * var(--sp-3));
+  }
+  html[data-device="phone"] .td-first-look {
+    --welcome-inset: var(--sp-5);
+  }
+  html[data-device="phone"] .td-first-look .td-dialog-head {
+    padding-top: var(--sp-5);
+  }
+  html[data-device="phone"] .td-first-look .td-dialog-foot .td-btn {
+    height: var(--size-control-lg);
+  }
+  .td-welcome-lead {
+    margin: var(--sp-1) 0 var(--sp-6);
+    font: var(--type-body);
+    color: var(--ink-600);
+    text-wrap: pretty;
+    outline: none; /* focused when the welcome opens, and not a control */
+  }
+  /* New Project's Start from rows, a size up; their words line up with the lead's (the hover fill reaches out) */
+  .td-first-look .td-first-project {
+    width: auto;
+    max-width: none;
+    margin: 0 calc(-1 * var(--sp-3));
+    gap: var(--sp-1);
+  }
+  .td-first-look .td-first-project .td-project-dialog-template-row {
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+    font: var(--type-body);
+  }
+  .td-first-look .td-first-project .td-project-dialog-template-name {
+    gap: 2px;
+  }
+  .td-first-look .td-first-project .td-project-dialog-template-check {
+    color: var(--ink-400);
+  }
+  .td-first-look .td-first-project .td-project-dialog-template-row:is(:hover, :focus-visible) .td-project-dialog-template-check {
+    color: var(--ink-900);
+  }
+  /* The two looks side by side: a picture of the Board in the theme, its name, then Light and Dark. One look is picked,
+     so one picture is ringed and one segment lit. */
+  .td-looks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-5);
+    padding-top: 2px;
+  }
+  /* The ring is set out here: a picture's own tokens are those of the theme it shows */
+  .td-look {
+    --look-ring: 0 0 0 1px var(--border-input);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-2);
+  }
+  .td-look:not([data-picked]):has(.td-look-pick:hover) {
+    --look-ring: 0 0 0 2px var(--n-a25);
+  }
+  .td-look:not([data-picked]):has(.td-look-pick:active) {
+    --look-ring: 0 0 0 2px var(--n-a31);
+  }
+  .td-look[data-picked="true"] {
+    --look-ring: 0 0 0 2px var(--action-primary);
+  }
+  .td-look-pick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-2);
+    font: var(--type-board-title);
+    color: var(--ink-900);
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .td-look-board {
+    box-sizing: border-box;
+    display: flex;
+    min-width: 0;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--look-ring);
+    font: 400 11px / 14px var(--font-ui);
+    color: var(--ink-900);
+    text-align: left;
+    white-space: nowrap;
+    transition: box-shadow var(--duration-base) var(--ease-standard);
+  }
+  .td-look-page {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-2);
+    padding: var(--sp-3) 0 0 var(--sp-3);
+    overflow: hidden;
+    background: var(--surface-card);
+  }
+  .td-look-sidebar {
+    flex: 0 0 16%;
+    background: var(--chrome-canvas);
+  }
+  .td-look-list {
+    flex: 0 0 108px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    box-sizing: border-box;
+    padding: 6px;
+    border-radius: 6px;
+  }
+  .td-look-list-name {
+    padding: 0 2px 1px;
+    font-weight: var(--weight-semibold);
+  }
+  .td-look-item {
+    padding: 5px 7px;
+    border-radius: 4px;
+    box-shadow: var(--shadow-card);
+  }
+  .td-look-label {
+    display: block;
+    width: fit-content;
+    margin-top: 3px;
+    padding: 0 5px;
+    border-radius: 3px;
+    background: var(--look-label);
+    font: 500 10px / 12px var(--font-ui);
+    color: var(--label-text);
+  }
+  .td-look-page,
+  .td-look-sidebar,
+  .td-look-list,
+  .td-look-item {
+    transition: background-color var(--duration-base) var(--ease-standard);
+  }
+  .td-look-board[data-theme="rounded"] .td-look-todo {
+    background: var(--status-todo-list);
+  }
+  .td-look-board[data-theme="rounded"] .td-look-todo .td-look-item {
+    background: var(--status-todo-card);
+  }
+  .td-look-board[data-theme="rounded"] .td-look-doing {
+    background: var(--status-doing-list);
+  }
+  .td-look-board[data-theme="rounded"] .td-look-doing .td-look-item {
+    background: var(--status-doing-card);
+  }
+  /* Minimal: no fills, a hairline above each Item and before the sidebar, labels as plain words */
+  .td-look-board[data-theme="minimal"] .td-look-page {
+    gap: 14px;
+  }
+  .td-look-board[data-theme="minimal"] .td-look-sidebar {
+    border-left: 1px solid var(--border-divider);
+  }
+  .td-look-board[data-theme="minimal"] .td-look-list {
+    flex-basis: 96px;
+    gap: 0;
+    padding: 2px 0 0;
+    border-radius: 0;
+  }
+  .td-look-board[data-theme="minimal"] .td-look-list-name {
+    padding: 0 0 6px;
+  }
+  .td-look-board[data-theme="minimal"] .td-look-item {
+    padding: 6px 0;
+    border-top: 1px solid var(--border-divider);
+    border-radius: 0;
+  }
+  .td-look-board[data-theme="minimal"] .td-look-label {
+    margin-top: 2px;
+    padding: 0;
+    background: none;
+    font-weight: 400;
+    color: inherit;
+  }
+  /* Phone: a square picture of one List, and segments as tall as a finger, in words alone: with the glyphs they don't fit at 320px */
+  html[data-device="phone"] .td-looks {
+    gap: var(--sp-4);
+  }
+  html[data-device="phone"] .td-look-board {
+    aspect-ratio: 1;
+  }
+  html[data-device="phone"] .td-look-board .td-look-page {
+    padding: var(--sp-2) var(--sp-2) 0;
+  }
+  html[data-device="phone"] .td-look-board .td-look-list {
+    flex: 1;
+    min-width: 0;
+  }
+  html[data-device="phone"] .td-look-board .td-look-doing {
+    display: none;
+  }
+  html[data-device="phone"] .td-look-sidebar {
+    flex-basis: 12%;
+  }
+  html[data-device="phone"] .td-look .td-segmented-btn {
+    height: 38px;
+  }
+  html[data-device="phone"] .td-look .td-segmented-btn > svg {
+    display: none !important; /* over Icon's inline display */
+  }
+}

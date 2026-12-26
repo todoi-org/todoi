@@ -1,0 +1,6 @@
+{
+  "schema": false,
+  "refused": [
+    "lists[0].items[0]: “titel” isn't a project file property. Did you mean “title”?"
+  ]
+}

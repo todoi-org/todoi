@@ -1,0 +1,294 @@
+/* TourBar — the welcome tour's bar (bottom centre, the BulkBar's surface and buttons) and the pointer that plays it.
+   Every colour is a token, so the bar and the pointer follow the theme and its mode. */
+@layer components {
+  .td-tour {
+    position: fixed;
+    left: var(--td-content-center-x, 50%);
+    bottom: var(--sp-4);
+    transform: translateX(-50%);
+    /* Over the page, under everything that opens over the page: a menu, a dialog or a phone's bottom sheet is never
+       covered by the offer. (The pointer's stage, below, stays on top.) */
+    z-index: var(--z-above-content);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    box-sizing: border-box;
+    /* One width for every line of the story: the bar does not change size as the text does. */
+    width: min(480px, calc(100vw - 32px));
+    min-height: 44px;
+    padding: 6px 6px 6px 14px;
+    background: var(--chrome-topbar);
+    color: var(--text-inverse);
+    border-radius: var(--radius-lg);
+    /* The hairline keeps the bar's edge where its colour is close to the page's (Rounded dark). */
+    box-shadow: var(--shadow-overlay), 0 0 0 1px color-mix(in srgb, var(--text-inverse) 12%, transparent);
+    font: var(--type-body);
+    animation: td-tour-in var(--duration-overlay) var(--ease-standard);
+  }
+  /* The offer and the closing words are short: the bar fits them. */
+  .td-tour:is([data-state="invite"], [data-state="note"], [data-state="closing"], [data-state="done"]) {
+    width: max-content;
+    max-width: calc(100vw - 32px);
+  }
+  .td-tour[data-state="note"] {
+    padding-right: 4px;
+  }
+  /* Closing: Replay and Close hold their place and arrive with "done", so the bar keeps its shape under its last words. */
+  .td-tour[data-state="closing"] .td-tour-actions {
+    opacity: 0;
+  }
+  .td-tour-step {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    flex: none;
+    margin-right: 10px;
+    padding-right: var(--sp-3);
+    border-right: 1px solid color-mix(in srgb, var(--text-inverse) 24%, transparent);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+  }
+  .td-tour-count {
+    font: var(--weight-regular) 11px / 18px var(--font-mono);
+    opacity: 0.7;
+    /* The count never shifts the text beside it as it goes from 1/6 to 6/6. */
+    font-variant-numeric: tabular-nums;
+  }
+  .td-tour-caption {
+    flex: 1;
+    min-width: 0;
+    margin: 0 10px 0 0;
+    text-wrap: pretty;
+  }
+  .td-tour-caption > span {
+    display: block;
+    animation: td-tour-line var(--duration-overlay) var(--ease-standard);
+  }
+  /* The closing words carry a quiet check: finished, not celebrated. */
+  .td-tour-caption > .td-tour-complete {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .td-tour-check {
+    flex: none;
+    opacity: 0.7;
+  }
+  .td-tour-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+    transition: opacity var(--duration-overlay) var(--ease-standard);
+  }
+  /* The one action the bar is offering (Start tour, Replay): a quiet fill, as a pressed chrome button has. */
+  .td-tour-primary {
+    background: color-mix(in srgb, var(--text-inverse) 14%, transparent);
+  }
+  .td-tour-primary:hover {
+    background: color-mix(in srgb, var(--text-inverse) 22%, transparent);
+  }
+  .td-tour .td-bulk-kbd {
+    border-color: color-mix(in srgb, var(--text-inverse) 30%, transparent);
+    color: inherit;
+    opacity: 0.7;
+  }
+  /* Both sit at the bottom edge: the toast rises above the bar, as it does above the BulkBar. */
+  body:has(.td-tour) .td-toast {
+    bottom: calc(var(--sp-4) + 44px + var(--sp-2));
+  }
+  /* Phone: the bar spans the screen. While a tour plays it keeps one size whatever the line: part and actions on the first
+     row, two lines kept for the text under them. Buttons grow to a thumb's size and lose their key chips. */
+  html[data-device="phone"] .td-tour {
+    left: var(--sp-2);
+    right: var(--sp-2);
+    width: auto;
+    max-width: none;
+    transform: none;
+    flex-wrap: wrap;
+    row-gap: var(--sp-1);
+    padding: 6px 6px 10px 14px;
+    animation-name: td-tour-in-phone;
+  }
+  html[data-device="phone"] .td-tour-step {
+    border-right: 0;
+  }
+  html[data-device="phone"] .td-tour-actions {
+    gap: var(--sp-2);
+    margin-left: auto;
+  }
+  html[data-device="phone"] .td-tour-caption {
+    order: 1;
+    flex-basis: 100%;
+    margin-right: var(--sp-2);
+  }
+  html[data-device="phone"] .td-tour:is([data-state="preparing"], [data-state="playing"]) .td-tour-caption {
+    min-height: calc(2 * var(--lh-sm));
+  }
+  html[data-device="phone"] .td-tour:is([data-state="invite"], [data-state="note"], [data-state="closing"], [data-state="done"]) {
+    padding-top: 10px;
+  }
+  html[data-device="phone"] .td-tour:is([data-state="invite"], [data-state="note"], [data-state="closing"], [data-state="done"]) .td-tour-caption {
+    order: 0;
+  }
+  /* The invitation has no step counter or story: keep its short caption beside the actions,
+     rather than inheriting the full-width caption reserved for a running tour. */
+  html[data-device="phone"] .td-tour[data-state="invite"] {
+    flex-wrap: nowrap;
+  }
+  html[data-device="phone"] .td-tour[data-state="invite"] .td-tour-caption {
+    flex-basis: auto;
+    margin-right: 0;
+  }
+  /* The closing words are one short line: the check and "Tour complete" on the left, Replay and Close on the right, in a
+     single row (not the words alone above two buttons pushed into the corner). */
+  html[data-device="phone"] .td-tour:is([data-state="closing"], [data-state="done"]) {
+    flex-wrap: nowrap;
+    padding: 6px 6px 6px var(--sp-4);
+  }
+  html[data-device="phone"] .td-tour:is([data-state="closing"], [data-state="done"]) .td-tour-caption {
+    flex: 1 1 auto;
+    margin-right: var(--sp-2);
+  }
+  html[data-device="phone"] .td-tour:is([data-state="closing"], [data-state="done"]) .td-tour-actions {
+    gap: 0;
+  }
+  html[data-device="phone"] .td-tour .td-bulk-btn {
+    height: 40px;
+    padding: 0 var(--sp-3);
+  }
+  html[data-device="phone"] .td-tour .td-bulk-kbd {
+    display: none;
+  }
+  /* The phone bar is two rows high: the toast clears all of it. */
+  html[data-device="phone"] body:has(.td-tour) .td-toast {
+    bottom: calc(var(--sp-4) + 102px + var(--sp-2));
+  }
+  /* ...except for the closing words, which are one row (52px). */
+  html[data-device="phone"] body:has(.td-tour:is([data-state="closing"], [data-state="done"])) .td-toast {
+    bottom: calc(var(--sp-4) + 52px + var(--sp-2));
+  }
+
+  /* ---- the pointer ---- */
+  .td-tour-stage {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-toast);
+    overflow: hidden;
+    /* Never in the way: the app under it takes every event, and elementFromPoint looks through it. */
+    pointer-events: none;
+  }
+  .td-tour-cursor,
+  .td-tour-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+  }
+  .td-tour-cursor {
+    opacity: 0;
+    transition: opacity var(--duration-overlay) var(--ease-standard);
+  }
+  .td-tour-cursor[data-shown="true"] {
+    opacity: 1;
+  }
+  /* A soft disc around the tip tells this pointer from the person's own, which stays on screen. A press deepens it:
+     nothing moves or shrinks (DESIGN.md › Hover states). */
+  .td-tour-cursor::before {
+    content: "";
+    position: absolute;
+    top: -19px;
+    left: -19px;
+    width: 38px;
+    height: 38px;
+    box-sizing: border-box;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--action-primary) 13%, transparent);
+    transition: background var(--duration-fast) var(--ease-standard);
+  }
+  .td-tour-cursor[data-pressed="true"]::before {
+    background: color-mix(in srgb, var(--action-primary) 30%, transparent);
+  }
+  /* The arrow's tip is the hotspot. It takes the action colour, with the surface colour as its outline. */
+  .td-tour-cursor > svg {
+    position: relative;
+    display: block;
+    margin: -2px 0 0 -3px;
+    fill: var(--action-primary);
+    stroke: var(--surface-card);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--ink-900) 35%, transparent));
+  }
+  /* On a touch screen the pointer is a fingertip: the disc alone, with an edge. */
+  .td-tour-cursor[data-touch="true"]::before {
+    top: -15px;
+    left: -15px;
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--action-primary);
+    background: color-mix(in srgb, var(--action-primary) 28%, transparent);
+  }
+  .td-tour-cursor[data-touch="true"][data-pressed="true"]::before {
+    background: color-mix(in srgb, var(--action-primary) 55%, transparent);
+  }
+  /* A press leaves one ring, so a click is seen even when the control answers quietly. */
+  .td-tour-ring::after {
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: -14px;
+    width: 28px;
+    height: 28px;
+    box-sizing: border-box;
+    border-radius: var(--radius-full);
+    border: 2px solid var(--action-primary);
+    animation: td-tour-ring 420ms var(--ease-standard) forwards;
+  }
+  /* The card under the pointer during a drag: what a browser shows for a native one. */
+  .td-tour-carried {
+    box-sizing: border-box;
+    opacity: 0.92;
+    box-shadow: var(--shadow-raised);
+    rotate: 1.5deg;
+  }
+
+  @keyframes td-tour-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 8px);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+  @keyframes td-tour-in-phone {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes td-tour-line {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes td-tour-ring {
+    from {
+      opacity: 0.9;
+      transform: scale(0.35);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.5);
+    }
+  }
+}

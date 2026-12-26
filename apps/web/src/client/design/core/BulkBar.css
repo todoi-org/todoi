@@ -1,0 +1,111 @@
+@layer components {
+  .td-bulk {
+    position: fixed;
+    left: var(--td-content-center-x, 50%);
+    width: max-content;
+    bottom: var(--sp-4);
+    transform: translateX(-50%);
+    z-index: var(--z-toast);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    max-width: calc(100vw - 32px);
+    padding: 6px 6px 6px 12px;
+    background: var(--chrome-topbar);
+    color: var(--text-inverse);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-overlay);
+    font: var(--type-body);
+    animation: td-bulk-in var(--duration-base) var(--ease-standard);
+  }
+  .td-bulk-count {
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+    margin-right: 6px;
+    padding-right: 10px;
+    border-right: 1px solid var(--chrome-border);
+  }
+  .td-bulk-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border: none;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text-inverse);
+    font: var(--weight-medium) 13px / 18px var(--font-ui);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background var(--duration-fast) var(--ease-standard);
+  }
+  /* Seven actions and Clear in one row: the bar's own buttons sit closer than the TourBar's, which shares the class */
+  .td-bulk .td-bulk-btn {
+    gap: 5px;
+    padding: 0 7px;
+  }
+  .td-bulk-btn:hover,
+  .td-bulk-btn[aria-expanded="true"] {
+    background: var(--chrome-hover);
+  }
+  .td-bulk-btn:active {
+    background: var(--chrome-active);
+  }
+  .td-bulk-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--text-inverse) inset;
+  }
+  .td-bulk-btn.is-danger {
+    color: var(--label-red);
+  }
+  .td-bulk-chevron {
+    margin-left: -2px;
+    opacity: 0.6;
+  }
+  .td-bulk-clear {
+    margin-left: 2px;
+  }
+  /* Inline-block: inside the row's label span an inline box has no size, and the colours went missing */
+  .td-bulk-dot {
+    display: inline-block;
+    vertical-align: -1px;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-right: var(--sp-2);
+  }
+  .td-bulk-kbd {
+    display: inline-block;
+    padding: 0 5px;
+    border-radius: 4px;
+    border: 1px solid var(--chrome-border);
+    font: var(--weight-regular) 11px / 18px var(--font-mono);
+    color: var(--chrome-text-dim);
+  }
+  html[data-device="phone"] .td-bulk {
+    left: var(--sp-2);
+    right: var(--sp-2);
+    /* Edge to edge and scrolling sideways: its own max-content width would run past the screen, out of reach */
+    width: auto;
+    transform: none;
+    max-width: none;
+    overflow-x: auto;
+  }
+  /* A phone's menus are bottom sheets: the bar goes under the open one rather than cover its last rows */
+  html[data-device="phone"] .td-bulk:has(.td-bulk-btn[aria-expanded="true"]) {
+    z-index: var(--z-above-content);
+  }
+  @keyframes td-bulk-in {
+    /* translate, not transform: the rise leaves the bar's own centring (none on a phone) alone */
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}

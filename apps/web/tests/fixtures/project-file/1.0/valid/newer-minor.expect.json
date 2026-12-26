@@ -1,0 +1,66 @@
+{
+  "schema": false,
+  "newer": true,
+  "warnings": [
+    "This file was made by a newer todoi (1.99). Left out: “colour” (the file)",
+    "This file was made by a newer todoi (1.99). Left out: “wip” (lists[0])",
+    "This file was made by a newer todoi (1.99). Left out: “estimate” (lists[0].items[0] “Ship it” and 1 more)",
+    "This file was made by a newer todoi (1.99). Left out: “reactions” (lists[0].items[0].comments[0] “Ship it”)"
+  ],
+  "read": {
+    "title": "",
+    "uuid": null,
+    "scope": "project",
+    "lists": [
+      {
+        "id": "l1",
+        "name": "Doing",
+        "items": [
+          {
+            "id": "i1",
+            "key": null,
+            "title": "Ship it",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [
+              {
+                "author": null,
+                "at": null,
+                "text": "Soon",
+                "depth": 1
+              }
+            ],
+            "attachments": [],
+            "fields": {},
+            "subitems": [
+              {
+                "id": "i2",
+                "key": null,
+                "title": "Check",
+                "done": false,
+                "status": null,
+                "priority": null,
+                "start": null,
+                "due": null,
+                "dueTime": null,
+                "labels": [],
+                "assignees": [],
+                "description": null,
+                "comments": [],
+                "attachments": [],
+                "fields": {}
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

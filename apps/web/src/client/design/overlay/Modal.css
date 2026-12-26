@@ -1,0 +1,332 @@
+@layer components {
+  .td-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--backdrop);
+    z-index: var(--z-modal);
+    transition: opacity var(--duration-overlay) var(--ease-standard);
+  }
+  .td-modal-backdrop[data-starting-style],
+  .td-modal-backdrop[data-ending-style] {
+    opacity: 0;
+  }
+  .td-modal-viewport {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 48px var(--sp-4);
+    overflow-y: auto;
+    /* A scrollbar that appears as the Item grows doesn't shift the centred window (classic scrollbars) */
+    scrollbar-gutter: stable both-edges;
+  }
+  .td-modal {
+    position: relative;
+    background: var(--surface-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-overlay);
+    width: var(--size-overlay-width);
+    max-width: 100%;
+    outline: none;
+    transition:
+      opacity var(--duration-overlay) var(--ease-standard),
+      transform var(--duration-overlay) var(--ease-standard);
+  }
+  .td-modal[data-starting-style],
+  .td-modal[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  .td-modal-body {
+    display: flex;
+    align-items: stretch;
+  }
+  .td-modal-main {
+    flex: 1;
+    min-width: 0;
+    padding: var(--sp-4) var(--sp-5) var(--sp-6);
+  }
+  .td-modal-main.is-flush {
+    padding-top: 0;
+  }
+  .td-modal-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-3);
+    padding: var(--sp-3) var(--sp-3) 0 var(--sp-5);
+  }
+  .td-modal-head-title {
+    flex: 1;
+    min-width: 0;
+    padding-top: var(--sp-1);
+  }
+  /* As wide as its longest value, from 240px: a time or a second Label doesn't narrow the description column */
+  .td-modal-aside {
+    position: relative;
+    width: var(--size-overlay-aside);
+    min-width: var(--size-overlay-aside-min);
+    max-width: 45%;
+    flex-shrink: 0;
+    border-left: 1px solid transparent;
+    padding: var(--sp-4) var(--sp-4) var(--sp-6);
+    box-sizing: border-box;
+  }
+  .td-modal-aside::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: var(--sp-1);
+    bottom: 0;
+    width: 1px;
+    background: var(--border-divider);
+  }
+  .td-modal-cover {
+    height: 128px;
+    background: var(--surface-cover);
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: 1px solid var(--border-divider);
+  }
+  .td-modal-cover img {
+    height: 100%;
+    display: block;
+  }
+  .td-modal-corner {
+    position: absolute;
+    top: var(--sp-3);
+    right: var(--sp-3);
+    display: flex;
+    gap: var(--sp-1);
+    z-index: var(--z-raised);
+  }
+  /* Over a cover (a colour, an image or its likeness) the corner sits on a quiet card-coloured backing, so the key and
+     buttons keep their contrast whatever the picture */
+  .td-modal-corner:not(.is-flush, .is-band) {
+    top: var(--sp-2);
+    right: var(--sp-2);
+    padding: 2px;
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--surface-card) 88%, transparent);
+  }
+  .td-modal-corner.is-flush {
+    position: static;
+    align-items: flex-start;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .td-modal-corner.is-band {
+    position: static;
+    justify-content: flex-end;
+    padding: var(--sp-3) var(--sp-3) 0;
+  }
+  /* What a click or tap edits the title from: its whole column and the blank space around its lines, not the words alone
+    . The margins give back what the padding takes, so nothing moves. */
+  .td-modal-title-area {
+    margin-block: calc(-1 * var(--sp-2));
+    padding-block: var(--sp-2);
+    cursor: text;
+  }
+  .td-modal-title-area:has(> .is-editing) {
+    cursor: auto;
+  }
+  .td-modal-title {
+    margin: 0;
+    font: var(--weight-semibold) 18px / 24px var(--font-ui);
+    color: var(--ink-900);
+    /* A long path or link in a title wraps instead of running out of the head */
+    overflow-wrap: anywhere;
+  }
+  /* Titles run to 5,000 characters: shown, six lines keep Close and the fields in reach; a click opens the whole text to edit */
+  .td-modal-title:not(.is-editing) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+    overflow: hidden;
+  }
+  .td-modal-title:focus {
+    outline: none;
+  }
+  .td-modal-title:focus-visible:not([data-quiet]) {
+    outline: 2px solid var(--focus-ring, var(--ink-900));
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+  .td-modal-title-input {
+    display: block;
+    /* The title's width plus what the margins pull out, so the field wraps the text where the title did */
+    width: 100%;
+    width: -webkit-fill-available;
+    width: -moz-available;
+    width: stretch;
+    box-sizing: border-box;
+    margin: -3px -7px;
+    padding: 2px 6px;
+    font: inherit;
+    /* Form controls reset tracking to normal: inherit the title's, or the text widens as editing starts */
+    letter-spacing: inherit;
+    word-spacing: inherit;
+    color: inherit;
+    background: var(--surface-card);
+    border: 1px solid var(--ink-400);
+    border-radius: var(--radius-xs);
+    outline: none;
+    /* A textarea that wraps like the title and grows with it (ItemOverlay sets its height) */
+    resize: none;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .td-modal-key {
+    --td-key-pad: var(--sp-2);
+    align-self: center;
+    padding: 3px var(--td-key-pad);
+    border-radius: var(--radius-xs);
+    font: var(--weight-medium) var(--text-xs) / var(--lh-xs) var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0; /* mono needs no tracking (Design 2026-11-23) */
+    white-space: nowrap;
+    cursor: pointer;
+    color: var(--ink-600);
+  }
+  .td-modal-key[data-on-dark="true"] {
+    color: var(--chrome-text-dim);
+  }
+  /* The Item's key copies itself: its glyph hangs in the space before the key, so showing it moves nothing */
+  .td-modal-key.is-copy {
+    position: relative;
+    border: 0;
+    background: none;
+  }
+  .td-modal-key.is-copy:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+  .td-modal-key-icon {
+    position: absolute;
+    top: 50%;
+    right: calc(100% - var(--td-key-pad) + 4px);
+    display: none;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .td-modal-key.is-copy:is(:hover, :focus-visible, .is-copied) .td-modal-key-icon {
+    display: inline-flex;
+  }
+  /* On a cover the corner's backing ends at the key: keep the glyph's room inside it */
+  .td-modal-corner:not(.is-flush, .is-band) .td-modal-key.is-copy {
+    padding-left: 20px;
+  }
+  .td-modal-corner:not(.is-flush, .is-band) .td-modal-key-icon {
+    right: calc(100% - 16px);
+  }
+
+  /* Phone: full-screen sheet, aside stacked as a section under the sticky title row. */
+  .td-modal-viewport.is-sheet {
+    padding: 0;
+    align-items: stretch;
+    overflow: hidden;
+    scrollbar-gutter: auto;
+  }
+  .td-modal.is-sheet {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    /* The sheet is the screen's width: a hint hanging past the right edge (the Subitems and Activity header buttons) is
+       off-screen anyway, and as scrollable overflow it let the whole sheet slide sideways (27px at 390, pointer) */
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    border-radius: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .td-modal.is-sheet[data-starting-style],
+  .td-modal.is-sheet[data-ending-style] {
+    transform: translateY(24px);
+  }
+  .td-modal.is-sheet .td-modal-head {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-raised);
+    align-items: center;
+    gap: var(--sp-2);
+    padding: 6px var(--sp-2) 6px var(--sp-4);
+    min-height: 52px;
+    /* A flex item of the sheet's column: without this it shrinks to 52px under a title field grown to several lines */
+    flex-shrink: 0;
+    background: var(--surface-card);
+    border-bottom: 1px solid var(--border-divider);
+    box-sizing: border-box;
+  }
+  .td-modal.is-sheet .td-modal-head-title {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-self: stretch;
+    padding-top: 0;
+    max-width: none !important;
+  }
+  /* The row's full height and 6px above and below, no further: the sticky row lies over what scrolls under it */
+  .td-modal.is-sheet .td-modal-title-area {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+    margin-block: -6px;
+    padding-block: 6px;
+  }
+  .td-modal.is-sheet .td-modal-title {
+    font: var(--weight-semibold) 15px / 20px var(--font-ui);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  /* Editing on a phone, the whole title shows: the two-line clamp is for reading */
+  .td-modal.is-sheet .td-modal-title.is-editing {
+    display: block;
+    overflow: visible;
+  }
+  .td-modal.is-sheet .td-modal-cover {
+    height: 96px;
+    border-radius: 0;
+  }
+  .td-modal.is-sheet .td-modal-body {
+    flex-direction: column;
+    flex: 1;
+  }
+  .td-modal.is-sheet .td-modal-main {
+    padding: var(--sp-2) var(--sp-4) calc(var(--sp-6) + env(safe-area-inset-bottom, 0px));
+  }
+  .td-modal.is-sheet .td-modal-aside {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: var(--sp-3) var(--sp-4);
+    border-left: 0;
+    border-bottom: 1px solid var(--border-divider);
+  }
+  .td-modal.is-sheet .td-modal-aside::before {
+    display: none;
+  }
+  .td-modal.is-sheet .td-aside-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-1) var(--sp-2);
+  }
+  .td-modal.is-sheet .td-aside-stack > .td-aside-divider {
+    grid-column: 1 / -1;
+    margin: var(--sp-1) 0;
+  }
+  .td-modal.is-sheet .td-aside-stack .td-btn {
+    min-height: 44px;
+    width: 100%;
+  }
+}

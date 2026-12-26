@@ -1,0 +1,15 @@
+/* PreviewImage — a transparent image's backdrop, chosen from its own colours (data-backdrop): wherever it
+   draws (an attachment tile, a card or Item window cover, the Lightbox), dark ink sits on a light ground and light ink
+   on a dark one, in either mode. */
+@layer components {
+  :root {
+    --td-image-backdrop-light: color-mix(in srgb, white 90%, black);
+    --td-image-backdrop-dark: color-mix(in srgb, black 78%, white);
+  }
+  img[data-backdrop="light"] {
+    background-color: var(--td-image-backdrop-light);
+  }
+  img[data-backdrop="dark"] {
+    background-color: var(--td-image-backdrop-dark);
+  }
+}

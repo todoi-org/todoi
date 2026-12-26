@@ -1,0 +1,50 @@
+/* Typing inside the List and Board content (this field, a list's rename field, a row's title) is marked by one
+   1px line in the focus colour, never a thick ring: Rounded draws it as a rounded frame around the field, or around
+   the Board's composer card; Minimal as an ink hairline under the text (themes/minimal-components.css). */
+@layer components {
+  .td-quick-add {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    min-width: 0;
+    flex: 1;
+  }
+  .td-quick-add-input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    padding: 0;
+    box-sizing: border-box;
+    font: var(--type-body);
+    color: var(--ink-900);
+  }
+  .td-quick-add-input::placeholder {
+    color: var(--ink-400);
+  }
+  .td-quick-add-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    min-height: 20px;
+    padding-bottom: 2px;
+    color: var(--ink-400);
+    font: var(--weight-regular) var(--text-xs) / 20px var(--font-ui);
+  }
+  .td-quick-add-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    white-space: nowrap;
+    max-width: 100%;
+  }
+  .td-quick-add-chip.is-new {
+    color: var(--ink-400);
+  }
+  .td-quick-add-new {
+    color: var(--ink-300);
+    font-size: 11px;
+  }
+}

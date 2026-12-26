@@ -4,6 +4,27 @@ Notable changes to Todoi are recorded here. The format follows [Keep a Changelog
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
+Todoi is now a React app with its own server and a PostgreSQL database. It replaces the three static files of 0.1.0: data lives on your server instead of in the browser's `localStorage`, and there is no upgrade path from one to the other.
+
+To take your Items along, export each Project from 0.1.0 as CSV (**Share**) and import the files one by one. The CSV brings titles, descriptions, Lists, Subitems, Statuses, priorities, labels, and start and due dates. Everything else stays behind, such as Comments, relations and attachments.
+
+### Added
+
+- Accounts, guest workspaces, Project roles, invite links, public Projects and an Inbox with email notifications.
+- Emails through your own mail server (SMTP), Resend or SMTP2GO, with one setting to switch between them.
+- Sync across devices and tabs, with offline use.
+- Project groups, assignees, watchers, relations, recurrence, covers and attachments.
+- A repeating Item also shows on its later dates in the Calendar, as lighter previews that open the Item.
+- A JSON API with personal tokens.
+- Import from Markdown, Todoi JSON, Trello and CSV; a full `.zip` export that restores.
+- An operator console at `/admin`, rate limits, storage limits and a disk guard.
+- A `Dockerfile` and a `compose.yaml` to host it yourself, and a `compose.demo.yaml` to try it with sample data.
+- `scripts/backup.sh`: backs up the database and the uploads of a Compose server to one file, and restores it.
+- A Rounded theme beside the Minimal one.
+- [SECURITY.md](SECURITY.md): how to report a security problem privately.
+
 ## [0.1.0] - 2026-12-19
 
 ### Added
@@ -39,6 +60,7 @@ First public release.
 - Data kept in the browser's `localStorage`, with JSON export, import and a sample-data reset in Settings.
 - Apache-2.0 licence.
 
-[Unreleased]: https://github.com/todoi-org/todoi/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/todoi-org/todoi/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/todoi-org/todoi/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/todoi-org/todoi/compare/v0.0.1...v0.1.0
 [0.0.1]: https://github.com/todoi-org/todoi/releases/tag/v0.0.1

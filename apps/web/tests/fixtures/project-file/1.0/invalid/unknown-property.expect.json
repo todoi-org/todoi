@@ -1,0 +1,6 @@
+{
+  "schema": false,
+  "refused": [
+    "lists[0].items[0] “Ship”: “x-my-tool” isn't a project file property. Remove it, or keep it in the file under fields"
+  ]
+}

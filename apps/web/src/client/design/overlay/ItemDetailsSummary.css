@@ -1,0 +1,179 @@
+/* ItemDetailsSummary — the phone Item sheet's Details line. 48px tall across the sheet; chips 32px tall
+   whose glyphs sit on the 16px gutter (6px inside a chip, so the line pads 10px), 12px apart, each its own quiet button;
+   the disclosure at the right edge. Open, the line is a header: "Details" and the chevron, the full width.
+   Minimal: tokens/themes/minimal-components.css › Phone sheet Details line. */
+@layer components {
+  .td-details-line {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding-left: 10px;
+    box-sizing: border-box;
+    overflow: hidden;
+    color: var(--ink-900);
+    font: var(--weight-medium) 13px / 18px var(--font-ui);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .td-details-line[data-header] {
+    padding-left: 0;
+  }
+  /* Every chip at its natural width, for the fit to read: unseen, and a 0×0 clip so it adds nothing to the line */
+  .td-details-measure {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .td-details-measure-row {
+    display: flex;
+    width: max-content;
+  }
+  .td-details-chip,
+  .td-details-toggle {
+    margin: 0;
+    box-sizing: border-box;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+  /* A pointer's hover; on touch only the press shows (a tapped chip would keep a hover fill) */
+  html:not([data-touch="true"]) :is(.td-details-chip, .td-details-toggle):hover,
+  :is(.td-details-chip, .td-details-toggle):active {
+    background: var(--surface-list);
+  }
+  :is(.td-details-chip, .td-details-toggle):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+  }
+  .td-details-chip {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 32px;
+    min-width: 0;
+    padding: 0 6px;
+    border-radius: var(--radius-md);
+    white-space: nowrap;
+  }
+  /* The tap target is the line's full height */
+  .td-details-chip::after {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
+  }
+  /* Everything else left out: the List's name gives way, ending in an ellipsis */
+  .td-details-chip[data-squeeze] {
+    flex: 0 1 auto;
+  }
+  .td-details-chip-face {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    min-width: 0;
+  }
+  .td-details-chip-face > svg {
+    flex: none;
+    color: var(--ink-600);
+  }
+  .td-details-chip-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* The card's due pill: quiet (glyph in ink-600, words in ink) until overdue or done fill it */
+  .td-details-chip .td-due {
+    font: inherit;
+  }
+  .td-details-chip .td-due[data-state="default"] {
+    padding: 0;
+    color: var(--ink-900);
+  }
+  .td-details-chip .td-due[data-state="default"] > svg {
+    color: var(--ink-600);
+  }
+  /* No date yet: the field's name, quiet, as an empty field reads */
+  .td-details-chip[data-empty] .td-details-chip-text {
+    color: var(--ink-600);
+  }
+  /* Labels: the card's small pills, 4px apart as on cards */
+  .td-details-chip .td-label {
+    flex: none;
+  }
+  /* What only Minimal shows: the tag and user glyphs and the assignees' names (it writes values as words) */
+  .td-details-glyph-words,
+  .td-details-names {
+    display: none;
+  }
+  /* Assignees: the card's faces, side by side 2px apart, two and then "+n" */
+  .td-details-chip[data-chip="assignees"] > .td-details-chip-face {
+    gap: 2px;
+  }
+  .td-details-avatar {
+    display: inline-flex;
+    flex: none;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-full);
+    overflow: hidden;
+  }
+  .td-details-avatar-more {
+    align-items: center;
+    justify-content: center;
+    background: var(--action-subtle-hover);
+    color: var(--ink-600);
+    font: var(--weight-semibold) 9px / 1 var(--font-ui);
+  }
+  /* The disclosure: the chevron on the gutter, "+n" (the values left out) just before it */
+  .td-details-toggle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--sp-1);
+    align-self: stretch;
+    min-width: 48px;
+    margin-left: auto;
+    padding: 0 var(--sp-4) 0 var(--sp-2);
+    border-radius: 0;
+    color: var(--ink-600);
+  }
+  .td-details-line[data-header] > .td-details-toggle {
+    flex: 1 1 auto;
+    justify-content: space-between;
+    padding: 0 var(--sp-4);
+  }
+  /* The hairline before "+n": 8px from it (the disclosure's 4px gap and 4px) and, the line full, 8px from the last
+     chip's content (the chip's 6px padding and the disclosure's 8px, less 6px); room the line has left goes before it */
+  .td-details-sep {
+    flex: none;
+    width: 1px;
+    height: 16px;
+    margin: 0 var(--sp-1) 0 -6px;
+    background: var(--border-divider);
+  }
+  .td-details-more {
+    color: var(--ink-600);
+    font: var(--weight-medium) 12px / 16px var(--font-ui);
+    font-variant-numeric: tabular-nums;
+  }
+  .td-details-chevron {
+    flex: none;
+    color: var(--ink-400);
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+  .td-details-toggle[aria-expanded="true"] > .td-details-chevron {
+    transform: rotate(180deg);
+  }
+}

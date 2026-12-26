@@ -1,0 +1,12 @@
+{
+  "format": "todoi.project",
+  "version": 1,
+  "lists": [
+    {
+      "name": "Doing",
+      "items": [
+        { "title": "Ship", "due": "2026-10-03", "due": "2026-10-04" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,348 @@
+@layer components {
+  /* A List on the page: no card of its own, the page is its surface */
+  .td-list-section {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-lg);
+  }
+  .td-list-section-extra {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    flex: none;
+  }
+  .td-list-section-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: 11px 11px var(--sp-1) 13px;
+    color: var(--ink-900);
+    transition: padding var(--duration-base) var(--ease-standard);
+  }
+  .td-list-section-collapsed > .td-list-section-head {
+    padding-bottom: 11px;
+  }
+  .td-list-section-chevron,
+  .td-list-section-addbtn,
+  .td-list-section-more,
+  .td-list-section-iconbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border: 0;
+    padding: 0;
+    background: none;
+    border-radius: var(--radius-xs);
+    color: var(--ink-400);
+    cursor: pointer;
+    transition:
+      opacity var(--duration-fast) var(--ease-standard),
+      background var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+  .td-list-section-iconbtn {
+    margin: 0 -3px;
+  }
+  .td-list-section-chevron,
+  .td-list-section-addbtn {
+    opacity: 0;
+  }
+  /* Count, chevron and + reveal together: one trigger (header hover or focus inside the section), one opacity timing */
+  .td-list-section-head:hover .td-list-section-chevron,
+  .td-list-section:focus-within .td-list-section-chevron,
+  .td-list-section-chevron[aria-expanded="false"],
+  .td-list-section-head:hover .td-list-section-addbtn,
+  .td-list-section:focus-within .td-list-section-addbtn,
+  .td-list-section-addbtn[aria-pressed="true"] {
+    opacity: 1;
+  }
+  /* By input capability, not width: with no hover to reveal them (html[data-touch], viewport.ts), the
+     collapse chevron and the + always show — a tappable control is never invisible — and each is a 44px target
+     around the 24px look (the background stays on the content box). The boxes sit side by side, never over each
+     other or the rows: the top 10px reach into the header's padding, and the header grows 6px to hold the rest. The
+     look sits 3px low in its box, on the name's line. */
+  html[data-touch="true"] .td-list-section-chevron,
+  html[data-touch="true"] .td-list-section-addbtn {
+    opacity: 1;
+    width: 44px;
+    height: 44px;
+    padding: 13px 10px 7px;
+    margin: -10px 0 -4px;
+    background-clip: content-box;
+  }
+  /* addVisible (Inbox): the header + shows without hover */
+  .td-list-section[data-add-visible="true"] .td-list-section-addbtn {
+    opacity: 1;
+  }
+  /* The chevron-down glyph points up while expanded (collapse) and down while collapsed (expand). The glyph turns, not its
+     button, whose look is off its middle on touch. */
+  .td-list-section-chevron svg {
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+  .td-list-section-chevron[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .td-list-section-chevron:hover,
+  .td-list-section-addbtn:hover,
+  .td-list-section-addbtn[aria-pressed="true"],
+  .td-list-section-more:hover,
+  .td-list-section-more[aria-expanded="true"],
+  .td-list-section-iconbtn:hover,
+  .td-list-section-iconbtn[aria-expanded="true"] {
+    background: var(--action-subtle);
+    color: var(--ink-900);
+  }
+  .td-list-section-chevron:focus-visible,
+  .td-list-section-addbtn:focus-visible,
+  .td-list-section-more:focus-visible,
+  .td-list-section-iconbtn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+  .td-list-section-name {
+    font: var(--type-list-name);
+    margin-right: auto;
+  }
+  /* Editable (ListName): the wrap takes the free space, so the pencil sits right after the name */
+  .td-list-section-namewrap {
+    margin-right: auto;
+  }
+  .td-list-section-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    margin-left: 2px;
+  }
+  /* Beside the chevron: small tabular figures, quieter than the name */
+  .td-list-section-count {
+    padding: 0 4px;
+    font: var(--weight-regular) 12px / 16px var(--font-ui);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-400);
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+  .td-list-section-head:hover .td-list-section-count,
+  .td-list-section:focus-within .td-list-section-count {
+    opacity: 1;
+  }
+  .td-list-section-rename {
+    min-width: 80px;
+    width: 200px;
+    height: 24px;
+    margin-right: auto;
+    border: none;
+    outline: 1px solid var(--focus-ring);
+    outline-offset: 0;
+    border-radius: var(--radius-xs);
+    background: var(--surface-card);
+    padding: 0 var(--sp-1);
+    font: var(--weight-semibold) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    color: var(--ink-900);
+  }
+  .td-list-section-fold {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows var(--duration-base) var(--ease-standard);
+  }
+  .td-list-section-fold[data-collapsed="true"] {
+    grid-template-rows: 0fr;
+  }
+  .td-list-section-fold-in {
+    overflow: hidden;
+    min-height: 0;
+    /* Room for the rows' grips, which hang left of them */
+    margin-left: calc(-1 * var(--td-row-grip, 0px));
+    padding-left: var(--td-row-grip, 0);
+  }
+  .td-list-section-body {
+    padding-bottom: 7px;
+  }
+  .td-list-section-body[data-flush="true"] {
+    padding-top: 7px;
+  }
+  .td-list-section-plus {
+    display: inline-flex;
+    justify-content: center;
+    width: 18px;
+    flex-shrink: 0;
+  }
+  .td-list-section-add {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    width: 100%;
+    height: 36px;
+    padding: 0 13px;
+    border: 0;
+    background: none;
+    color: var(--ink-600);
+    font: var(--weight-medium) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background var(--duration-fast) var(--ease-standard);
+  }
+  .td-list-section-add:hover {
+    background: var(--action-subtle);
+    color: var(--ink-900);
+  }
+  .td-list-section-add:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus-ring);
+  }
+  .td-list-section-addrow {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--sp-2);
+    min-height: 36px;
+    padding: var(--sp-2) 13px;
+    box-sizing: border-box;
+    color: var(--ink-600);
+  }
+  .td-list-section-addrow > .td-list-section-plus {
+    margin-top: 1px;
+  }
+  .td-list-section-addrow .td-quick-add-input {
+    font-weight: var(--weight-medium);
+  }
+  .td-list-section-addrow .td-quick-add-input::placeholder {
+    color: var(--ink-600);
+  }
+  /* The row's "Add Item" words are the button's label: once the field is active they step aside for the caret */
+  .td-list-section-addrow .td-quick-add-input:focus::placeholder {
+    color: transparent;
+  }
+  /* Typing a new item: the 1px accent frame (QuickAddInput.css), set 3px off the text */
+  .td-list-section-addrow .td-quick-add-input:focus {
+    outline: 1px solid var(--focus-ring);
+    outline-offset: 3px;
+    border-radius: 1px;
+  }
+  .td-list-section-body.td-drop-before,
+  .td-list-section-body.td-drop-end {
+    box-shadow: inset 0 2px 0 var(--blue-500);
+  }
+
+  /* Group sections (ListGroups, Group by in List view): the header leads with the group's glyph; count and chevron
+     always show; long names end in an ellipsis */
+  .td-list-section-lead {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    margin: 0 -3px;
+  }
+  .td-list-section-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-xs);
+  }
+  .td-list-section[data-group-id] .td-list-section-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .td-list-section[data-group-id] .td-list-section-count,
+  .td-list-section[data-group-id] .td-list-section-chevron {
+    opacity: 1;
+  }
+  .td-list-section[data-group-id] .td-list-section-count {
+    flex-shrink: 0;
+  }
+  .td-list-section-empty {
+    padding: 6px 13px 4px;
+    font: 400 13px / 20px var(--font-ui);
+    color: var(--ink-400);
+  }
+  /* Dragging an item over another group: accept = the 2px action-blue ring every drop target uses; refuse = no ring,
+     a not-allowed cursor and the reason in the header. A List that takes an Item as a whole, being collapsed or sorted by
+     the view, shows the same ring (useItemDnd) */
+  .td-list-section:is([data-drop="accept"], .td-drop-list) {
+    box-shadow:
+      var(--shadow-card),
+      0 0 0 2px var(--blue-500);
+  }
+  .td-list-section:is([data-drop="accept"], .td-drop-list) > .td-list-section-head {
+    background: var(--action-subtle);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .td-list-section[data-drop="refuse"] {
+    cursor: not-allowed;
+  }
+  .td-list-section[data-drop="refuse"] .td-list-section-name {
+    color: var(--ink-600);
+    flex: 0 0 auto;
+    max-width: 60%;
+    margin-right: 0;
+  }
+  .td-list-section[data-drop="refuse"] .td-list-section-count {
+    margin-right: auto;
+  }
+  .td-list-section-dropnote {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-left: var(--sp-2);
+    font: 400 13px / 20px var(--font-ui);
+    color: var(--ink-600);
+  }
+  .td-list-section-dropnote > svg {
+    flex-shrink: 0;
+  }
+  .td-list-section-dropnote > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Phone: the note takes its own line under the name, count and chevron (order: after the actions) */
+  html[data-device="phone"] .td-list-section-dropnote {
+    order: 1;
+    flex-basis: 100%;
+    margin: 0 0 var(--sp-1) 29px;
+  }
+  html[data-device="phone"] .td-list-section[data-drop="refuse"] > .td-list-section-head {
+    flex-wrap: wrap;
+  }
+  html[data-device="phone"] .td-list-section-dropnote > span {
+    white-space: normal;
+  }
+
+  /* The space that drags a List (ListGrip, listHeader.css): from 8px out in the page's margin, as wide a hold left of the
+     icon as above it, to 88px past the name, less where the header is shorter. A hidden copy of the name gives the width. */
+  .td-list-section-head > .td-list-grip {
+    right: auto;
+    left: -8px;
+    max-width: 100%;
+    padding: 0 88px 0 47px;
+    white-space: nowrap;
+  }
+  .td-list-section-head > .td-list-grip::before {
+    content: attr(data-name);
+    font: var(--type-list-name);
+    visibility: hidden;
+  }
+  /* The name can be hit right up to the icon (keyboard focus draws its ring around the letters alone) */
+  .td-list-section-head button.td-list-name-btn:not(:focus-visible) {
+    margin-left: -5px;
+    padding-left: 5px;
+  }
+  /* While a List is carried every section folds to its heading (listFold), as its chevron would */
+  .td-list-view[data-lists-folded] .td-list-section-fold {
+    grid-template-rows: 0fr;
+  }
+  .td-list-view[data-lists-folded] .td-list-section-head {
+    padding-bottom: 11px;
+  }
+}

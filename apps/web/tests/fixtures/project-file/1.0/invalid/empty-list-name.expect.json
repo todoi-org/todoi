@@ -1,0 +1,6 @@
+{
+  "schema": false,
+  "refused": [
+    "lists[0].name: “name” is empty"
+  ]
+}

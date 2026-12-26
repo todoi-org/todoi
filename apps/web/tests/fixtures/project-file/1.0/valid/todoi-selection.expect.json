@@ -1,0 +1,39 @@
+{
+  "schema": true,
+  "newer": false,
+  "warnings": [],
+  "read": {
+    "title": "Website relaunch",
+    "uuid": "0f8fad5b-d9cb-469f-a165-70867728950e",
+    "scope": "selection",
+    "schema": "https://todoi.org/schema/project-v1.json",
+    "lists": [
+      {
+        "id": "w7q2e1b",
+        "name": "Doing",
+        "items": [
+          {
+            "id": "m4n5b6v",
+            "key": "WEB-15",
+            "title": "Review the copy",
+            "done": false,
+            "status": "NEW",
+            "priority": "URGENT",
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [
+              "copy"
+            ],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {},
+            "subitems": []
+          }
+        ]
+      }
+    ]
+  }
+}

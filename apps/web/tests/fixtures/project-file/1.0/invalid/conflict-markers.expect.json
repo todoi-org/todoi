@@ -1,0 +1,6 @@
+{
+  "schema": null,
+  "refused": [
+    "Line 8 has an unresolved Git conflict (<<<<<<<). Keep the lines you want, remove the conflict markers and try again"
+  ]
+}

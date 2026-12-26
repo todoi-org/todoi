@@ -1,0 +1,190 @@
+@layer components {
+  /* Registered not to inherit: the hook sets it on a List as the landing line moves, and every card in it would be worked
+     out again with it */
+  @property --td-list-line-length {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0;
+  }
+  /* ListGrip: the space that drags a List (useListReorder), a clear layer behind the icon and name. Each header says how
+     far it reaches (ListColumn.css, ListSection.css) */
+  .td-list-grip {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    cursor: grab;
+  }
+  .td-list-grip:active {
+    cursor: grabbing;
+  }
+  /* What lies on the grip, so a press there is a click and never a drag (the icon and ⋯ are positioned by their hint) */
+  .td-list-name-btn,
+  .td-list-name-pencil,
+  .td-list-column-count,
+  .td-list-section-actions {
+    position: relative;
+  }
+  /* A press just beside the grip marks no text */
+  :is(.td-list-section-head, .td-list-column-head):has(> .td-list-grip) {
+    user-select: none;
+  }
+  /* ListName (listHeader.tsx): an editable list name and the pencil after it, shared by the board column and the list
+     section. The pencil shows while the header is hovered or the name has keyboard focus, so the name reads as editable. */
+  .td-list-namewrap {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+  }
+  /* The name keeps the look of the plain name (no box, no hover wash); the text cursor says it can be edited. The 2px
+     around the letters is room to hit, 24px high like the icon beside it, and takes no space */
+  button.td-list-name-btn {
+    appearance: none;
+    flex: 0 1 auto;
+    min-width: 0;
+    margin: -2px;
+    padding: 2px;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: text;
+    border-radius: calc(var(--radius-xs) + 2px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* An outline clear of the letters by the 2px around them */
+  button.td-list-name-btn:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 0;
+  }
+  .td-list-name-pencil {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: none;
+    color: var(--ink-400);
+    cursor: pointer;
+    opacity: 0;
+    transition:
+      opacity var(--duration-fast) var(--ease-standard),
+      background var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+  :is(.td-list-section-head, .td-list-column-head):hover .td-list-name-pencil,
+  .td-list-name-btn:focus-visible + .td-list-name-pencil {
+    opacity: 1;
+  }
+  .td-list-name-pencil:hover {
+    background: var(--action-subtle);
+    color: var(--ink-900);
+  }
+  /* Touch has no hover to reveal it, and a tap on the name already starts the rename */
+  html[data-touch="true"] .td-list-name-pencil {
+    display: none;
+  }
+  /* The lifted List stays as a faint placeholder: its icon and name, as the pointer has left, but the browser holds the
+     hover through a drag, and for a frame after the drop */
+  .td-list-drag-src {
+    opacity: 0.4;
+  }
+  :is(.td-list-drag-src, [data-lists-folded] .td-list-moving) :is(.td-list-section-head, .td-list-column-head) :is(.td-list-name-pencil, .td-list-section-addbtn, .td-list-section-count, .td-list-section-chevron[aria-expanded="true"]) {
+    opacity: 0;
+  }
+  /* Its heading goes with the pointer as a raised card, in a clear frame with room for the shadow. On the Board it has the
+     column's color (useListReorder) */
+  .td-list-drag-image {
+    position: fixed;
+    top: -10000px;
+    left: 0;
+    padding: var(--sp-8);
+  }
+  .td-list-drag-image > :is(.td-list-column-head, .td-list-section-head) {
+    box-sizing: border-box;
+    padding: 9px 11px 9px 13px;
+    border-radius: var(--radius-lg);
+    background: var(--surface-card);
+    box-shadow:
+      0 0 0 1px var(--border-divider),
+      var(--shadow-overlay);
+  }
+  .td-list-drag-image .td-list-section-count {
+    opacity: 1;
+  }
+  /* The gap it would land in opens, what lies before it and after it moving 6px apart, with a 2px action-blue line in its
+     middle: as wide as the page in List view, as high as the view on the Board (::after: Minimal's column wash has
+     ::before) */
+  .td-board > [data-list-shift],
+  .td-list-view-inner > [data-list-shift] {
+    transition: translate var(--duration-fast) var(--ease-standard);
+  }
+  .td-board > [data-list-shift="before"] {
+    translate: -6px 0;
+  }
+  .td-board > [data-list-shift="after"] {
+    translate: 6px 0;
+  }
+  .td-list-view-inner > [data-list-shift="before"] {
+    translate: 0 -6px;
+  }
+  .td-list-view-inner > [data-list-shift="after"] {
+    translate: 0 6px;
+  }
+  [data-list-drop] {
+    position: relative;
+  }
+  [data-list-drop]::after {
+    --td-list-line: 2px;
+    --td-list-line-out: calc((var(--td-list-gap, 11px) + var(--td-list-line)) / -2 - 6px);
+    content: "";
+    position: absolute;
+    border-radius: 1px;
+    background: var(--blue-500);
+    pointer-events: none;
+  }
+  .td-list-column[data-list-drop]::after {
+    --td-list-line-length: inherit;
+    top: 0;
+    width: var(--td-list-line);
+    height: var(--td-list-line-length);
+  }
+  .td-list-column[data-list-drop="before"]::after {
+    left: var(--td-list-line-out);
+  }
+  .td-list-column[data-list-drop="after"]::after {
+    right: var(--td-list-line-out);
+  }
+  .td-list-section[data-list-drop]::after {
+    inset-inline: 0;
+    height: var(--td-list-line);
+  }
+  .td-list-section[data-list-drop="before"]::after {
+    top: var(--td-list-line-out);
+  }
+  .td-list-section[data-list-drop="after"]::after {
+    bottom: var(--td-list-line-out);
+  }
+  /* The List that moves, from the hand or with ⋯ › Move, passes over the others: a List view section has no surface of its
+     own, so the headings printed through each other */
+  :is(.td-board, .td-list-view-inner) > .td-list-moving {
+    position: relative;
+    z-index: var(--z-raised);
+    transition: none;
+  }
+  .td-list-section.td-list-moving {
+    background: var(--chrome-canvas);
+  }
+  /* Over the view while a List lands (useListReorder): nothing lights up on what passes under a still pointer */
+  .td-list-landing {
+    position: fixed;
+    z-index: var(--z-above-content);
+  }
+}

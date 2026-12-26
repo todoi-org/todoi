@@ -1,0 +1,64 @@
+@layer components {
+  .td-project-picker {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .td-project-picker-head {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px var(--sp-1) 6px;
+    font: var(--weight-semibold) var(--text-xs) / var(--lh-xs) var(--font-ui);
+    color: var(--ink-900);
+    min-width: 0;
+  }
+  /* Its notes (Loading lists…, no lists, no matches) use the panel's width, not Menu's 220px cap (Design 11-21) */
+  .td-project-picker > .td-menu-note {
+    max-width: none;
+    text-wrap: pretty;
+  }
+  /* Search text on the project names' column: the input's own 2px padding is gone */
+  .td-project-picker .td-picker-input {
+    padding: 0;
+  }
+  .td-project-picker-head-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* One line per row, as Design's menu-item rows: a long name or group ends in an ellipsis instead of wrapping */
+  .td-project-picker .td-picker-row {
+    white-space: nowrap;
+  }
+  .td-project-picker-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .td-project-picker-group {
+    font: var(--weight-regular) 11px / 16px var(--font-ui);
+    color: var(--ink-400);
+    flex: none;
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .td-project-picker-chevron {
+    color: var(--ink-400);
+  }
+  /* The highlighted option (aria-activedescendant), marked as a hovered row; with the lists listbox
+     focused from the keyboard it also carries the row focus ring. */
+  .td-project-picker .td-picker-list:not([data-quiet="true"]) .td-picker-row[aria-selected="true"] {
+    background: var(--action-subtle);
+  }
+  .td-project-picker .td-picker-list:focus-visible {
+    outline: none;
+  }
+  .td-project-picker .td-picker-list:focus-visible .td-picker-row[aria-selected="true"] {
+    box-shadow: 0 0 0 2px var(--focus-ring) inset;
+  }
+}

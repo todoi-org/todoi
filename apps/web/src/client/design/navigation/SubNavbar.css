@@ -1,0 +1,558 @@
+@layer components {
+  .td-subnav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    row-gap: var(--sp-1);
+    column-gap: var(--sp-2);
+    min-height: var(--size-boardbar);
+    padding: 0 var(--sp-4);
+    background: var(--chrome-canvas);
+    flex-shrink: 0;
+  }
+  .td-subnav-spacer {
+    flex: 1;
+  }
+  .td-subnav-views {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    background: var(--chrome-hover);
+    border-radius: var(--radius-md);
+  }
+  .td-subnav-seg {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 4px;
+    font: var(--weight-medium) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    color: var(--chrome-text);
+    background: transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+  .td-subnav-seg:hover {
+    background: var(--chrome-hover);
+  }
+  .td-subnav-seg:active {
+    background: var(--chrome-active);
+  }
+  .td-subnav-seg[aria-pressed="true"] {
+    background: var(--chrome-selected);
+    color: var(--chrome-selected-text);
+    box-shadow: inset 0 0 0 1px var(--chrome-selected-ring);
+  }
+  .td-subnav-vdiv {
+    width: 1px;
+    height: 18px;
+    margin: 0 3px;
+    align-self: center;
+    background: var(--chrome-border);
+    flex-shrink: 0;
+  }
+  /* Rounded: the views are tabs on the row's hairline, the current one underlined (the row has no fill to carry a
+     segmented control's track). Minimal draws its own (minimal-components.css). */
+  html:not([data-theme="minimal"]) .td-subnav {
+    min-height: 40px;
+    background: none;
+    box-shadow: inset 0 -1px 0 var(--border-divider);
+  }
+  html:not([data-theme="minimal"]) .td-subnav-views {
+    align-self: stretch;
+    gap: 22px;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+  }
+  html:not([data-theme="minimal"]) .td-subnav-views .td-subnav-seg {
+    height: auto;
+    min-height: 40px;
+    align-self: stretch;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--chrome-text-dim);
+    box-shadow: none;
+    transition:
+      color var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
+  }
+  /* Hover takes the word to full ink and draws no line: the underline is the current tab's alone */
+  html:not([data-theme="minimal"]) .td-subnav-views .td-subnav-seg:hover {
+    color: var(--chrome-text);
+  }
+  html:not([data-theme="minimal"]) .td-subnav-views .td-subnav-seg[aria-pressed="true"] {
+    color: var(--chrome-text);
+    box-shadow: inset 0 -2px 0 var(--chrome-text);
+  }
+  /* The focus ring stands 6px clear of the label on both sides: a clear border the margin takes
+     back, so the tab keeps its place and its underline (an inset shadow, inside the border) its width. The glyph
+     tabs of a narrow row have their own padding. */
+  html:not([data-theme="minimal"]) .td-subnav:not([data-fit="icons"], [data-fit="folded"]) .td-subnav-views .td-subnav-seg,
+  html:not([data-theme="minimal"]) .td-subnav-views .td-subnav-seg:not(.td-tooltip-labeled) {
+    border-inline: 8px solid transparent;
+    margin-inline: -8px;
+  }
+  html:not([data-theme="minimal"]) .td-subnav-views .td-subnav-seg:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+    border-radius: var(--radius-md);
+  }
+  html:not([data-theme="minimal"]) .td-subnav-views .td-subnav-vdiv {
+    display: none;
+  }
+  .td-subnav-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    flex-wrap: wrap;
+  }
+  .td-subnav-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border: none;
+    border-radius: var(--radius-md);
+    font: var(--weight-medium) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    color: var(--chrome-text);
+    background: transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background var(--duration-base) var(--ease-standard);
+  }
+  .td-subnav-action:hover {
+    background: var(--chrome-hover);
+  }
+  .td-subnav-action:active,
+  .td-subnav-action[aria-expanded="true"] {
+    background: var(--chrome-active);
+  }
+  /* The labelled actions (Filter, Sort, Appearance, Members, Share; ⋯ More too) show their icons only, at every width
+     and in every theme: the glyphs suffice. Each is a 32px square, its name moves into the hint and
+     stays its accessible name (font-size 0, as Minimal's toolbar always did), and the filtered / sorted dot moves to
+     the glyph's corner. The view segments keep their words. */
+  .td-subnav-action.td-tooltip-labeled {
+    gap: 0;
+    padding: 0 8px;
+    font-size: 0;
+  }
+  .td-subnav-action.td-tooltip-labeled[data-tip]::after,
+  .td-subnav-action.td-tooltip-labeled[data-tip]::before {
+    display: block;
+  }
+  .td-subnav-action.td-tooltip-labeled .td-subnav-dot {
+    position: absolute;
+    top: 6px;
+    right: 5px;
+    margin: 0;
+    box-shadow: 0 0 0 1.5px var(--chrome-canvas);
+  }
+  /* While one of the five menus is open, the toolbar's own hints (actions and view segments) are off: the open menu sits
+     above them and would cut a neighbour's hint in two where it hangs clear of the glyphs (Minimal). Hints inside the
+     open menu (the Appearance swatches' names) keep working. */
+  .td-subnav[data-open-menu] :is(.td-subnav-action, .td-subnav-seg).td-tooltip[data-tip]::after,
+  .td-subnav[data-open-menu] :is(.td-subnav-action, .td-subnav-seg).td-tooltip[data-tip]::before {
+    opacity: 0 !important;
+  }
+  /* Something is filtered / sorted: a 6px dot after the label (its own element; ::after is the tooltip's). */
+  .td-subnav-dot {
+    width: 6px;
+    height: 6px;
+    margin-left: -2px;
+    border-radius: var(--radius-full);
+    background: currentcolor;
+    flex-shrink: 0;
+  }
+  /* ── On a desktop page (data-split): this row is the views row under the title, the views leading and the view tools
+     (Views, Filter, Sort, Appearance) at its end; the Project's own buttons (.td-subnav-project) are rendered into the
+     title row. One line that never wraps. */
+  .td-subnav[data-split] {
+    flex-wrap: nowrap;
+    column-gap: 0;
+    margin-top: var(--sp-2);
+    padding: 0 0 0 13px;
+  }
+  .td-subnav[data-split] > .td-subnav-actions {
+    flex: none;
+    flex-wrap: nowrap;
+    margin-left: auto;
+  }
+  .td-subnav-project {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+  /* The saved-views toggle among the view tools: the word and a caret that turns while the row shows */
+  .td-subnav-viewstoggle {
+    gap: 5px;
+    padding: 0 var(--sp-2) 0 10px;
+  }
+  .td-subnav-viewscaret {
+    transition: transform var(--duration-base) var(--ease-standard);
+  }
+  .td-subnav-viewstoggle[aria-expanded="true"] .td-subnav-viewscaret {
+    transform: rotate(180deg);
+  }
+  .td-subnav-viewstoggle[aria-expanded="true"] {
+    background: var(--chrome-hover);
+  }
+  /* ── The compact row: below the desktop class the toolbar is a row of its own. One line that never
+     wraps: the views lead (where you are), the actions sit at the right edge. data-fit is the level the row measured
+     it fits at (core/fitLevel.ts): actions (the actions are icons at every width, as on the desktop bar; the views
+     keep their words) → icons (view labels move into their hints too, as the actions' do; the Views word stays) →
+     folded (Appearance, Members and Share behind ⋯ More). The row's edges are the content's: its inline padding
+     is the List's 20px gutter, and the actions hang into it by the last button's inner padding, so the last glyph ends
+     on the cards' right edge. It belongs to the window, not to the centred List, so it does not move between views. */
+  .td-subnav[data-fit] {
+    flex-wrap: nowrap;
+    padding-inline: var(--sp-5);
+  }
+  .td-subnav[data-fit] > :is(.td-subnav-views, .td-subnav-actions) {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+  .td-subnav[data-fit] > .td-subnav-actions {
+    margin-left: auto;
+    margin-right: calc(-1 * var(--sp-2));
+  }
+  /* In the page header the row keeps the header's gutter: its first view starts on the title's edge */
+  .td-pagehead .td-subnav[data-fit] {
+    margin-top: var(--sp-1);
+    padding-inline: 13px 0;
+  }
+  html[data-device="phone"]:not([data-theme="minimal"]) .td-subnav-views {
+    gap: var(--sp-4);
+  }
+  /* Labelled, the compact row sets its words closer than the desktop bar (8px sides, a 4px gap to the glyph) */
+  .td-subnav[data-fit] :is(.td-subnav-action, .td-subnav-seg) {
+    gap: var(--sp-1);
+    padding: 0 var(--sp-2);
+  }
+  /* The levels show and hide, they never mount: ⋯ and the buttons it folds are always there below the desktop class,
+     so an open panel or menu, and the focus, survive a level change */
+  .td-subnav[data-fit]:not([data-fit="folded"]) [data-menu="more"],
+  .td-subnav[data-fit="folded"] [data-fold] {
+    display: none;
+  }
+  .td-subnav[data-fit] .td-subnav-action,
+  .td-subnav:is([data-fit="icons"], [data-fit="folded"]) .td-subnav-seg.td-tooltip-labeled {
+    gap: 0;
+    padding: 0 var(--sp-2);
+    font-size: 0;
+  }
+  /* A button's wrapper (the anchor its menu hangs from) is a box of the button's size, not a line of text: on a
+     baseline the glyph sat 2.5px above its neighbours */
+  .td-subnav-actions > span {
+    display: inline-flex;
+  }
+  /* Views keeps its word: it has no glyph to stand for it */
+  .td-subnav[data-fit] .td-subnav-action.td-subnav-viewstoggle {
+    gap: 5px;
+    font-size: var(--text-sm);
+  }
+  .td-subnav:is([data-fit="icons"], [data-fit="folded"]) .td-subnav-seg.td-tooltip-labeled[data-tip]::after,
+  .td-subnav:is([data-fit="icons"], [data-fit="folded"]) .td-subnav-seg.td-tooltip-labeled[data-tip]::before {
+    display: block;
+  }
+  /* A folded panel hangs from ⋯: it stays pressed while the panel is open, as a panel's own button does */
+  .td-subnav-action[data-panel-open="true"] {
+    background: var(--chrome-active);
+  }
+  /* Touch: the compact row's targets grow (the ladder measures these sizes). Icon-only actions are 40px squares with
+     no gap, so their glyphs sit 40px apart; view segments are 40 × 32 inside the pill. Corner dots follow the glyph. */
+  html[data-touch="true"] .td-subnav[data-fit] .td-subnav-action {
+    height: 40px;
+  }
+  html[data-touch="true"] .td-subnav[data-fit] .td-subnav-seg {
+    height: 32px;
+  }
+  html[data-touch="true"] .td-subnav[data-fit] .td-subnav-actions {
+    gap: 0;
+    /* The last glyph centres in its 40px target: 12px of it hang into the row's padding */
+    margin-right: -12px;
+  }
+  /* In the page header (Rounded) the row has no end padding to hang into: 6px puts the last glyph's end under the
+     sidebar toggle's and keeps its target on the screen */
+  html[data-touch="true"]:not([data-theme="minimal"]) .td-pagehead .td-subnav[data-fit] .td-subnav-actions {
+    margin-right: -6px;
+  }
+  /* Views is a word and a caret: as wide as they are, not a glyph's square */
+  html[data-touch="true"] .td-subnav[data-fit] .td-subnav-action.td-subnav-viewstoggle {
+    width: auto;
+    padding: 0 var(--sp-2);
+  }
+  html[data-touch="true"] .td-subnav[data-fit] .td-subnav-action,
+  html[data-touch="true"] .td-subnav:is([data-fit="icons"], [data-fit="folded"]) .td-subnav-seg.td-tooltip-labeled {
+    justify-content: center;
+    width: 40px;
+    padding: 0;
+  }
+  html[data-touch="true"] .td-subnav[data-fit] .td-subnav-action .td-subnav-dot {
+    top: 10px;
+    right: 9px;
+  }
+  /* Folded and still too wide (a 320px phone): the icon targets give up their touch room, down to the pointer's 32px,
+     rather than the row running off the screen. Only at the densest level, so the ladder's other levels measure their
+     full size. */
+  .td-subnav[data-fit="folded"]:not([data-views="words"]) > :is(.td-subnav-views, .td-subnav-actions) {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .td-subnav[data-fit="folded"] :is(.td-subnav-action, .td-subnav-seg.td-tooltip-labeled) {
+    flex-shrink: 1;
+    min-width: 32px;
+  }
+
+  /* Rounded's tabs as glyphs: each keeps its target (32px, 40px on touch) around the glyph, the row starts 8px (12px)
+     early so the first glyph stands on the title's edge, and the underline spans the glyph as it spans a word. */
+  html:not([data-theme="minimal"]) .td-subnav:is([data-fit="icons"], [data-fit="folded"]):not([data-views="words"]) .td-subnav-views {
+    gap: var(--sp-1);
+    margin-left: calc(-1 * var(--sp-2));
+  }
+  html:not([data-theme="minimal"])[data-touch="true"] .td-subnav:is([data-fit="icons"], [data-fit="folded"]):not([data-views="words"]) .td-subnav-views {
+    gap: 0;
+    margin-left: calc(-1 * var(--sp-3));
+  }
+  html:not([data-theme="minimal"]) .td-subnav:is([data-fit="icons"], [data-fit="folded"]) .td-subnav-views .td-subnav-seg.td-tooltip-labeled {
+    padding: 0 var(--sp-2);
+    box-shadow: none;
+  }
+  html:not([data-theme="minimal"]) .td-subnav:is([data-fit="icons"], [data-fit="folded"]) .td-subnav-views .td-subnav-seg.td-tooltip-labeled[aria-pressed="true"] {
+    background: linear-gradient(var(--chrome-text), var(--chrome-text)) no-repeat 50% 100% / 16px 2px;
+  }
+  html:not([data-theme="minimal"])[data-touch="true"] .td-subnav:is([data-fit="icons"], [data-fit="folded"]) .td-subnav-views .td-subnav-seg.td-tooltip-labeled {
+    padding: 0;
+  }
+
+  /* Share menu: Design's own rhythm, roomier than other menus: 14/20 rows at 7px 10px (34px, no gap), a 6px
+     inset, 6px around dividers. The Minimal theme layer resets rows, inset, dividers and notes to its 14px edge. */
+  .td-share-menu {
+    gap: 0;
+  }
+  .td-share-menu:not([data-sheet]) {
+    padding: 6px;
+  }
+  .td-share-menu .td-menu-item {
+    gap: 10px;
+    padding: 7px 10px;
+    font: var(--weight-regular) 14px / 20px var(--font-ui);
+  }
+  .td-share-menu .td-menu-divider {
+    margin: 6px var(--sp-1);
+  }
+  .td-share-menu .td-menu-heading {
+    padding: var(--sp-1) 10px 2px;
+  }
+  .td-share-menu .td-menu-note {
+    max-width: none;
+    padding: 2px 10px 6px;
+  }
+  /* The Project link: its heading with who can open it, then the address as a field with Copy at its end. The field
+     takes the menu's width and never widens it; the address scrolls inside it. */
+  .td-share-linkhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    padding-right: var(--sp-1);
+  }
+  .td-share-link {
+    contain: inline-size;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    height: 34px;
+    box-sizing: border-box;
+    margin: var(--sp-1) 0 2px;
+    padding: 0 var(--sp-1) 0 10px;
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-md);
+    background: var(--surface-list);
+    transition: border-color var(--duration-fast) var(--ease-standard);
+  }
+  /* The field's ring is the address's own focus; the copy button keeps its own ring */
+  .td-share-link:has(.td-share-url:focus) {
+    border-color: var(--blue-500);
+    box-shadow: 0 0 0 1px var(--blue-500);
+  }
+  .td-share-url {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font: var(--weight-regular) 12px / 16px var(--font-mono);
+    color: var(--ink-900);
+    text-overflow: ellipsis;
+    cursor: text;
+  }
+  .td-iconbtn.td-share-copy {
+    flex-shrink: 0;
+    color: var(--ink-600);
+  }
+  .td-iconbtn.td-share-copy:is(:hover, [data-highlighted]) {
+    background: var(--action-subtle-hover);
+    color: var(--ink-900);
+  }
+  .td-share-link[data-copied="copied"] .td-share-copy {
+    color: var(--success-icon);
+  }
+  .td-share-link[data-copied="failed"] .td-share-copy {
+    color: var(--danger);
+  }
+  /* A phone sheet: the field as tall as its touch rows */
+  .td-share-menu[data-sheet="true"] .td-share-link {
+    height: 44px;
+    padding-left: var(--sp-3);
+  }
+  .td-share-visibility {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px var(--sp-2);
+    border-radius: var(--radius-full);
+    background: var(--surface-list);
+    font: var(--weight-medium) 11px / 16px var(--font-ui);
+    color: var(--ink-600);
+  }
+
+  /* Appearance menu: the kit pads the popover 12px; the app's popover is flush and the menu carries that padding, so
+     the divider and the More options footer run edge to edge. A phone sheet keeps only its bottom padding. */
+  .td-popover.td-appearance-popover[data-sheet="true"] {
+    padding-inline: 0;
+  }
+  .td-appearance-popover > .td-sheet-handle {
+    margin-inline: 0;
+  }
+  .td-appearance-menu {
+    padding: var(--sp-3);
+    box-sizing: border-box;
+  }
+  /* A phone sheet runs from edge to edge of the screen: its controls sit 20px in, clear of the edge a thumb reaches
+     over, the way the rows of the other sheets do. The More options footer still spans the sheet. */
+  .td-appearance-popover[data-sheet="true"] .td-appearance-menu {
+    padding-inline: var(--sp-5);
+  }
+  .td-appearance-popover[data-sheet="true"] .td-appearance-more {
+    width: calc(100% + var(--sp-5) * 2);
+    margin-inline: calc(var(--sp-5) * -1);
+    padding-inline: var(--sp-5);
+  }
+  .td-appearance-label {
+    font: var(--weight-semibold) 11px / 16px var(--font-ui);
+    color: var(--ink-600);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+  .td-appearance-label-gap {
+    margin-top: 14px;
+  }
+  .td-appearance-more {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    width: calc(100% + var(--sp-6));
+    margin: var(--sp-3) calc(var(--sp-3) * -1) calc(var(--sp-3) * -1);
+    padding: 9px var(--sp-3);
+    box-sizing: border-box;
+    border: none;
+    border-top: 1px solid var(--border-divider);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    font: var(--weight-medium) 13px / 18px var(--font-ui);
+    color: var(--ink-600);
+    transition:
+      background var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
+  }
+  .td-appearance-more:hover {
+    background: var(--surface-list);
+    color: var(--ink-900);
+  }
+  .td-appearance-more:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus-ring);
+  }
+  .td-appearance-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-top: 10px;
+  }
+  /* div: the Checked-items shortcut row is a button, and the menu's first button would otherwise lose its 10px top margin */
+  div.td-appearance-row:first-of-type {
+    margin-top: 0;
+  }
+  /* A shortcut to a setting that lives elsewhere (Checked items move to Done → Projects page): one button laid out like
+     the checkbox rows (box, label), closed by a chevron on the row's right edge */
+  .td-appearance-goto {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xs);
+    background: none;
+    font: var(--weight-regular) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    color: var(--ink-900);
+    text-align: left;
+    cursor: pointer;
+  }
+  .td-appearance-goto > .td-check-box {
+    flex: none;
+  }
+  /* The label needs 194.08px at 14px Inter and the row leaves it 194px: the negative margin takes back the row gap
+     before the chevron, so it stays on one line */
+  .td-appearance-goto-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-right: calc(var(--sp-2) * -1);
+    white-space: nowrap;
+  }
+  .td-appearance-goto > .td-appearance-goto-chevron {
+    flex: none;
+    margin-left: auto;
+    color: var(--ink-400);
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+  .td-appearance-goto:hover > .td-check-box:not(.td-check-box-on) {
+    border-color: var(--ink-300);
+  }
+  .td-appearance-goto:hover > .td-appearance-goto-chevron {
+    color: var(--ink-900);
+  }
+  .td-appearance-goto:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+  .td-appearance-trail {
+    margin-left: auto;
+    display: inline-flex;
+  }
+  .td-appearance-divider {
+    height: 1px;
+    margin: var(--sp-3) calc(var(--sp-3) * -1);
+    background: var(--border-divider);
+  }
+  .td-appearance-example {
+    margin-left: auto;
+    font: var(--weight-regular) 11px / 16px var(--font-mono);
+    color: var(--ink-400);
+    letter-spacing: 0.02em;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--surface-list);
+  }
+}

@@ -1,0 +1,190 @@
+@layer components {
+  /* The project's identity: tile and name on one line, its group as a crumb under the name (as Project settings heads it) */
+  .td-project-dialog-name {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--sp-2);
+    row-gap: 2px;
+    margin: 2px 0 14px;
+  }
+  /* The first-run choices in an empty account's Inbox: the dialog's rows, left-aligned in the empty state */
+  .td-first-project {
+    width: 100%;
+    max-width: 380px;
+    margin: var(--sp-2) auto 0;
+    text-align: start;
+  }
+  .td-project-dialog-hint[data-error] {
+    color: var(--danger);
+  }
+  /* Why the form wasn't sent, under the field it is about */
+  .td-project-dialog-fielderror {
+    grid-column: -2;
+    margin: 2px 0 0;
+    font: var(--type-small);
+    color: var(--danger);
+  }
+  .td-project-dialog-name[data-tile="none"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .td-project-dialog-group {
+    grid-column: -2;
+    display: flex;
+    min-width: 0;
+  }
+  /* A quiet crumb, not a field: small type, the folders glyph lined up with the name's first letter */
+  .td-project-dialog-group .td-select-trigger {
+    height: 24px;
+    max-width: 100%;
+    margin-left: calc(var(--sp-3) - 6px);
+    padding: 0 6px;
+    gap: var(--sp-1);
+    font: var(--type-small);
+    color: var(--ink-600);
+  }
+  .td-project-dialog-group .td-select-trigger:hover,
+  .td-project-dialog-group .td-select-trigger[aria-expanded="true"] {
+    color: var(--ink-900);
+  }
+  .td-project-dialog-group .td-select-trigger svg {
+    width: 14px;
+    height: 14px;
+  }
+  .td-project-dialog-namefield {
+    height: 36px;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: var(--text-md);
+  }
+  .td-project-dialog-grouptile {
+    width: 36px;
+    height: 36px;
+    cursor: default;
+  }
+  .td-project-dialog-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-5);
+    min-height: 44px;
+    padding: 6px 0;
+  }
+  .td-project-dialog-row + .td-project-dialog-row,
+  .td-project-dialog-template + .td-project-dialog-row {
+    border-top: 1px solid var(--border-divider);
+  }
+  .td-project-dialog-rowtext {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .td-project-dialog-label {
+    font: var(--type-body);
+    color: var(--ink-900);
+  }
+  .td-project-dialog-hint {
+    font: var(--type-small);
+    color: var(--ink-400);
+  }
+  /* "Projects page" in the group hint: a link in the hint's colour */
+  .td-project-dialog-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .td-project-dialog-link:hover {
+    color: var(--ink-900);
+  }
+  .td-project-dialog-link:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+  .td-project-dialog-template {
+    padding: var(--sp-2) 0 10px;
+    border-top: 1px solid var(--border-divider);
+  }
+  .td-project-dialog-template-head {
+    font: var(--type-body);
+    color: var(--ink-900);
+    padding: var(--sp-1) 0 6px;
+  }
+  .td-project-dialog-template-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .td-project-dialog-template-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 36px;
+    padding: var(--sp-1) var(--sp-2);
+    border: none;
+    border-radius: var(--radius-md);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+    color: var(--ink-900);
+    font: var(--weight-regular) 13px / 18px var(--font-ui);
+  }
+  .td-project-dialog-template-row:hover {
+    background: var(--action-subtle);
+  }
+  .td-project-dialog-template-row:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring) inset;
+  }
+  .td-project-dialog-template-row[aria-checked="true"] {
+    background: var(--blue-100);
+  }
+  .td-project-dialog-template-name {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .td-project-dialog-template-name b {
+    font-weight: var(--weight-medium);
+  }
+  .td-project-dialog-template-name span {
+    font: var(--type-small);
+    color: var(--ink-400);
+  }
+  .td-project-dialog-template-check {
+    flex: none;
+    color: var(--blue-500);
+    width: 16px;
+  }
+  .td-project-dialog-copyrow {
+    padding: 6px var(--sp-2) 2px 34px;
+  }
+  .td-project-dialog-mono {
+    font: var(--weight-medium) 13px / 18px var(--font-mono);
+    color: var(--ink-900);
+    text-transform: uppercase;
+    width: 96px;
+    text-align: left;
+    height: 32px;
+    padding: 0 10px;
+    box-shadow: none;
+  }
+  .td-project-dialog-error {
+    padding-top: var(--sp-3);
+  }
+  .td-project-dialog-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--sp-2);
+    padding-top: var(--sp-4);
+  }
+}

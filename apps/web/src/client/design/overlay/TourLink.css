@@ -1,0 +1,48 @@
+/* TourLink — a quiet link after "Add List" in a first, empty Project: the chrome's own text, underlined, no fill. */
+@layer components {
+  .td-tour-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 var(--sp-3);
+    border: none;
+    border-radius: var(--radius-lg);
+    background: transparent;
+    color: var(--chrome-text);
+    opacity: 0.8;
+    font: var(--weight-medium) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .td-tour-link:hover {
+    opacity: 1;
+    text-decoration-color: currentcolor;
+  }
+  .td-tour-link:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--chrome-border);
+  }
+  .td-tour-link > svg {
+    flex: none;
+  }
+  /* Minimal: grey words in the UI face, ink on hover, as its other quiet links */
+  html[data-theme="minimal"] .td-tour-link {
+    height: auto;
+    padding: 0;
+    border-radius: 0;
+    opacity: 1;
+    color: var(--ink-400);
+    font: 400 13px / 20px var(--font-ui);
+  }
+  html[data-theme="minimal"] .td-tour-link:hover {
+    color: var(--ink-900);
+  }
+  html[data-theme="minimal"] .td-tour-link:focus-visible {
+    box-shadow: none;
+    outline: 1px solid var(--ink-900);
+    outline-offset: 2px;
+  }
+}

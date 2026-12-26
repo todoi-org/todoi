@@ -1,0 +1,72 @@
+@layer components {
+  .td-list-view {
+    height: 100%;
+    overflow-y: auto;
+    background: var(--chrome-canvas);
+    box-sizing: border-box;
+    padding: var(--sp-4) var(--sp-5) var(--sp-6);
+    /* The margin a row's grip hangs in (ListRow.css): all of the page's narrowest one */
+    --td-row-grip: var(--sp-5);
+  }
+  .td-list-view-inner {
+    /* The space between Lists; the landing line of a List drag sits in its middle (listHeader.css) */
+    --td-list-gap: var(--sp-5);
+    max-width: var(--size-content-max);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--td-list-gap);
+    /* A List drag sets blank space above and below frame by frame (listFold), to be there at once: reduced motion's 0.01ms
+       for every transition put it off by a frame */
+    transition-property: none;
+  }
+  /* The editor and keyboard-focused title links need the full text. */
+  .td-list-view:not(.td-inbox) .td-list-row-title:not(:has(> .is-editing, .td-title-link:focus-visible)) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+  /* Centred on a whole pixel (see --size-content-offset for the guard) */
+  @supports (margin-left: round(down, 1px, 1px)) {
+    .td-list-view-inner {
+      margin-left: var(--size-content-offset);
+    }
+  }
+  .td-list-view-tail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .td-list-view-tail > .td-list-view-addlist {
+    flex: 1;
+  }
+  /* On the add-Item row's grid (.td-list-section-add: 13px in, an 18px plus box, --sp-2 to the label), so "Add List"
+     lines up with "Add Item" in the card above */
+  .td-list-view-addlist {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    height: 40px;
+    padding: 0 13px;
+    border: none;
+    border-radius: var(--radius-lg);
+    background: transparent;
+    color: var(--chrome-text);
+    font: var(--weight-medium) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    cursor: pointer;
+    transition: background var(--duration-base) var(--ease-standard);
+  }
+  .td-list-view-addlist > svg {
+    flex: none;
+    margin: 0 1px;
+  }
+  .td-list-view-addlist:hover {
+    background: var(--chrome-active);
+  }
+  .td-list-view-addlist:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--chrome-border);
+  }
+}

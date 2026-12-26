@@ -1,0 +1,6 @@
+{
+  "schema": true,
+  "refused": [
+    "lists[0].items[0].title “Ship ￿”: contains a Unicode noncharacter (U+FFFF)"
+  ]
+}

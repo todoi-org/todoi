@@ -1,0 +1,9 @@
+# Todoi
+
+> Todoi is a task manager: Project groups hold Projects, Projects hold Lists, and Lists hold Items, shown as a List, Board or Calendar. Scripts and other apps use this server's versioned JSON API under /api/v1 with a personal API token, read only or read and write, for every Project or only some.
+
+## Docs
+
+- [The API](https://github.com/todoi-org/todoi/blob/main/docs/guide/api.md): how a script authenticates with an API token, the main API endpoints, and the rules to follow
+- [How Todoi works](https://github.com/todoi-org/todoi/blob/main/docs/guide/how-todoi-works.md): the basics of using Todoi, on one page
+- [API v1 (OpenAPI 3.1)](/api/v1/openapi.json): every operation of this server's versioned API with its parameters and fields

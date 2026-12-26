@@ -1,0 +1,24 @@
+/* ═══ Color model: theme × mode ═══════════════════════════════════════════════════════
+   Two independent axes, both attributes on <html>, both owned by components/core/Appearance.jsx:
+     data-theme = "rounded" | "minimal"   the app theme (look and feel; Rounded is the default)
+     data-mode  = "dark" | "light"         the color mode inside a theme (light is the default)
+   Every color token is defined four times — once per theme × mode — in tokens/themes/<theme>.css.
+   Components consume ONLY the token names below (never a theme file directly, never a hex), so a new
+   theme is one more file in tokens/themes/ plus one @import in styles.css and one entry in Themes.jsx.
+   Resolution order (styles.css): colors.css → themes/rounded.css → themes/minimal.css.
+   Scopes:   :root / [data-theme="rounded"]  → Rounded dark        [data-theme="rounded"][data-mode="light"] (or no theme + light) → Rounded light
+             [data-theme="minimal"]           → Minimal dark         [data-theme="minimal"][data-mode="light"] → Minimal light
+   Every light scope names its theme, so no theme's values leak into another's; the mode attribute alone never selects a palette.
+   Per-theme component styling (when a theme needs more than new token values) scopes on the same attribute:
+   [data-theme="minimal"] .td-card{…}. Never branch on a mode for that — use tokens. */
+
+/* Theme- and mode-independent: semantic aliases (they resolve against whichever scope applies) and fixed ink.
+   The "fixed" comment marker exempts a token from the parity audit */
+:root{
+--text-body:var(--ink-900);--text-subtle:var(--ink-600);--text-faint:var(--ink-400);--text-link:var(--blue-500);--text-inverse:#ffffff/*fixed*/;
+--label-text:#131f45/*fixed*/;--btn-inverse-bg:#dee6f4/*fixed*/;--btn-inverse-hover:#ffffff/*fixed*/;--btn-inverse-active:#c5d1e6/*fixed*/;--btn-inverse-text:#131f45/*fixed*/;
+--brand-claude:#d97757/*fixed*/;--brand-vscode:#007acc/*fixed*/;
+--brand-dropbox:#0061ff/*fixed*/;--brand-onedrive:#1385dc/*fixed*/;
+--brand-drive-blue:#2684fc/*fixed*/;--brand-drive-blue-dark:#0066da/*fixed*/;--brand-drive-green:#00ac47/*fixed*/;--brand-drive-green-dark:#00832d/*fixed*/;--brand-drive-yellow:#ffba00/*fixed*/;--brand-drive-red:#ea4335/*fixed*/;
+--brand-antigravity-green:#00b95c/*fixed*/;--brand-antigravity-yellow:#ffe432/*fixed*/;--brand-antigravity-orange:#fbbc04/*fixed*/;--brand-antigravity-red:#fc413d/*fixed*/;--brand-antigravity-blue:#3186ff/*fixed*/;
+}

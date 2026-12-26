@@ -1,0 +1,46 @@
+@layer components {
+  html.td-touch-drag-active,
+  html.td-touch-drag-active * {
+    user-select: none !important;
+    -webkit-user-select: none !important;
+  }
+  [data-tdrag-root] * {
+    -webkit-touch-callout: none;
+  }
+  /* A press that may turn into a drag: from 150ms on a ring fills in until the lift, so a long-press is
+     visibly arming (and a scroll that started too late is visibly not). --td-touch-arm = delay − 150ms. */
+  .td-touch-drag-press {
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    animation: td-touch-arm var(--td-touch-arm, 350ms) linear 150ms both;
+  }
+  @keyframes td-touch-arm {
+    from {
+      outline-color: transparent;
+    }
+    to {
+      outline-color: color-mix(in srgb, var(--blue-500) 60%, transparent);
+    }
+  }
+  .td-touch-drag-ghost {
+    box-shadow: var(--shadow-raised) !important;
+    opacity: 1 !important;
+    transition: none !important;
+    animation: none !important;
+    cursor: grabbing;
+    z-index: var(--z-drag);
+  }
+  .td-touch-drag-ghost .td-card-more,
+  .td-touch-drag-ghost .td-card-more-anchor,
+  .td-touch-drag-ghost .td-popover {
+    display: none !important;
+  }
+  .td-touch-drag-edge {
+    position: fixed;
+    z-index: var(--z-drag);
+    background: var(--blue-500);
+    opacity: 0.7;
+    pointer-events: none;
+    border-radius: 2px;
+  }
+}

@@ -1,0 +1,45 @@
+@layer components {
+  /* The tile is the background as this theme and mode draw it (its fill comes from projectBackgroundVar); a hairline
+     keeps a pale one apart from the dialog. None: the subtle wash with a struck-through circle */
+  .td-project-bg-picker-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-md);
+    box-shadow: inset 0 0 0 1px var(--border-input);
+    color: var(--ink-400);
+    cursor: pointer;
+    transition: box-shadow var(--duration-base) var(--ease-standard);
+  }
+  .td-project-bg-picker-tile[data-empty] {
+    background: var(--action-subtle);
+    box-shadow: none;
+  }
+  .td-project-bg-picker-tile[data-empty]:hover {
+    background: var(--action-subtle-hover);
+  }
+  .td-project-bg-picker-tile:hover,
+  .td-project-bg-picker-tile[aria-expanded="true"] {
+    box-shadow: inset 0 0 0 1px var(--ink-400);
+  }
+  .td-project-bg-picker-tile:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
+  }
+  .td-project-bg-picker-tile:disabled {
+    cursor: default;
+  }
+  /* None and the eleven colors, two rows of six, on the Project icon picker's measures */
+  .td-project-bg-picker-colors.td-icon-picker-grid {
+    grid-template-columns: repeat(6, 32px);
+    gap: 7px;
+    padding: 4px 2px 2px;
+  }
+  .td-project-bg-picker-colors .td-icon-picker-swatch {
+    width: 32px;
+    height: 32px;
+  }
+}

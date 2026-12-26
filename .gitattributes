@@ -1,0 +1,2 @@
+# Golden project files are compared byte for byte (and one isn't UTF-8): never convert their line endings.
+apps/web/tests/fixtures/project-file/** -text

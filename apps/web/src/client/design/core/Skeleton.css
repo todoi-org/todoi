@@ -1,0 +1,105 @@
+/* Skeleton — flat --surface-skeleton blocks (fainter than --surface-track, so loading recedes into the surface) with an opacity pulse (no shimmer). Reduced motion is the
+   global rule in tokens/motion.css. ViewSkeleton lays them out in the shape of the coming view. */
+@layer components {
+  .td-skeleton {
+    display: block;
+    background: var(--surface-skeleton);
+    border-radius: var(--radius-xs);
+    animation: td-skeleton-pulse 1.4s var(--ease-standard) infinite;
+    flex-shrink: 0;
+  }
+  .td-skeleton-round {
+    border-radius: var(--radius-full);
+  }
+  @keyframes td-skeleton-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  .td-skeleton-view {
+    height: 100%;
+    box-sizing: border-box;
+    background: var(--chrome-canvas);
+    overflow: hidden;
+    position: relative;
+  }
+  .td-skeleton-view-board {
+    display: flex;
+    gap: 11px;
+    padding: var(--sp-3);
+    align-items: flex-start;
+  }
+  .td-skeleton-col {
+    width: var(--size-list-width);
+    flex-shrink: 0;
+    background: var(--surface-list);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 5px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+  .td-skeleton-colhead {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    height: 28px;
+    padding: 0 5px;
+  }
+  .td-skeleton-card {
+    background: var(--surface-card);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    padding: var(--sp-2);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .td-skeleton-cardmeta {
+    display: flex;
+    gap: var(--sp-3);
+    margin-top: 2px;
+  }
+  .td-skeleton-colfoot {
+    height: 32px;
+  }
+  .td-skeleton-view-list {
+    padding: var(--sp-4) var(--sp-5) var(--sp-6);
+  }
+  .td-skeleton-view-list-inner {
+    max-width: var(--size-content-max);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-5);
+  }
+  .td-skeleton-section {
+    background: var(--surface-card);
+    border-radius: var(--radius-lg);
+    box-shadow: inset 0 0 0 1px var(--border-divider);
+    padding: 11px 13px 7px;
+  }
+  .td-skeleton-section-head {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    height: 24px;
+    margin-bottom: var(--sp-1);
+  }
+  .td-skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    height: 36px;
+  }
+  .td-skeleton-row > .td-skeleton-end {
+    margin-left: auto;
+  }
+}

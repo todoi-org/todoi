@@ -1,0 +1,115 @@
+{
+  "schema": true,
+  "newer": false,
+  "warnings": [],
+  "read": {
+    "title": "Helicopter checks",
+    "uuid": "5b1f7c2e-8d4a-4e0b-9a51-2c6f3e7d9b10",
+    "scope": "project",
+    "schema": "https://todoi.org/schema/project-v1.json",
+    "lists": [
+      {
+        "id": "c4n9q1x",
+        "name": "Inspect",
+        "items": [
+          {
+            "id": "p4d7x2k",
+            "key": "HEL-3",
+            "title": "Inspect rotor blades",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [
+              "rotor"
+            ],
+            "assignees": [],
+            "description": "Walk around before the first flight.",
+            "comments": [],
+            "attachments": [
+              {
+                "label": "Rotor",
+                "url": "files/rotor.jpg",
+                "image": true,
+                "cover": true,
+                "caption": "The \"front\" blade",
+                "type": "image",
+                "id": "att-rotor"
+              },
+              {
+                "label": "Walkaround",
+                "url": "files/walkaround.mp4",
+                "image": false,
+                "type": "video/mp4",
+                "description": "Two minutes.\nSound on.",
+                "fields": {
+                  "credit": "Sam",
+                  "take": "2"
+                }
+              },
+              {
+                "label": "Checklist",
+                "url": "https://todoi.org/docs/checklist.pdf",
+                "image": false,
+                "tooltip": "Service guide"
+              }
+            ],
+            "fields": {},
+            "subitems": [
+              {
+                "id": "t8r2m5w",
+                "key": null,
+                "title": "Check the tail rotor",
+                "done": false,
+                "status": null,
+                "priority": null,
+                "start": null,
+                "due": null,
+                "dueTime": null,
+                "labels": [],
+                "assignees": [],
+                "description": null,
+                "comments": [],
+                "attachments": [
+                  {
+                    "label": "Tail",
+                    "url": "files/tail.png",
+                    "image": true,
+                    "cover": true
+                  }
+                ],
+                "fields": {}
+              }
+            ]
+          },
+          {
+            "id": "b6h3k8v",
+            "key": null,
+            "title": "Book the hangar",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [
+              {
+                "label": "Map",
+                "url": "files/map.png",
+                "image": true
+              }
+            ],
+            "fields": {},
+            "subitems": []
+          }
+        ]
+      }
+    ]
+  }
+}

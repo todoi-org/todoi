@@ -1,0 +1,80 @@
+{
+  "$schema": "https://todoi.org/schema/project-v1.json",
+  "format": "todoi.project",
+  "version": 1,
+  "minor": 0,
+  "scope": "project",
+  "title": "Helicopter checks",
+  "uuid": "5b1f7c2e-8d4a-4e0b-9a51-2c6f3e7d9b10",
+  "lists": [
+    {
+      "id": "c4n9q1x",
+      "name": "Inspect",
+      "items": [
+        {
+          "id": "p4d7x2k",
+          "key": "HEL-3",
+          "title": "Inspect rotor blades",
+          "done": false,
+          "labels": [
+            "rotor"
+          ],
+          "description": "Walk around before the first flight.",
+          "attachments": [
+            {
+              "id": "att-rotor",
+              "name": "Rotor",
+              "url": "files/rotor.jpg",
+              "image": true,
+              "cover": true,
+              "caption": "The \"front\" blade",
+              "type": "image"
+            },
+            {
+              "name": "Walkaround",
+              "url": "files/walkaround.mp4",
+              "type": "video/mp4",
+              "description": "Two minutes.\nSound on.",
+              "fields": {
+                "credit": "Sam",
+                "take": "2"
+              }
+            },
+            {
+              "name": "Checklist",
+              "url": "https://todoi.org/docs/checklist.pdf",
+              "tooltip": "Service guide"
+            }
+          ],
+          "subitems": [
+            {
+              "id": "t8r2m5w",
+              "title": "Check the tail rotor",
+              "done": false,
+              "attachments": [
+                {
+                  "name": "Tail",
+                  "url": "files/tail.png",
+                  "image": true,
+                  "cover": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b6h3k8v",
+          "title": "Book the hangar",
+          "done": false,
+          "attachments": [
+            {
+              "name": "Map",
+              "url": "files/map.png",
+              "image": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+/* ═══ Rounded theme ═══════════════════════════════════════════════════════════════════
+   todoi's rounded app theme. New users start here, in Rounded light on the Powder Background, via index.html and the Appearance store. Scope contract (see tokens/colors.css):
+     dark  → :root (no attribute needed) and [data-theme="rounded"]
+     light → [data-theme="rounded"][data-mode="light"], plus html:not([data-theme])[data-mode="light"] for a page that sets
+             only the mode (legacy CSS fallback). Never a bare [data-mode="light"]: that would also match Minimal light and
+             make Minimal depend on source order to win it back — each of the four scopes must name its theme.
+   Every color token below MUST appear in both scopes (the Theme parity audit enforces it); tokens that
+   deliberately keep one value across modes live in tokens/colors.css with a "fixed" marker (the comment marker on the declaration).
+   Background (chrome canvas) and Foreground (list/card/panel) picks are applied on top of these values
+   by components/core/Appearance.jsx from the palettes in components/core/Themes.jsx (ROUNDED_*). */
+
+/* ── Rounded · dark (legacy CSS fallback) ── */
+:root,[data-theme="rounded"]{color-scheme:dark;
+/* Chrome (app frame): top bar, sidebar, sub-navbar and canvas share one near-black neutral with white ink */
+--chrome-topbar:#0b0b0c;--chrome-canvas:#161617;--chrome-hover:rgba(255,255,255,.10);--chrome-active:rgba(255,255,255,.16);--chrome-pressed:rgba(255,255,255,.22);--chrome-border:rgba(255,255,255,.2);--chrome-text:#ffffff;--chrome-text-dim:rgba(255,255,255,.68);
+/* Selected chrome (current Project, view segment, saved-view tab, settings page, active filter chip): a raised dark surface (the card +6% lightness) with a 1px light ring and white ink, not a white pill */
+--chrome-selected:#333335;--chrome-selected-text:#f2f2f3;--chrome-selected-ring:rgba(255,255,255,.16);--chrome-selected-hover:#3a3a3c;
+/* Primary action blue */
+--blue-700:#7db0ff;--blue-600:#5b97ff;--blue-500:#3d84ff;--blue-400:#6ba3ff;--blue-100:#1d2433;
+/* The primary button's fill: a deeper blue than the text blue, so white words read 5:1; hover and pressed only deepen it */
+--action-primary:#2a66e8;--action-primary-hover:#2459d1;--action-primary-active:#1f4db8;
+/* Ink (text on surfaces) */
+--ink-900:#f2f2f3;--ink-600:#c2c2c6;--ink-400:#96969d;--ink-300:#6e6e76;
+/* Auth pages only: secondary copy (Minimal dims its one ink here; Rounded already has a grey) */
+--td-auth-dim:var(--ink-400);
+/* Neutral alphas */
+--n-a03:rgba(255,255,255,.04);--n-a06:rgba(255,255,255,.08);--n-a14:rgba(255,255,255,.16);--n-a25:rgba(255,255,255,.28);--n-a31:rgba(255,255,255,.36);
+/* Surfaces (elevated neutral blacks on the canvas) — the Graphite Foreground preset */
+--surface-card:#242425;--surface-list:#1a1a1b;--surface-panel:#1f1f20;--surface-cover:#57575a;--surface-track:#343436;--surface-skeleton:rgba(255,255,255,.04);
+/* Label palette (solid) */
+--label-green:#21e389;--label-yellow:#ffd83d;--label-orange:#ff9a52;--label-red:#ff6b60;--label-pink:#ff70b8;--label-blue:#5c9dff;--label-teal:#2fd0f4;--label-lime:#a8e832;
+--label-forest:#148444;--label-olive:#7a7a22;--label-brown:#a25e35;--label-maroon:#c53b59;--label-purple:#9551d8;--label-navy:#4d6ac1;--label-ocean:#00818f;--label-gray:#707276;
+/* List icon colors: Rounded's bright set, at least 3:1 on every card and list of this mode (listIconColors.test.ts) */
+--icon-gray:#94a3b8;--icon-red:#f87171;--icon-orange:#fb923c;--icon-amber:#fbbf24;--icon-lime:#a3e635;--icon-green:#4ade80;--icon-teal:#2dd4bf;--icon-sky:#38bdf8;--icon-blue:#60a5fa;--icon-violet:#a78bfa;--icon-pink:#f472b6;
+/* Priority flags: Rounded draws them in its label colors (PRIORITY_COLORS); the aliases keep the token set identical to Minimal, whose Board cards use their own */
+--priority-urgent:var(--label-red);--priority-high:var(--label-orange);--priority-medium:var(--label-yellow);--priority-low:var(--label-blue);
+/* Project backgrounds: a soft floor per icon color, on the hue of Rounded's bright set, behind a Project's views; the chrome ink, the focus ring and the Lists and cards on it keep their contrast (projectBackground.test.ts) */
+--project-bg-gray:#1a1e24;--project-bg-red:#2e1615;--project-bg-orange:#2c190a;--project-bg-amber:#271c05;--project-bg-lime:#18220c;--project-bg-green:#0e2314;--project-bg-teal:#02241f;--project-bg-sky:#07212e;--project-bg-blue:#101f31;--project-bg-violet:#1f1a2f;--project-bg-pink:#2c1621;
+/* Semantic. --danger is red as ink or a glyph on this mode's surfaces, and stays readable on a row's hover fill; --danger-solid is red as a fill under --text-inverse (overdue pill, danger button), at least 4.5:1 with it (dangerContrast.test.ts) */
+--success-icon:#2bd465;--success-pill:#27a94e;--danger:#ff7369;--danger-solid:#e0271b;--warning:#ffd83d;
+--action-subtle:rgba(255,255,255,.08);--action-subtle-hover:rgba(255,255,255,.14);
+--border-input:rgba(255,255,255,.22);--border-divider:rgba(255,255,255,.10);--focus-ring:#5b97ff;
+--backdrop:rgba(8,8,9,.84);--scrim:rgba(0,0,0,.45);
+/* Elevation — shadows sit on the mode (black on dark, navy on light) */
+--shadow-card:0 1px 1px rgba(0,0,0,.45),0 0 1px rgba(0,0,0,.55);--shadow-raised:0 4px 8px rgba(0,0,0,.4),0 0 1px rgba(0,0,0,.55);--shadow-input:0 1px 1px rgba(0,0,0,.35);--shadow-overlay:0 6px 24px rgba(0,0,0,.6);
+/* Status tints (Board "Colorize columns"): list + card surfaces nudged toward the status hue for NEW, TODO, DOING, REVIEW, DONE; BACKLOG and CANCELED stay neutral. Mixed from the live surface tokens so they follow the Foreground pick.
+   NEW is a cool pearl lift in dark mode (the column sits a step lighter than its neutral neighbours) */
+--status-new-hue:#dcd9e8;--status-new-list:color-mix(in srgb,var(--surface-list) 90%,var(--status-new-hue));--status-new-card:color-mix(in srgb,var(--surface-card) 91%,var(--status-new-hue));--status-new-card-ring:transparent;
+/* An unread Inbox row: the same pearl lift */
+--surface-unread:var(--status-new-card);
+--status-todo-hue:#7db0ff;--status-todo-list:color-mix(in srgb,var(--surface-list) 89%,var(--status-todo-hue));--status-todo-card:color-mix(in srgb,var(--surface-card) 92%,var(--status-todo-hue));--status-doing-hue:#fcaa38;--status-doing-list:color-mix(in srgb,var(--surface-list) 81%,var(--status-doing-hue));--status-doing-card:color-mix(in srgb,var(--surface-card) 91%,var(--status-doing-hue));--status-done-line:var(--success-icon);--status-done-list:color-mix(in srgb,var(--surface-list) 88%,var(--success-icon));--status-done-card:color-mix(in srgb,var(--surface-card) 90%,var(--success-icon));
+/* ONGOING: lavender, for a Doing list named for work that never finishes (isOngoing) */
+--status-ongoing-hue:#caa0ff;--status-ongoing-list:color-mix(in srgb,var(--surface-list) 78%,var(--status-ongoing-hue));--status-ongoing-card:color-mix(in srgb,var(--surface-card) 89%,var(--status-ongoing-hue));
+/* REVIEW: violet, apart from Doing and Done in both modes; CANCELED stays neutral like BACKLOG */
+--status-review-hue:#b3a0ff;--status-review-list:color-mix(in srgb,var(--surface-list) 86%,var(--status-review-hue));--status-review-card:color-mix(in srgb,var(--surface-card) 89%,var(--status-review-hue));
+/* Column tint pool (Colorize Board columns, lists with no Status role): 20 hues, taken in order 1 to 20. ListColumn.css mixes the list and card surfaces from them; the two -mix values are the share of the surface that is kept */
+--column-tint-list-mix:88%;--column-tint-card-mix:90%;
+--column-tint-1:#b3a0ff;--column-tint-2:#ff9f62;--column-tint-3:#00ccbf;--column-tint-4:#eb8ccd;--column-tint-5:#b3d063;--column-tint-6:#20c2f4;--column-tint-7:#fd8c7e;--column-tint-8:#d494ed;--column-tint-9:#00c9d1;--column-tint-10:#fca954;--column-tint-11:#a2a8ff;--column-tint-12:#fa89a7;--column-tint-13:#1ecdaa;--column-tint-14:#e18fde;--column-tint-15:#ff956f;--column-tint-16:#00c6e3;--column-tint-17:#c499f9;--column-tint-18:#fd8993;--column-tint-19:#4dbcff;--column-tint-20:#f48aba;
+}
+
+/* ── Rounded · light ── */
+[data-theme="rounded"][data-mode="light"],html:not([data-theme])[data-mode="light"]{color-scheme:light;
+/* Chrome: one cornflower with near-black navy ink (7:1); --chrome-topbar is the toast/navy accent only */
+--chrome-topbar:#12215e;--chrome-canvas:#7c9fff;--chrome-hover:rgba(11,18,51,.10);--chrome-active:rgba(11,18,51,.16);--chrome-pressed:rgba(11,18,51,.24);--chrome-border:rgba(11,18,51,.32);--chrome-text:#0b1233;--chrome-text-dim:rgba(11,18,51,.82);
+/* Selected chrome: the white pill with navy ink; no ring */
+--chrome-selected:#ffffff;--chrome-selected-text:#131f45;--chrome-selected-ring:transparent;--chrome-selected-hover:#dee6f4;
+--blue-700:#10289e;--blue-600:#1a3bc9;--blue-500:#264de3;--blue-400:#507cf7;--blue-100:#e5efff;
+--action-primary:var(--blue-500);--action-primary-hover:var(--blue-600);--action-primary-active:var(--blue-700);
+--ink-900:#131f45;--ink-600:#3b4a70;--ink-400:#5a6a8c;--ink-300:#8091ad;
+/* Auth pages only: secondary copy (Minimal dims its one ink here; Rounded already has a grey) */
+--td-auth-dim:var(--ink-400);
+/* Neutral alphas (from #091e42) */
+--n-a03:rgba(7,26,69,.03);--n-a06:rgba(7,26,69,.06);--n-a14:rgba(7,26,69,.14);--n-a25:rgba(7,26,69,.25);--n-a31:rgba(7,26,69,.31);
+/* Warm cream lists and panels on the cornflower canvas */
+--surface-card:#ffffff;--surface-list:#f8f5ee;--surface-panel:#fbf8f2;--surface-cover:#555b6b;--surface-track:#e4ddcf;--surface-skeleton:rgba(120,95,45,.10);
+--label-green:#1ed07c;--label-yellow:#ffd024;--label-orange:#ff8f3e;--label-red:#ff5a4f;--label-pink:#ff5ca8;--label-blue:#3d7efc;--label-teal:#14c3ea;--label-lime:#96da14;
+--label-forest:#016933;--label-olive:#797a25;--label-brown:#844924;--label-maroon:#8e1a39;--label-purple:#893bce;--label-navy:#233888;--label-ocean:#00727e;--label-gray:#6a6d70;
+/* List icon colors: Rounded's bright set, at least 3:1 on every card and list of this mode (listIconColors.test.ts) */
+--icon-gray:#64748b;--icon-red:#dc2626;--icon-orange:#ea580c;--icon-amber:#b45309;--icon-lime:#4d7c0f;--icon-green:#15803d;--icon-teal:#0d9488;--icon-sky:#0284c7;--icon-blue:#2563eb;--icon-violet:#7c3aed;--icon-pink:#db2777;
+/* Priority flags: Rounded draws them in its label colors (PRIORITY_COLORS); the aliases keep the token set identical to Minimal, whose Board cards use their own */
+--priority-urgent:var(--label-red);--priority-high:var(--label-orange);--priority-medium:var(--label-yellow);--priority-low:var(--label-blue);
+/* Project backgrounds: a soft floor per icon color, on the hue of Rounded's bright set, behind a Project's views; the chrome ink, the focus ring and the Lists and cards on it keep their contrast (projectBackground.test.ts) */
+--project-bg-gray:#c9ced6;--project-bg-red:#f3bfbc;--project-bg-orange:#edc4a9;--project-bg-amber:#e0cba1;--project-bg-lime:#c2d6ad;--project-bg-green:#b2dabb;--project-bg-teal:#a2dbd0;--project-bg-sky:#a7d5ef;--project-bg-blue:#b4d0f5;--project-bg-violet:#cfc7f2;--project-bg-pink:#edbed3;
+--success-icon:#1fbd53;--success-pill:#42a12e;--danger:#c62a1f;--danger-solid:#e0271b;--warning:#ffd024;
+--action-subtle:var(--n-a06);--action-subtle-hover:rgba(7,26,69,.10);
+--border-input:var(--n-a14);--border-divider:rgba(7,26,69,.08);--focus-ring:var(--blue-500);
+/* Neutral, not navy: dims a coloured Background without recolouring it */
+--backdrop:rgba(15,18,30,.45);--scrim:rgba(15,18,30,.28);
+/* Elevation */
+--shadow-card:0 1px 1px rgba(7,26,69,.14),0 0 1px rgba(7,26,69,.20);--shadow-raised:0 4px 8px rgba(7,26,69,.10),0 0 1px rgba(7,26,69,.20);--shadow-input:0 1px 1px rgba(7,26,69,.06);--shadow-overlay:0 6px 24px rgba(7,26,69,.22);
+/* NEW in light mode lifts toward paper white on the cream ("unread = brighter"); cards stay white and take a hairline ring so they still read as cards */
+--status-new-hue:#ffffff;--status-new-list:color-mix(in srgb,var(--surface-list) 40%,var(--status-new-hue));--status-new-card:#ffffff;--status-new-card-ring:rgba(7,26,69,.07);
+/* An unread Inbox row: a breath of its dot's blue on the white page, apart from the grey hover and the selected row's --blue-100 */
+--surface-unread:color-mix(in srgb,var(--surface-card) 94%,var(--action-primary));
+--status-todo-hue:#7db0ff;--status-todo-list:color-mix(in srgb,var(--surface-list) 84%,var(--status-todo-hue));--status-todo-card:color-mix(in srgb,var(--surface-card) 91%,var(--status-todo-hue));--status-doing-hue:#ffaa69;--status-doing-list:color-mix(in srgb,var(--surface-list) 64%,var(--status-doing-hue));--status-doing-card:color-mix(in srgb,var(--surface-card) 82%,var(--status-doing-hue));--status-done-line:var(--success-icon);--status-done-list:color-mix(in srgb,var(--surface-list) 90%,var(--success-icon));--status-done-card:color-mix(in srgb,var(--surface-card) 93%,var(--success-icon));
+/* ONGOING: lavender, for a Doing list named for work that never finishes (isOngoing) */
+--status-ongoing-hue:#b087e6;--status-ongoing-list:color-mix(in srgb,var(--surface-list) 72%,var(--status-ongoing-hue));--status-ongoing-card:color-mix(in srgb,var(--surface-card) 86%,var(--status-ongoing-hue));
+--status-review-hue:#a78bfa;--status-review-list:color-mix(in srgb,var(--surface-list) 84%,var(--status-review-hue));--status-review-card:color-mix(in srgb,var(--surface-card) 91%,var(--status-review-hue));
+/* Column tint pool (Colorize Board columns, lists with no Status role): 20 hues, taken in order 1 to 20. ListColumn.css mixes the list and card surfaces from them; the two -mix values are the share of the surface that is kept */
+--column-tint-list-mix:85%;--column-tint-card-mix:91%;
+--column-tint-1:#a88fff;--column-tint-2:#ff944c;--column-tint-3:#00bdb2;--column-tint-4:#e579c4;--column-tint-5:#afd04d;--column-tint-6:#00b5e6;--column-tint-7:#f9786a;--column-tint-8:#cb82e7;--column-tint-9:#00bbc3;--column-tint-10:#ffa23a;--column-tint-11:#9398ff;--column-tint-12:#f47599;--column-tint-13:#00c09e;--column-tint-14:#d97dd7;--column-tint-15:#fe8458;--column-tint-16:#00b8d3;--column-tint-17:#bb88f5;--column-tint-18:#f87582;--column-tint-19:#0eb0fd;--column-tint-20:#ee76af;
+}
+/* Project icons on the light chrome (the sidebar on its Background): the deep shade of each icon color,
+   at least 3:1 on every light Background, under the hover wash (--chrome-hover) on each, and on the white selected pill
+   (listIconColors.test.ts). Dark chrome keeps the bright set above. */
+[data-theme="rounded"][data-mode="light"] .td-sidebar,html:not([data-theme])[data-mode="light"] .td-sidebar{
+--icon-gray:#334155;--icon-red:#91020b;--icon-orange:#7c2d12;--icon-amber:#673c03;--icon-lime:#2e4e04;--icon-green:#035122;--icon-teal:#134e4a;--icon-sky:#0c4a6e;--icon-blue:#0037b5;--icon-violet:#5c03bf;--icon-pink:#8d0047;
+}

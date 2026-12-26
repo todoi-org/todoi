@@ -1,0 +1,6 @@
+{
+  "schema": true,
+  "refused": [
+    "lists[0].items[0].title “Ship\\u0000it”: contains a NUL character (\\u0000)"
+  ]
+}

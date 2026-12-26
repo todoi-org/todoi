@@ -1,0 +1,250 @@
+// The Account flows wired to the API: change the sign-in email (Primary email row + ChangeEmailDialog),
+// the passkeys (Sign-in methods › Passkeys + PasskeysDialog) and delete the account (Data › Delete account +
+// DeleteAccountDialog). Changing the email, adding or removing a passkey and deleting ask to confirm it's you
+// first when the session is outside sudo mode (useSudo, stacked over the flow's dialog). Each hook returns the Settings row that opens its dialog and the dialog itself, for
+// SettingsScreen's Account registry. Spec: DESIGN.md › Account.
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+
+import { authClient, forgetBrowserSession } from "../auth";
+import { api, apiError, errorMessage, unwrap } from "../data/api";
+import { useAccountMutations, usePasskeys, type Me, type StoredPasskey } from "../data/account";
+import { Button } from "../design/core/Button";
+import { formatDate, formatRelative } from "../design/core/dates";
+import { count, quote } from "../design/core/text";
+import { formatBytes } from "../design/overlay/Attachments";
+import { ChangeEmailDialog, primaryEmailRow } from "../design/settings/ChangeEmailDialog";
+import { DeleteAccountDialog } from "../design/settings/DeleteAccountDialog";
+import { PasskeysDialog, passkeysRow } from "../design/settings/PasskeysDialog";
+import { describeAgent } from "./deviceName";
+import { passkeyFailure, passkeysSupported } from "./passkeys";
+import { sudoRequired, useSudo } from "./sudo";
+import type { SettingsRow } from "../design/settings/SettingsShell";
+import { downloadAccountExport } from "./exportData";
+import { useFeedback } from "./feedback";
+
+type DeletionReview = { projects: Array<{ id: string; name: string; items: number }>; groups: Array<{ id: string; name: string; projects: number }>; attachments: { count: number; bytes: number }; memberOf: number; blockers: string[] };
+
+/** Account › Data › Delete account: the row, and the two-step dialog. Success leaves for /account-deleted. */
+export function useDeleteAccountFlow(email: string, online: boolean) {
+  const [open, setOpen] = useState(false);
+  const [exportState, setExportState] = useState<"idle" | "busy" | "done">("idle");
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const sudo = useSudo({ online, email });
+  // Read fresh every time the dialog opens: projects and members change.
+  const review = useQuery({ queryKey: ["me", "deletion"], queryFn: ({ signal }) => api.api.me.deletion.$get(undefined, { init: { signal } }).then((r) => unwrap<DeletionReview>(r)), enabled: open, staleTime: 0, gcTime: 0 });
+  const r = review.data;
+  const row: SettingsRow = {
+    id: "deleteAccount",
+    label: "Delete my account",
+    hint: "Removes your Account details, your Project groups and every Project only you work in. Projects you share need a new owner first",
+    control: (
+      <Button
+        icon="trash-2"
+        className="td-settings-danger"
+        onClick={() => {
+          setExportState("idle");
+          setExportError(null);
+          setError(null);
+          setOpen(true);
+        }}
+      >
+        Delete
+      </Button>
+    ),
+  };
+  const dialog = (
+    <DeleteAccountDialog
+      open={open}
+      onClose={() => setOpen(false)}
+      email={email}
+      loading={review.isPending}
+      reviewError={review.isError ? errorMessage(review.error) : null}
+      projects={r?.projects.map((p) => ({ name: p.name, meta: count(p.items, "item") }))}
+      groups={r?.groups.map((g) => ({ name: g.name, meta: count(g.projects, "project") }))}
+      attachments={r ? { count: r.attachments.count, size: r.attachments.count ? formatBytes(r.attachments.bytes) : undefined } : undefined}
+      memberOf={r?.memberOf}
+      blockers={r?.blockers}
+      stacked={sudo.dialog}
+      offline={!online}
+      exportState={exportState}
+      exportError={exportError}
+      onExport={() => {
+        setExportState("busy");
+        setExportError(null);
+        downloadAccountExport("archive").then(
+          () => setExportState("done"),
+          (err: unknown) => {
+            setExportState("idle");
+            setExportError(errorMessage(err).replace(/\.$/, ""));
+          },
+        );
+      }}
+      busy={busy}
+      error={error}
+      onDelete={async () => {
+        setError(null);
+        if (!(await sudo.confirm("delete your account"))) return;
+        setBusy(true);
+        const res = await api.api.me.deletion.$post({ json: { email } }).catch((err: unknown) => err);
+        if (res instanceof Response && res.ok) {
+          // The server cleared this browser's session; the next page starts signed out.
+          forgetBrowserSession();
+          window.location.assign(`/account-deleted?email=${encodeURIComponent(email)}`);
+          return;
+        }
+        const err = res instanceof Response ? await apiError(res) : res;
+        setBusy(false);
+        setError(errorMessage(err).replace(/\.$/, ""));
+      }}
+    />
+  );
+  return { row, dialog };
+}
+
+/** A name for a new passkey that none of the others has: "Chrome on macOS", then "Chrome on macOS 2". */
+function newPasskeyName(taken: string[]): string {
+  const base = describeAgent(navigator.userAgent);
+  for (let n = 1; ; n++) {
+    const name = n === 1 ? base : `${base} ${n}`;
+    if (!taken.includes(name)) return name;
+  }
+}
+
+/** Settings › Account › Sign-in methods › Passkeys: the row, and the dialog (Better Auth's passkey endpoints). */
+export function usePasskeysFlow(online: boolean, registered: boolean, email: string) {
+  const qc = useQueryClient();
+  const sudo = useSudo({ online, email });
+  const notify = useFeedback((s) => s.notify);
+  const [open, setOpen] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const list = usePasskeys(registered);
+  const stored = list.data ?? [];
+  const nameOf = (p: StoredPasskey) => p.name || "Passkey";
+  const setList = (next: (ps: StoredPasskey[]) => StoredPasskey[]) => qc.setQueryData<StoredPasskey[]>(["me", "passkeys"], (ps) => next(ps ?? []));
+  const refresh = () => qc.invalidateQueries({ queryKey: ["me", "passkeys"] });
+  const row = passkeysRow({
+    count: list.data ? stored.length : null,
+    onOpen: () => {
+      setAddError(null);
+      setError(null);
+      setOpen(true);
+    },
+  });
+  const dialog = (
+    <PasskeysDialog
+      open={open}
+      onClose={() => setOpen(false)}
+      passkeys={stored.map((p) => ({ id: p.id, name: nameOf(p), added: p.createdAt ? formatDate(p.createdAt) : "today", lastUsed: p.lastUsedAt ? formatRelative(p.lastUsedAt) : undefined }))}
+      loading={list.isPending && registered}
+      listError={list.isError ? errorMessage(list.error).replace(/\.$/, "") : null}
+      supported={passkeysSupported()}
+      offline={!online}
+      addState={adding ? "waiting" : "idle"}
+      addError={addError}
+      error={error}
+      stacked={sudo.dialog}
+      onAdd={async () => {
+        setAddError(null);
+        setError(null);
+        if (!(await sudo.confirm("add a passkey"))) return;
+        setAdding(true);
+        const name = newPasskeyName(stored.map(nameOf));
+        const r = await authClient.passkey.addPasskey({ name }).catch((err: unknown) => ({ error: { message: errorMessage(err) } }));
+        setAdding(false);
+        if (r?.error) return setAddError(sudoRequired(r.error) ? "Confirm it's you, then try again." : passkeyFailure(r.error, "add"));
+        await refresh();
+        notify({ message: `Added the passkey ${quote(name)}`, icon: "check" });
+      }}
+      onRename={async (id, name) => {
+        setError(null);
+        setList((ps) => ps.map((p) => (p.id === id ? { ...p, name } : p)));
+        const r = await authClient.passkey.updatePasskey({ id, name }).catch((err: unknown) => ({ error: { message: errorMessage(err) } }));
+        if (r?.error) setError(`Couldn't rename the passkey: ${(r.error.message || "the server refused it").replace(/\.$/, "")}`);
+        await refresh();
+      }}
+      onRemove={async (id) => {
+        const gone = stored.find((p) => p.id === id);
+        setError(null);
+        if (!(await sudo.confirm("remove a passkey"))) return;
+        setList((ps) => ps.filter((p) => p.id !== id));
+        const r = await authClient.passkey.deletePasskey({ id }).catch((err: unknown) => ({ error: { message: errorMessage(err) } }));
+        if (r?.error) setError(`Couldn't remove the passkey: ${(r.error.message || "the server refused it").replace(/\.$/, "")}`);
+        else if (gone) notify({ message: `Removed the passkey ${quote(nameOf(gone))}`, icon: "trash-2" });
+        await refresh();
+      }}
+    />
+  );
+  return { row, dialog };
+}
+
+/** Settings › Account › Primary email: the row, and the dialog it opens (form → sent → confirmed). */
+export function useChangeEmailFlow(me: Me | undefined, fallbackEmail: string, online: boolean) {
+  const am = useAccountMutations();
+  const notify = useFeedback((s) => s.notify);
+  const [open, setOpen] = useState(false);
+  /** The address this dialog is waiting for: once the account has it, the dialog says "Email changed". */
+  const [awaited, setAwaited] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [resent, setResent] = useState(false);
+  const email = me?.email ?? fallbackEmail;
+  const sudo = useSudo({ online, email });
+  const pending = me?.pendingEmail ?? null;
+  const confirmed = !!awaited && email.toLowerCase() === awaited.toLowerCase();
+  const busy = am.requestEmailChange.isPending || am.resendEmailChange.isPending;
+  const reset = () => {
+    setError(null);
+    setResent(false);
+  };
+  const row = primaryEmailRow({
+    email,
+    pendingEmail: pending,
+    verified: !!me?.emailVerified,
+    onOpen: () => {
+      reset();
+      setAwaited(pending);
+      setOpen(true);
+    },
+  });
+  const dialog = (
+    <ChangeEmailDialog
+      open={open}
+      onClose={() => setOpen(false)}
+      currentEmail={email}
+      pendingEmail={pending}
+      stage={confirmed ? "confirmed" : pending ? "sent" : "form"}
+      busy={busy}
+      error={error}
+      stacked={sudo.dialog}
+      offline={!online}
+      resent={resent}
+      onSend={async ({ email: next }) => {
+        reset();
+        if (!(await sudo.confirm("change your email"))) return;
+        am.requestEmailChange.mutate({ email: next, quiet: true }, { onSuccess: (r) => setAwaited(r.pendingEmail), onError: (err) => setError(errorMessage(err).replace(/\.$/, "")) });
+      }}
+      onResend={() => {
+        reset();
+        am.resendEmailChange.mutate({ quiet: true }, { onSuccess: () => setResent(true), onError: (err) => setError(errorMessage(err).replace(/\.$/, "")) });
+      }}
+      onCancelChange={() => {
+        am.cancelEmailChange.mutate(
+          { quiet: true },
+          {
+            onSuccess: () => {
+              setOpen(false);
+              setAwaited(null);
+              notify({ message: "Email change canceled", icon: "mail" });
+            },
+            onError: (err) => setError(errorMessage(err).replace(/\.$/, "")),
+          },
+        );
+      }}
+    />
+  );
+  return { row, dialog };
+}

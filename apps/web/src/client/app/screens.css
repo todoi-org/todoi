@@ -1,0 +1,42 @@
+@layer components {
+  .td-screen-canvas {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    background: var(--chrome-canvas);
+  }
+  /* The page header names the Inbox, so its List's header is only the row of controls, at its end. On touch the + keeps
+     its 44px target around the row, clear of the first Item, and its glyph on the rows' right edge */
+  .td-inbox .td-list-section-head {
+    justify-content: flex-end;
+    padding-block: 0 6px;
+  }
+  html[data-touch="true"] .td-inbox .td-list-section-addbtn {
+    /* Beside "Mark all read" alone, with no List name to sit level with: the look is in the middle of its box */
+    padding: 10px;
+    margin: -6px -10px -6px 0;
+  }
+  /* The Inbox header once nothing is unread: where Mark all read was, a quiet "All read" fades in */
+  .td-inbox-allread {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--size-control);
+    padding: 0 var(--sp-3);
+    font: var(--weight-medium) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    color: var(--ink-400);
+    white-space: nowrap;
+    outline: none;
+    animation: td-inbox-allread-in var(--duration-overlay) var(--ease-standard);
+  }
+  @keyframes td-inbox-allread-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .td-route-error-detail {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    opacity: 0.7;
+  }
+}

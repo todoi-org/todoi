@@ -1,0 +1,6 @@
+{
+  "schema": false,
+  "refused": [
+    "format: must be \"todoi.project\""
+  ]
+}

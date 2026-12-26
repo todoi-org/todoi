@@ -1,0 +1,6 @@
+{
+  "schema": false,
+  "refused": [
+    "lists[0].items[0].title: the title is empty"
+  ]
+}

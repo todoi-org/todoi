@@ -1,0 +1,6 @@
+{
+  "schema": true,
+  "refused": [
+    "lists[0].items[0] “Ship”: todoi doesn't know the status “blocked”, and fields already has status “waiting”. Keep one of them"
+  ]
+}

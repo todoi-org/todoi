@@ -1,0 +1,152 @@
+@layer components {
+  .td-item-picker {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .td-item-picker-search,
+  .td-picker-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 var(--sp-1);
+    padding: 0 var(--sp-2);
+    height: 30px;
+    border-radius: var(--radius-md);
+    background: var(--surface-list);
+    color: var(--ink-400);
+  }
+  /* Design .td-ip-search: 9px inset and 7px gap, so the search text (+ the input's 2px padding) starts on the item keys (4 + 9 + 14 + 7 + 2 = 36px) */
+  .td-item-picker-search {
+    gap: 7px;
+    padding: 0 9px;
+  }
+  /* Search text on the menu rows' label column (4 + 8 + 14px glyph + 1 + 8 = 35px), shared by the label, member and project pickers */
+  .td-picker-search {
+    gap: 8px;
+  }
+  .td-picker-search > svg {
+    flex: none;
+    margin-right: 1px;
+  }
+  .td-item-picker-input,
+  .td-picker-input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    background: none;
+    outline: none;
+    font: var(--weight-regular) 13px / 18px var(--font-ui);
+    color: var(--ink-900);
+  }
+  .td-item-picker-input::placeholder,
+  .td-picker-input::placeholder {
+    color: var(--ink-400);
+  }
+  /* Rows 1px apart, as in a Menu (Minimal closes the gap) */
+  .td-item-picker-list,
+  .td-picker-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-height: 280px;
+    overflow-y: auto;
+    margin: 0 calc(-1 * var(--sp-1));
+    padding: 0 var(--sp-1);
+  }
+  .td-item-picker-list > *,
+  .td-picker-list > * {
+    flex: none;
+  }
+  /* The note under the project picker's lists uses the panel's width; an item
+     drill's notes keep Menu's 220px cap, as Design's MenuNote */
+  .td-picker-list ~ .td-menu-note {
+    max-width: none;
+    text-wrap: pretty;
+  }
+  /* As a menu drill view, the picker's head, search, list and notes sit on the menu's row gap (1px; Minimal 0), as Design's
+     drill views, which are fragments inside the Menu (a card menu's display: contents body passes the gap on) */
+  .td-menu :is(.td-item-picker, .td-project-picker) {
+    gap: inherit;
+  }
+  .td-item-picker-row,
+  .td-picker-row {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-width: 0;
+    min-height: 30px;
+    padding: var(--sp-1) var(--sp-2);
+    border-radius: var(--radius-md);
+    font: var(--weight-regular) 13px / 18px var(--font-ui);
+    color: var(--ink-900);
+    cursor: pointer;
+  }
+  .td-item-picker-list:not([data-quiet="true"]) .td-item-picker-row[aria-selected="true"],
+  .td-item-picker-row:hover,
+  .td-picker-row:hover,
+  .td-picker-row:focus-visible {
+    background: var(--action-subtle);
+  }
+  .td-picker-row:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring) inset;
+  }
+  /* Key, title and list name share a baseline and the glyph centres, as in Design's .td-ip-row (a centred MenuItem whose label is a baseline
+     flex): the one line is centred in the row by align-content, which needs a multi-line container. The title's 0 basis keeps it on that line. */
+  .td-item-picker-row {
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: baseline;
+  }
+  /* The status glyph fills a Menu row's 16px icon slot (Design draws the rows as MenuItems), so keys and titles sit on Design's column */
+  .td-item-picker-row > svg {
+    flex: none;
+    align-self: center;
+    width: 16px;
+    height: 16px;
+  }
+  /* A neutral status glyph (New, Backlog, To-do) is ink-300, as Design's not-started glyph and list icons; Minimal keeps the row's ink */
+  html:not([data-theme="minimal"]) .td-item-picker-row > svg {
+    color: var(--ink-300);
+  }
+  /* An ItemPickerDrill's head: 4px gap and a 13px arrow; the project picker keeps its own */
+  .td-project-picker-head:has(+ .td-item-picker) {
+    gap: 4px;
+  }
+  .td-project-picker-head:has(+ .td-item-picker) > .td-iconbtn svg {
+    width: 13px;
+    height: 13px;
+  }
+  html[data-touch="true"] .td-item-picker-row,
+  html[data-touch="true"] .td-picker-row {
+    min-height: 44px;
+  }
+  .td-item-picker-key {
+    font: var(--weight-regular) 11px / 16px var(--font-mono);
+    color: var(--ink-400);
+    flex: none;
+  }
+  .td-item-picker-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .td-item-picker-title[data-done="true"] {
+    color: var(--ink-400);
+    text-decoration: line-through;
+  }
+  .td-item-picker-list-name {
+    font: var(--weight-regular) 11px / 16px var(--font-ui);
+    color: var(--ink-400);
+    flex: none;
+    max-width: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

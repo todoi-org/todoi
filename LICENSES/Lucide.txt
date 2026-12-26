@@ -1,4 +1,4 @@
-Lucide icons (https://lucide.dev), embedded in app.js as SVG path data.
+Lucide icons (https://lucide.dev), used through the lucide-react package and as SVG path data in the source.
 
 ISC License
 

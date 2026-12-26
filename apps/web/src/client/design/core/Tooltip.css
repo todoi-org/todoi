@@ -1,0 +1,166 @@
+/* Tooltip — the one styled hover hint (DESIGN.md › Tooltips). CSS hints use data-tip; scroll-clipped anchors use a Base UI portal; IconButton, MenuButton and SwatchGroup reuse these rules. Shown after --duration-slow. */
+@layer components {
+  .td-tooltip-positioner { z-index: var(--z-menu-detached); }
+  .td-tooltip-popup,
+  .td-tooltip[data-tip]::after {
+    padding: var(--sp-1) var(--sp-2);
+    border-radius: var(--radius-md);
+    background: var(--ink-900);
+    color: var(--surface-card);
+    font: var(--weight-medium) var(--text-sm) / 18px var(--font-ui);
+    letter-spacing: 0.01em;
+    box-shadow: var(--shadow-raised);
+  }
+  .td-tooltip-popup { max-width: min(320px, calc(100vw - 16px)); }
+  .td-tooltip-arrow {
+    width: 8px;
+    height: 8px;
+    background: var(--ink-900);
+    transform: rotate(45deg);
+  }
+  .td-tooltip-arrow[data-side="bottom"] { top: -4px; }
+  .td-tooltip-arrow[data-side="top"] { bottom: -4px; }
+  .td-tooltip-arrow[data-side="left"] { right: -4px; }
+  .td-tooltip-arrow[data-side="right"] { left: -4px; }
+  .td-tooltip[data-tip] {
+    position: relative;
+  }
+  .td-tooltip[data-tip]::after {
+    content: attr(data-tip);
+    /* Drawn text, not part of the control's name: a labeled control already says it (Minimal shows the hint beside its
+       own hidden text, which once made "Share Share"). The plain line stays for a browser without the alt syntax. */
+    content: attr(data-tip) / "";
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 6px);
+    transform: translate(-50%, -2px);
+    z-index: var(--z-menu-nav);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity var(--duration-base) var(--ease-standard),
+      transform var(--duration-base) var(--ease-standard);
+    transition-delay: 0s;
+  }
+  .td-tooltip[data-tip]::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 1px);
+    transform: translate(-50%, -2px);
+    z-index: var(--z-menu-nav);
+    border: 5px solid transparent;
+    border-top: 0;
+    border-bottom-color: var(--ink-900);
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity var(--duration-base) var(--ease-standard),
+      transform var(--duration-base) var(--ease-standard);
+    transition-delay: 0s;
+  }
+  .td-tooltip[data-tip]:hover::after,
+  .td-tooltip[data-tip]:focus-visible::after,
+  .td-tooltip[data-tip]:focus-within::after,
+  .td-tooltip[data-tip]:hover::before,
+  .td-tooltip[data-tip]:focus-visible::before,
+  .td-tooltip[data-tip]:focus-within::before {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: var(--duration-slow);
+  }
+  /* An open menu or picker hangs below its trigger, where the hint would sit. */
+  .td-tooltip[data-tip][aria-expanded="true"]::after,
+  .td-tooltip[data-tip][aria-expanded="true"]::before,
+  .td-tooltip[data-tip][data-tip-off="true"]::after,
+  .td-tooltip[data-tip][data-tip-off="true"]::before {
+    opacity: 0 !important;
+  }
+  /* One hint at a time, and the pointer's wins: while a hinted control is hovered, a hint another
+     control shows only because it holds focus (keyboard focus left there, focus handed back by a closing panel) stays
+     down, so two pills never overlap in a row of icon buttons. */
+  :root:has(.td-tooltip[data-tip]:hover, [data-tip-float]:hover) .td-tooltip[data-tip]:not(:hover)::after,
+  :root:has(.td-tooltip[data-tip]:hover, [data-tip-float]:hover) .td-tooltip[data-tip]:not(:hover)::before,
+  :root:has(.td-tooltip[data-tip]:hover) .td-tooltip-popup {
+    opacity: 0 !important;
+  }
+
+  .td-tooltip[data-tip-side="bottom-start"]::after {
+    left: 0;
+    transform: translate(0, -2px);
+  }
+  .td-tooltip[data-tip-side="bottom-start"]:hover::after,
+  .td-tooltip[data-tip-side="bottom-start"]:focus-visible::after,
+  .td-tooltip[data-tip-side="bottom-start"]:focus-within::after {
+    transform: translate(0, 0);
+  }
+  .td-tooltip[data-tip-side="bottom-end"]::after {
+    left: auto;
+    right: 0;
+    transform: translate(0, -2px);
+  }
+  .td-tooltip[data-tip-side="bottom-end"]:hover::after,
+  .td-tooltip[data-tip-side="bottom-end"]:focus-visible::after,
+  .td-tooltip[data-tip-side="bottom-end"]:focus-within::after {
+    transform: translate(0, 0);
+  }
+  .td-tooltip[data-tip-side="top"]::after {
+    top: auto;
+    bottom: calc(100% + 6px);
+    transform: translate(-50%, 2px);
+  }
+  .td-tooltip[data-tip-side="top"]::before {
+    top: auto;
+    bottom: calc(100% + 1px);
+    border: 5px solid transparent;
+    border-bottom: 0;
+    border-top-color: var(--ink-900);
+    transform: translate(-50%, 2px);
+  }
+  .td-tooltip[data-tip-side="top"]:hover::after,
+  .td-tooltip[data-tip-side="top"]:focus-visible::after,
+  .td-tooltip[data-tip-side="top"]:focus-within::after,
+  .td-tooltip[data-tip-side="top"]:hover::before,
+  .td-tooltip[data-tip-side="top"]:focus-visible::before,
+  .td-tooltip[data-tip-side="top"]:focus-within::before {
+    transform: translate(-50%, 0);
+  }
+  .td-tooltip[data-tip-side="left"]::after {
+    left: auto;
+    right: calc(100% + 6px);
+    top: 50%;
+    transform: translate(2px, -50%);
+  }
+  .td-tooltip[data-tip-side="left"]::before {
+    display: none;
+  }
+  .td-tooltip[data-tip-side="left"]:hover::after,
+  .td-tooltip[data-tip-side="left"]:focus-visible::after,
+  .td-tooltip[data-tip-side="left"]:focus-within::after {
+    transform: translate(0, -50%);
+  }
+
+  /* Labeled controls carry the hint too, but it stays off while their text label is visible;
+     a theme that hides the label (Minimal's icon-only toolbar) turns it on. */
+  .td-tooltip-labeled[data-tip]::after,
+  .td-tooltip-labeled[data-tip]::before {
+    display: none;
+  }
+
+  /* Press-to-dismiss: a tap, click or Enter/Space on the control drops its hint at once (no fade), so the menu or view change it triggers never appears under a lingering pill. Tooltip.tsx sets data-tip-pressed; it clears when the pointer leaves or focus moves on, and focus returning from a closed menu does not bring the hint back. */
+  .td-tooltip[data-tip]:active::after,
+  .td-tooltip[data-tip]:active::before,
+  .td-tooltip[data-tip][data-tip-pressed]::after,
+  .td-tooltip[data-tip][data-tip-pressed]::before {
+    opacity: 0 !important;
+    transition: none !important;
+  }
+  /* Timed out or put away with Escape: a hint that has shown for TIP_LINGER_MS (Tooltip.tsx sets data-tip-spent) fades a little slower than a pointer leaving (nothing the person did closed it, so it should not flicker away), and stays down under the same rule as a press, so a pointer left resting on a control never pins its hint. */
+  .td-tooltip[data-tip][data-tip-spent]::after,
+  .td-tooltip[data-tip][data-tip-spent]::before {
+    opacity: 0 !important;
+    transition-duration: var(--duration-overlay) !important;
+    transition-delay: 0s !important;
+  }
+}

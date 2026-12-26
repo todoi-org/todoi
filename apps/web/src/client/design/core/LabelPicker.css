@@ -1,0 +1,187 @@
+@layer components {
+  .td-label-picker-row {
+    position: relative;
+  }
+  .td-label-picker-bar {
+    display: inline-block;
+    width: 22px;
+    height: 8px;
+    border-radius: 3px;
+    flex: none;
+  }
+  .td-label-picker-name-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* The check sits on the row's right edge like the member picker's; the hover pencil sits just left of it */
+  .td-label-picker-check {
+    flex: none;
+    color: var(--ink-600);
+  }
+  .td-label-picker-edit {
+    position: absolute;
+    right: 28px;
+    top: 3px;
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+  .td-label-picker-row:hover .td-label-picker-edit,
+  .td-label-picker-row:focus-within .td-label-picker-edit {
+    opacity: 1;
+  }
+  .td-label-picker-action {
+    width: 100%;
+    border: 0;
+    background: none;
+    text-align: left;
+    color: var(--ink-900);
+  }
+  /* Its plus fills a menu row's 16px glyph slot in the menu glyph's ink-600 (Design draws New label / Create as MenuItems); Minimal keeps the row's ink */
+  html:not([data-theme="minimal"]) .td-label-picker-action > svg {
+    color: var(--ink-600);
+  }
+  .td-label-picker-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 6px;
+  }
+  .td-label-picker-form-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font: var(--weight-semibold) 13px / 18px var(--font-ui);
+    color: var(--ink-900);
+  }
+  .td-label-picker-name {
+    height: 30px;
+    padding: 0 var(--sp-2);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-input);
+    background: var(--surface-card);
+    font: var(--weight-regular) 13px / 18px var(--font-ui);
+    color: var(--ink-900);
+    outline: none;
+    box-shadow: var(--shadow-input);
+  }
+  .td-label-picker-name:focus {
+    border-color: var(--ink-400);
+  }
+  .td-label-picker-swatches {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+  }
+  .td-label-picker-swatch {
+    height: 24px;
+    border: 0;
+    padding: 0;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .td-label-picker-swatch:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--surface-card),
+      0 0 0 4px var(--focus-ring);
+  }
+  .td-label-picker-swatch[aria-checked="true"] {
+    box-shadow:
+      0 0 0 2px var(--surface-card),
+      0 0 0 4px var(--ink-900);
+  }
+  .td-label-picker-preview {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .td-label-picker-duplicate {
+    font: var(--weight-regular) 11px / 15px var(--font-ui);
+    color: var(--danger);
+  }
+  .td-label-picker-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-divider);
+  }
+  .td-label-picker-foot .td-btn {
+    height: 28px;
+    padding: 0 10px;
+    font: var(--weight-medium) 13px / 18px var(--font-ui);
+  }
+  .td-label-picker-confirm {
+    margin-left: auto;
+    font: var(--type-small);
+    color: var(--ink-600);
+  }
+  .td-label-picker-danger {
+    color: var(--danger);
+  }
+  .td-label-picker-push {
+    margin-left: auto;
+  }
+  .td-label-picker-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    flex-wrap: wrap;
+  }
+  .td-label-picker-value[data-placeholder="true"],
+  .td-member-picker-value[data-placeholder="true"],
+  .td-cover-picker-value[data-placeholder="true"] {
+    color: var(--ink-600);
+    font-weight: var(--weight-regular);
+  }
+  /* Aside buttons: quiet until hovered (the overlay rail) */
+  .td-aside-btn {
+    justify-content: flex-start;
+  }
+  /* Labels that wrap onto more rows grow the field instead of spilling over the rows around it; the glyph stays
+     on the first row, where a single row puts it */
+  .td-modal-aside .td-aside-btn:has(> .td-label-picker-value) {
+    height: auto;
+    min-height: var(--size-control);
+    align-items: flex-start;
+    padding-block: 6px;
+  }
+  .td-modal-aside .td-aside-btn:has(> .td-label-picker-value) > svg {
+    margin-top: 2px;
+  }
+  /* One weight for every row: a set value, an unset field and an action all read
+     regular, as Minimal's rail does; unset vs set is told by color alone (ink-600 vs ink) */
+  .td-modal-aside .td-btn-outline {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    font-weight: var(--weight-regular);
+  }
+  .td-modal-aside .td-btn-outline:hover,
+  .td-modal-aside .td-btn-outline:active,
+  .td-modal-aside .td-btn-outline[aria-expanded="true"],
+  .td-modal-aside .td-btn-outline:focus-visible {
+    border-color: var(--border-input);
+    box-shadow: var(--shadow-input);
+  }
+  .td-modal-aside .td-btn-outline:hover {
+    background: var(--surface-panel);
+  }
+  .td-modal-aside .td-btn-outline:active,
+  .td-modal-aside .td-btn-outline[aria-expanded="true"] {
+    background: var(--surface-list);
+  }
+  .td-modal-aside .td-btn-outline[aria-pressed="true"] {
+    color: var(--blue-500);
+  }
+}

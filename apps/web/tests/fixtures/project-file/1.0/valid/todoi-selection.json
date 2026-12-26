@@ -1,0 +1,28 @@
+{
+  "$schema": "https://todoi.org/schema/project-v1.json",
+  "format": "todoi.project",
+  "version": 1,
+  "minor": 0,
+  "scope": "selection",
+  "title": "Website relaunch",
+  "uuid": "0f8fad5b-d9cb-469f-a165-70867728950e",
+  "lists": [
+    {
+      "id": "w7q2e1b",
+      "name": "Doing",
+      "items": [
+        {
+          "id": "m4n5b6v",
+          "key": "WEB-15",
+          "title": "Review the copy",
+          "done": false,
+          "status": "new",
+          "priority": "urgent",
+          "labels": [
+            "copy"
+          ]
+        }
+      ]
+    }
+  ]
+}

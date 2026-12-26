@@ -1,0 +1,57 @@
+/* Release the app's scroll containers so the printed content can span pages. */
+@media print {
+  html, body {
+    height: auto !important;
+    overflow: visible !important;
+    background: white !important;
+    color: #131f45 !important;
+  }
+
+  html { color-scheme: light; }
+
+  .td-pagehead, .td-sidebar, .td-subnav, .td-guest, .td-toast, .td-bulk,
+  .td-hint, .td-popover, .td-share-menu, .td-appearance-menu, .td-sidebar-menu,
+  .td-modal-backdrop, .td-modal-corner, .td-list-view-tail, .td-board-tail,
+  .td-list-section-add, .td-list-section-addbtn, .td-list-section-addrow, .td-list-column-add,
+  .td-list-section-fold[data-collapsed="true"], .td-virtual-gap, [data-print="hide"] {
+    display: none !important;
+  }
+
+  body:has(.td-modal-viewport .td-modal[data-open]) #root {
+    display: none !important;
+  }
+
+  .td-app, .td-app-body, .td-app-page, .td-app-content, .td-list-view,
+  .td-board, .td-list-column, .td-list-column-cards, .td-list-section-fold-in,
+  .td-modal-viewport, .td-modal {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .td-app, .td-app-body, .td-app-page, .td-app-content, .td-board, .td-modal-viewport,
+  .td-modal-body, .td-modal.is-sheet, .td-modal.is-sheet .td-modal-body,
+  .td-list-section-fold[data-collapsed="false"] { display: block !important; }
+
+  .td-board > .td-list-column, .td-modal {
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  .td-modal-viewport {
+    position: static !important;
+    padding: 0 !important;
+  }
+
+  .td-modal, .td-modal.is-sheet { border-radius: 0 !important; }
+
+  .td-modal .td-modal-aside {
+    width: auto !important;
+    max-width: none !important;
+  }
+  .td-modal.is-sheet .td-modal-head { position: static !important; }
+  .td-card, .td-list-column, .td-modal { box-shadow: none !important; }
+  .td-card, .td-list-row { break-inside: avoid; }
+  * { transition: none !important; animation: none !important; }
+  a { color: inherit; text-decoration: none; }
+}
