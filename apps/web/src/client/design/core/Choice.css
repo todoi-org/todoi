@@ -1,4 +1,4 @@
-/* Choice — one native radio in a card, in a fieldset of .td-choices (Delete list). */
+/* Choice — one native radio in a card, in a fieldset of .td-choices (Delete list, Import's Review). */
 @layer components {
   /* A group of choices (a fieldset of .td-choices): native radios in cards. */
   .td-choices {

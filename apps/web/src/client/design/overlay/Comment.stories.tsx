@@ -95,3 +95,28 @@ export const Activity: Story = {
 export const Collaborators: Story = {
   args: { ...Activity.args, source: { agent: "Claude" }, children: "added this Item to To do" },
 };
+
+/** In the Item, an agent's row says its AI and who answers for it. */
+export const AgentWithModel: Story = {
+  args: { ...Activity.args, author: "Hermes", source: { agent: "Hermes", agentOnly: true, model: "Claude Opus 5.6", answersTo: [{ name: "Robin" }] }, children: "added this Item" },
+  async play({ canvasElement }) {
+    await expect(canvasElement.querySelector(".td-comment-body")!.textContent!.replace(/\s+/g, " ")).toContain("agent Hermes (Claude Opus 5.6), for Robin, added this Item");
+  },
+};
+/** An agent may answer for an agent: the chain is followed to its person. One that names no person says so. */
+export const AgentChain: Story = {
+  render: (args) => (
+    <div style={{ display: "grid", gap: 12 }}>
+      <Comment {...args} author="Scout" source={{ agent: "Scout", agentOnly: true, model: "Claude Haiku 5.5", answersTo: [{ name: "Hermes", agent: true, model: "Claude Opus 5.6" }, { name: "Robin" }] }} />
+      <Comment {...args} author="Sam Verhoeven" source={{ agent: "Scout", answersTo: [{ name: "Hermes", agent: true }] }} />
+    </div>
+  ),
+  args: { ...Activity.args, children: "added this Item" },
+  async play({ canvas, canvasElement }) {
+    const [chain, open] = [...canvasElement.querySelectorAll(".td-comment-body")].map((el) => el.textContent!.replace(/\s+/g, " "));
+    await expect(chain).toContain("Scout (Claude Haiku 5.5), for Hermes (Claude Opus 5.6), for Robin, added this Item");
+    await expect(open).toContain("Sam Verhoeven with Scout, for Hermes (no person named), added this Item");
+    // Each agent in the sentence has the glyph, read as the word.
+    await expect(canvas.getAllByRole("img", { name: "agent" })).toHaveLength(3);
+  },
+};

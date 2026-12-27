@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { parseCsv, parseMarkdown, parseProjectFile, parseTrello, planCounts } from "./importData";
 import { selectionDoc } from "./exportData";
+import { settleCredits } from "../../shared/projectDoc/credit";
 import { toEmbridge } from "../../shared/projectDoc/embridge";
 import { importDocSchema } from "../../shared/import";
 import { orList } from "../../shared/projectDoc/comingSoon";
@@ -177,6 +179,34 @@ describe("import parsers", () => {
     expect(parseCsv("Title,Status\nA,Doing\n").lists.map((l) => [l.name, l.items[0]!.status])).toEqual([["Doing", null]]);
     // A Canceled Status is closed too: the Item is done.
     expect(parseCsv("Title,List,Status\nA,Doing,Canceled\n").lists[0]!.items.map((x) => [x.status, x.done])).toEqual([["CANCELED", true]]);
+  });
+});
+
+describe("who made an Item, in Review", () => {
+  const fixture = (name: string) => readFileSync(new URL(`../../../tests/fixtures/credits/${name}`, import.meta.url), "utf8");
+  it("doesn't list a credit's fields among what Todoi doesn't show, however a file writes it", () => {
+    for (const plan of [parseProjectFile(fixture("examples.json")), parseMarkdown(fixture("examples.md")), parseProjectFile(fixture("forms.json"))]) {
+      expect(plan.warnings).toEqual([]);
+      expect(plan.credits).toBeUndefined();
+    }
+  });
+  it("lists each Item whose author line and details disagree, with both versions, as a question and not a warning", () => {
+    const plan = parseProjectFile(fixture("conflict.json"));
+    expect(plan.warnings).toEqual([]);
+    expect(plan.credits).toEqual([
+      {
+        at: 0,
+        title: "Draft the release notes",
+        line: { author: "Robin with Claude Opus 5.6", agent: "Scout", ai: null },
+        details: { author: "Robin with Claude Opus 5.5", agent: "Scout", ai: { provider: "Claude", model: "Opus", version: "5.5" } },
+      },
+    ]);
+    // Create can't send the file until each is answered; either answer makes one credit of it.
+    expect(importDocSchema.safeParse(plan.doc).success).toBe(false);
+    for (const [pick, version] of [["line", "5.6"], ["details", "5.5"]] as const) {
+      const [made] = importDocSchema.parse(settleCredits(plan.doc!, { 0: pick })).lists[0]!.items;
+      expect(made!.fields.author).toBe(`Robin with Claude Opus ${version}`);
+    }
   });
 });
 

@@ -8,12 +8,14 @@ import { wouldExceedMessage } from "../../shared/accountLimits";
 import { othersAssigned, othersAssignedInDoc } from "../../shared/import";
 import { CODECS } from "../../shared/projectDoc/codecs";
 import { orList, TODOI_FILE_FORMATS } from "../../shared/projectDoc/comingSoon";
+import { aiWords, creditWords, settleCredits } from "../../shared/projectDoc/credit";
 import { decodeUtf8, NotUtf8Error, projectFileSizeProblem } from "../../shared/projectDoc/strict";
 import { STATUS_NAMES } from "../../shared/item-status";
 import { useMe } from "../data/account";
 import { newId } from "../data/mutations";
 import { useProjectMutations } from "../data/projects";
 import { Button } from "../design/core/Button";
+import { Choice } from "../design/core/Choice";
 import { Icon, type IconName } from "../design/core/Icon";
 import { Segmented } from "../design/core/Segmented";
 import { Select } from "../design/core/Select";
@@ -54,6 +56,7 @@ const SOURCES: Record<Source, SourceSpec> = {
       ["status · prio · tags · on · due", "Properties", "Dates: on is the start, due the due date. Tags become labels"],
       ["> comment", "Comment", "Posted by you, headed with the original author and date"],
       ["- [name](path)", "Attachment link", "Shown on the Item as a link; files aren't copied"],
+      ["author · author-agent", "Creator", "Who made the Item, as written: a person, an AI, an agent. Members of the new Project are linked"],
       ["Other fields", "—", "Kept for export, not shown yet"],
       ["id · key", "—", "Ids are kept. Keys are Todoi's own, so each Item gets a new one"],
       ["title: in the <!-- --> block", "Project name", "Else the file's name"],
@@ -94,7 +97,8 @@ const SOURCES: Record<Source, SourceSpec> = {
       ["labels · assignees", "Labels · Assignees", "Labels are created. You're assigned where the file names you; other names are kept for export"],
       ["comments[]", "Comment", "Posted by you, headed with the original author and date"],
       ["attachments[]", "Attachment link", "Shown on the Item as a link; files aren't copied"],
-      ["fields", "—", "Kept for export, not shown yet"],
+      ["creator · fields.author", "Creator", "Who made the Item: a person, an AI and its details, an agent. Members of the new Project are linked"],
+      ["fields", "—", "Others are kept for export, not shown yet"],
       ["id · key", "—", "Ids are kept. Keys are Todoi's own, so each Item gets a new one"],
     ],
   },
@@ -108,10 +112,11 @@ export function ImportScreen() {
   const [text, setText] = useState("");
   const [fileName, setFileName] = useState<string | null>(null);
   const [plan, setPlan] = useState<ReviewPlan | null>(null);
+  const [picks, setPicks] = useState<Readonly<Record<number, "line" | "details">>>({});
   const [name, setName] = useState("");
   const [groupId, setGroupId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const creation = useRef<{ id: string; plan: ReviewPlan; name: string; groupId: string } | null>(null);
+  const creation = useRef<{ id: string; plan: ReviewPlan; picks: typeof picks; name: string; groupId: string } | null>(null);
   const choices = useGroupChoices();
   const pm = useProjectMutations();
   // Each Review brings its card into view and focus to its heading: it renders below the paste field, out of sight
@@ -137,6 +142,7 @@ export function ImportScreen() {
     const others = user ? (p.doc ? othersAssignedInDoc(p.doc, user) : othersAssigned(p, user)) : 0;
     const said = p.doc ? `${count(others, "item")} assigned to someone else arrive${others === 1 ? "s" : ""} without them; the names are kept for export. Invite them to the new Project, then assign them` : `${count(others, "item")} assigned to someone else will arrive unassigned. Invite them to the new Project, then assign them`;
     setPlan(others ? { ...p, warnings: [...p.warnings, said] } : p);
+    setPicks({});
     setName(p.name);
     // Where the person was last working, in sidebar order
     setGroupId((g) => g ?? choices.defaultGroupId ?? null);
@@ -146,11 +152,11 @@ export function ImportScreen() {
     if (!plan || !groupId || !name.trim()) return;
     const projectName = name.trim();
     const previous = creation.current;
-    const id = previous?.plan === plan && previous.name === projectName && previous.groupId === groupId ? previous.id : newId();
-    creation.current = { id, plan, name: projectName, groupId };
+    const id = previous?.plan === plan && previous.picks === picks && previous.name === projectName && previous.groupId === groupId ? previous.id : newId();
+    creation.current = { id, plan, picks, name: projectName, groupId };
     pm.importProject.mutate(
-      // A file's document goes as it was read; the plan only showed it.
-      plan.doc ? { id, groupId, name: projectName, doc: plan.doc } : { id, groupId, name: projectName, plan },
+      // A file's document goes as it was read, with the creators picked here; the plan only showed it.
+      plan.doc ? { id, groupId, name: projectName, doc: plan.credits ? settleCredits(plan.doc, picks) : plan.doc } : { id, groupId, name: projectName, plan },
       {
         onSuccess: (made) => {
           rememberSlug(made.project);
@@ -163,6 +169,7 @@ export function ImportScreen() {
     );
   };
   const counts = plan ? planCounts(plan) : null;
+  const unsettled = plan?.credits?.filter((c) => !picks[c.at]).length ?? 0;
   const refused = !!plan && !plan.doc && !plan.lists.length && plan.warnings.length > 0;
   // The new Project and its Items must fit the account's limits (shared/accountLimits.ts): said here, before Create, which
   // waits. The server holds the limits anyway.
@@ -241,7 +248,7 @@ export function ImportScreen() {
           group={{
             id: "review",
             title: "Review",
-            tone: warnings.length ? "warn" : undefined,
+            tone: warnings.length || unsettled ? "warn" : undefined,
             // A refused file shows its reasons first: no counts, no name or group to fill in.
             sub: refused ? undefined : [count(counts.lists, "list"), count(counts.items, "item"), count(counts.subitems, "subitem"), count(counts.labels, "label"), counts.comments ? count(counts.comments, "comment") : null].filter(Boolean).join(" · "),
             rows: refused ? [] : [
@@ -268,6 +275,26 @@ export function ImportScreen() {
                     </Button>
                   </div>
                 ) : null}
+              </>
+            ) : null}
+            {plan.credits ? (
+              <>
+                <div className="td-import-head">Choose who made {plan.credits.length === 1 ? "this Item" : "these Items"}</div>
+                <p className="td-import-ask">The file's author line and its creator details disagree. Todoi writes both from the one you keep.</p>
+                {plan.credits.map((c) => (
+                  <fieldset key={c.at} className="td-choices td-import-credit">
+                    <legend>
+                      <span className="td-sr-only">Who made </span>
+                      {c.title}
+                    </legend>
+                    {([["line", "Keep the author line"], ["details", "Keep the details"]] as const).map(([side, label]) => (
+                      <Choice key={side} name={`import-credit-${c.at}`} title={label} checked={picks[c.at] === side} onChange={() => setPicks((all) => ({ ...all, [c.at]: side }))}>
+                        <span className="td-import-credit-who">{creditWords(c[side])}</span>
+                        {c[side].ai ? <span className="td-import-credit-who">AI details: {aiWords(c[side].ai)}</span> : null}
+                      </Choice>
+                    ))}
+                  </fieldset>
+                ))}
               </>
             ) : null}
             {!refused ? (
@@ -316,13 +343,13 @@ export function ImportScreen() {
               {
                 id: "confirm",
                 label: "Create the Project",
-                hint: "Nothing is saved until you create it",
+                hint: unsettled ? `Choose who made ${count(unsettled, "item")} first` : "Nothing is saved until you create it",
                 control: (
                   <>
                     <Button variant="ghost" onClick={() => setPlan(null)}>
                       Cancel
                     </Button>
-                    <Button variant="primary" icon="plus" disabled={busy || !name.trim() || !groupId || refused || !!overLimit || (!plan.doc && !counts.items)} onClick={create}>
+                    <Button variant="primary" icon="plus" disabled={busy || !name.trim() || !groupId || refused || !!overLimit || unsettled > 0 || (!plan.doc && !counts.items)} onClick={create}>
                       {busy ? "Creating…" : "Create Project"}
                     </Button>
                   </>

@@ -51,6 +51,27 @@
     padding-left: 18px;
     color: var(--ink-900);
   }
+  .td-import-ask {
+    margin: 0 0 var(--sp-2);
+    font: var(--type-small);
+  }
+  /* An Item whose file names two creators: both as choices, side by side where they fit */
+  .td-import-credit {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+  .td-import-credit > legend {
+    margin-bottom: 6px;
+    padding: 0;
+    font: var(--weight-medium) var(--text-sm) / var(--lh-sm) var(--font-ui);
+    color: var(--ink-900);
+    overflow-wrap: anywhere;
+  }
+  /* What the two differ in, whole: its last words may be all that differs */
+  .td-import-credit-who {
+    display: block;
+    color: var(--ink-900);
+    overflow-wrap: anywhere;
+  }
   .td-import-table {
     width: 100%;
     border-collapse: collapse;

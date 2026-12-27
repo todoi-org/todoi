@@ -1,4 +1,5 @@
 import type { CreateItemInput, UpdateItemInput } from "../../shared/items";
+import { keepAgentFacts } from "../../shared/creator";
 import { applyCompletion, arrivingRole, checkedMoveTarget, initialStatus, retick, statusChange, untickForNext, type CheckedMoveProject } from "../../shared/completion";
 import type { ItemStatus } from "../../shared/item-status";
 import type { Item } from "./api";
@@ -119,7 +120,8 @@ export function optimisticUpdate(items: Item[], id: string, { links, ...changes 
   // Links are kept with what a file says about the Item (attachmentLinks.ts)
   if (links) changes = { ...changes, syncExtra: { ...cur.syncExtra, attachments: links } };
   // A corrected creator reads as edited at once; the server's answer brings who and when.
-  if (changes.creator) changes = { ...changes, creator: { ...changes.creator, edit: { by: "", at: cur.creator?.edit?.at ?? new Date().toISOString() } } };
+  // What is known of the agent, its AI and who answers for it, stays while the same agent is named.
+  if (changes.creator) changes = { ...changes, creator: { ...keepAgentFacts(changes.creator, cur.creator), edit: { by: "", at: cur.creator?.edit?.at ?? new Date().toISOString() } } };
   const next = { ...cur, ...changes };
   const { patch, occurrence } = applyCompletion(next, request);
   const updated: Item = { ...next, ...patch };

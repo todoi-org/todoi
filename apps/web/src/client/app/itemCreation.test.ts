@@ -50,3 +50,24 @@ it("offers the Project's agents before the common ones, each once", () => {
   const items = [{ creator: { agent: "claude" } }, { creator: { agent: "Hermes" } }, { creator: null }] as Item[];
   expect(agentsToOffer(items)).toEqual(["claude", "Hermes", "Claude", "Codex", "Cursor", "Copilot"]);
 });
+
+describe("an agent's AI and who answers for it", () => {
+  it("go with the Item's added row, the chain by name down to its person", () => {
+    const creator = { agent: "Scout", model: "Claude Haiku 5.5", for: [{ agent: "Hermes", model: "Claude Opus 5.6" }, { userId: "u1" }] };
+    const c = itemCreation(item({ createdBy: null, creator }), { added: null, people: [robin] }, [], []);
+    expect(c!.author).toBe("Scout");
+    expect(c!.source).toMatchObject({ agent: "Scout", agentOnly: true, model: "Claude Haiku 5.5", answersTo: [{ name: "Hermes", agent: true, model: "Claude Opus 5.6" }, { name: "Robin" }] });
+    // A person who did it with the agent; a name nobody here has; nothing said.
+    expect(itemCreation(item({ creator: { userId: "u1", agent: "Hermes", for: [{ name: "Zoe" }] } }), { added: null, people: [robin] }, [], [robin])!.source).toMatchObject({ agent: "Hermes", agentOnly: false, answersTo: [{ name: "Zoe" }] });
+    expect(itemCreation(item({ creator: { agent: "Hermes" } }), { added: null, people: [robin] }, [], [robin])!.source).not.toHaveProperty("model");
+    expect(itemCreation(item({ creator: { agent: "Hermes" } }), { added: null, people: [robin] }, [], [robin])!.source).not.toHaveProperty("answersTo");
+  });
+
+  it("aren't sent as if typed when the picker corrects who it was", () => {
+    const c = itemCreation(item({ createdBy: null, creator: { agent: "Hermes", model: "Claude Opus 5.6", for: [{ userId: "u1" }], ai: { provider: "Claude", model: "Opus", version: "5.6" } } }), { added: null, people: [robin] }, [], [robin])!;
+    expect(c.value).toEqual({ person: null, agent: "Hermes" });
+    expect(c.toSave({ person: null, agent: "Hermes" })).toEqual({ agent: "Hermes" });
+    expect(c.toSave({ person: "u1", agent: "Hermes" })).toEqual({ userId: "u1", agent: "Hermes" });
+    expect(c.toSave({ person: null, agent: "Codex" })).toEqual({ agent: "Codex" });
+  });
+});

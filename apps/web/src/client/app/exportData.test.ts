@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ApiError, type Item, type Label } from "../data/api";
 import { parseProjectFile } from "./importData";
+import { canonicalDoc } from "../../shared/projectDoc/normalize";
 import { docItem, docSubitem } from "../../shared/projectDoc/model";
 import { docToText, exportDocText, ExportRefused, fileSlug, itemToDoc, itemToMarkdown, itemsToCsv, runDownload, selectionDoc, type ProjectFile } from "./exportData";
 import { useFeedback } from "./feedback";
@@ -55,6 +56,29 @@ describe("export builders", () => {
       expect(plan.lists.map((l) => [l.name, l.items.map((i) => [i.title, i.subitems.map((s) => s.title)])])).toEqual([["Doing", [['Ship it, "now"', ["a"]]]]]);
       expect(plan.doc!.lists[0]!.items[0]!).toMatchObject({ description: "Body", attachments: [{ label: "spec.pdf", url: "https://example.com/api/attachments/a1/file" }], comments: [{ author: "Robin Ito" }, { author: "Sam", depth: 2 }] });
     }
+  });
+
+  it("writes who made an Item outside any Project, or just made, as the Project's own document would", async () => {
+    const opus = { provider: "Claude", model: "Opus", version: "5.6" };
+    const fields = { author: "Robin with Claude Opus 5.6", "author-agent": "Scout for @martin", ref: "7" };
+    const credited = item({ syncExtra: { fields }, creator: { userId: "u1", agent: "Scout", model: "Claude Opus 5.6", for: [{ name: "martin" }], ai: opus } });
+    const creator = { person: "Robin", agent: { name: "Scout", for: "@martin" }, ai: opus };
+    for (const doc of [itemToDoc("Inbox", credited, ctx, { subitems: [credited] }), selectionDoc(empty, [{ name: "Doing", items: [credited] }], ctx, [item({ ...credited, id: "sub", parentItemId: "x" })])]) {
+      const [top] = JSON.parse(await docToText("json", doc)).lists[0].items;
+      for (const made of [top, top.subitems[0]]) expect(made).toMatchObject({ fields, creator });
+      expect(await docToText("md", doc)).toContain("author: Robin with Claude Opus 5.6, author-agent: Scout for @martin");
+      expect(parseProjectFile(await docToText("json", doc)).warnings).toEqual(["Fields Todoi doesn't show yet are kept with their Items for export: ref"]);
+    }
+  });
+  it("writes JSON as version 1.1 when it says who made an Item, and as 1.0 for tools that ask for it", async () => {
+    const doc = itemToDoc("P", item({ syncExtra: { fields: { author: "Robin with Claude Opus 5.6", "author-agent": "Scout" } }, creator: { userId: "u1", agent: "Scout", model: "Claude Opus 5.6", ai: { provider: "Claude", model: "Opus", version: "5.6" } } }), ctx);
+    const [now, older] = [JSON.parse(await exportDocText("json", doc)), JSON.parse(await exportDocText("json", doc, 0))];
+    expect([now.minor, older.minor]).toEqual([1, 0]);
+    expect(older.lists[0].items[0]).not.toHaveProperty("creator");
+    expect(older.lists[0].items[0].fields).toEqual({ author: "Robin with Claude Opus 5.6", "author-agent": "Scout", "author-provider": "Claude", "author-model": "Opus", "author-version": "5.6" });
+    // Both read back as the same credit.
+    const read = (file: unknown) => canonicalDoc(parseProjectFile(JSON.stringify(file)).doc!).lists;
+    expect(read(older)).toEqual(read(now));
   });
 
   it("won't download a JSON selection without all of its Items' details", () => {

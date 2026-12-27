@@ -96,6 +96,14 @@ describe("optimisticUpdate", () => {
     expect(ticks(optimisticUpdate(family.map((i) => (i.id === "w" ? { ...i, dueDate: "2026-09-19" } : i)), "w", {}, { done: true, ifDue: "2026-09-12" }, project))).toEqual(ticks(family));
   });
 
+  it("keeps the agent's AI and who answers for it when another person is named, and drops them with the agent", () => {
+    const facts = { model: "Claude Opus 5.6", for: [{ name: "Martin" }], ai: { provider: "Claude", model: "Opus", version: "5.6" } };
+    const scouted = [item("a", { creator: { userId: "u1", agent: "Scout", ...facts } })];
+    const corrected = (creator: Item["creator"]) => optimisticUpdate(scouted, "a", { creator }, {}, project)[0]!.creator;
+    expect(corrected({ userId: "u2", agent: "Scout" })).toEqual({ userId: "u2", agent: "Scout", ...facts, edit: { by: "", at: expect.any(String) } });
+    expect(corrected({ userId: "u1", agent: "Codex" })).toEqual({ userId: "u1", agent: "Codex", edit: { by: "", at: expect.any(String) } });
+  });
+
   it("moves nothing without the Project, with the setting off, or for a Status edit", () => {
     expect(optimisticUpdate(items, "a", {}, { done: true }, null).find((i) => i.id === "a")).toMatchObject({ listId: "l1", done: true });
     expect(optimisticUpdate(items, "a", {}, { done: true }, { ...project, checkedMove: false }).find((i) => i.id === "a")).toMatchObject({ listId: "l1", done: true });

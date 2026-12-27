@@ -50,7 +50,7 @@ test("the added row changes who created the Item, and a reload keeps it", async 
     await panel.getByRole("checkbox", { name: before }).click();
     await expect(row.locator("b")).toHaveText(["Claude Opus 5.6"]);
     await page.keyboard.press("Escape");
-    await expect.poll(async () => (await db("select creator, sync_extra from items where id = $1", [id]))[0]).toMatchObject({ creator: { agent: "Claude Opus 5.6" }, sync_extra: { fields: { author: "Claude Opus 5.6" } } });
+    await expect.poll(async () => (await db("select creator, sync_extra from items where id = $1", [id]))[0]).toMatchObject({ creator: { agent: "Claude Opus 5.6" }, sync_extra: { fields: { author: "agent Claude Opus 5.6" } } });
 
     await page.reload();
     await expect(row).toContainText("Claude Opus 5.6 added this Item to To-do");

@@ -1,5 +1,6 @@
 // Choice — one choice of a group: a native radio in a card, so arrow keys and the group's name come from the browser.
-// Put several in a <fieldset className="td-choices"> with a <legend>. Used by Delete list (move the items, or delete them too).
+// Put several in a <fieldset className="td-choices"> with a <legend>. Used by Delete list (move the items, or delete them too)
+// and by Import's Review (which of two creators a file names is right).
 import { useId, type ReactNode } from "react";
 
 import { Icon, type IconName } from "./Icon";

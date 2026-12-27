@@ -6,6 +6,7 @@
 // from the server (`downloadAccountExport`). Spec: DESIGN.md › Export & print.
 import { importDocProblems, tidyImportDoc } from "../../shared/import";
 import { statusForDone } from "../../shared/item-status";
+import { storedCredit } from "../../shared/projectDoc/credit";
 import { fromEmbridge, UNNAMED_LIST, toEmbridge } from "../../shared/projectDoc/embridge";
 import { fromJson, toJson } from "../../shared/projectDoc/json";
 import { canonicalDoc } from "../../shared/projectDoc/normalize";
@@ -46,8 +47,8 @@ export function itemToMarkdown(it: Item, ctx: ExportContext, extra: { subitems?:
   return out.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";
 }
 
-/** What an Item is in a project document, from what the app shows: its properties by name and its key (no file id). */
-const docProps = (it: Item, ctx: ExportContext): Partial<DocSubitem> => ({ key: keyOf(it, ctx.prefix) ?? null, done: it.done, status: statusForDone(it.done, it.status), priority: it.priority, start: it.startDate, due: it.dueDate, dueTime: it.dueDate ? (it.dueTime ?? null) : null, labels: labelNames(it, ctx), assignees: assigneeNames(it, ctx), description: it.description?.trim() || null });
+/** What an Item is in a project document, from what the app has: its properties by name, its key (no file id), who made it and its other fields. */
+const docProps = (it: Item, ctx: ExportContext): Partial<DocSubitem> => ({ key: keyOf(it, ctx.prefix) ?? null, done: it.done, status: statusForDone(it.done, it.status), priority: it.priority, start: it.startDate, due: it.dueDate, dueTime: it.dueDate ? (it.dueTime ?? null) : null, labels: labelNames(it, ctx), assignees: assigneeNames(it, ctx), description: it.description?.trim() || null, ...storedCredit(it.syncExtra?.fields ?? {}, it.creator?.ai) });
 const toDocSubitem = (it: Item, ctx: ExportContext): DocSubitem => docSubitem(it.title, docProps(it, ctx));
 
 /** The whole Project as the server reads it for a download, with each row's file id. */
@@ -96,10 +97,10 @@ export function itemToDoc(title: string, it: Item, ctx: ExportContext, extra: { 
 export type DocFormat = "md" | "yaml" | "json";
 const DOC_MIME: Readonly<Record<DocFormat, string>> = { md: "text/markdown", yaml: "application/yaml", json: "application/json" };
 
-/** A format's writer and reader. YAML's load when first used, so they stay out of the app's first load. */
-async function docCodec(format: DocFormat): Promise<{ write: (doc: ProjectDoc) => string; read: (text: string) => DocParse }> {
+/** A format's writer and reader. YAML's load when first used, so they stay out of the app's first load. `minor`: the newest version a JSON file may say (docToFile). */
+async function docCodec(format: DocFormat, minor?: number): Promise<{ write: (doc: ProjectDoc) => string; read: (text: string) => DocParse }> {
   if (format === "md") return { write: (d) => toEmbridge(d), read: (t) => fromEmbridge(t) };
-  if (format === "json") return { write: toJson, read: fromJson };
+  if (format === "json") return { write: (d) => toJson(d, { minor }), read: fromJson };
   const { fromYaml, toYaml } = await import("../../shared/projectDoc/yaml");
   return { write: toYaml, read: fromYaml };
 }
@@ -113,8 +114,8 @@ export class ExportRefused extends Error {
 }
 
 /** Check the actual download against Review's limits, before handing it to the browser. */
-export async function exportDocText(format: DocFormat, doc: ProjectDoc): Promise<string> {
-  const codec = await docCodec(format);
+export async function exportDocText(format: DocFormat, doc: ProjectDoc, minor?: number): Promise<string> {
+  const codec = await docCodec(format, minor);
   const text = codec.write(doc);
   const sizeProblem = textSizeProblem(text);
   const trySmaller = (problem: string) => new ExportRefused(`${problem}. Export a smaller selection or use Settings › Storage & sync › Export everything.`);
@@ -138,7 +139,7 @@ export function itemsToCsv(items: Item[], ctx: ExportContext): string {
 }
 
 /** Build a re-importable project file and hand it to the browser. */
-export const downloadDoc = (slug: string, format: DocFormat, doc: ProjectDoc) => exportDocText(format, doc).then((text) => downloadText(`${slug}.${format}`, text, DOC_MIME[format]));
+export const downloadDoc = (slug: string, format: DocFormat, doc: ProjectDoc, minor?: number) => exportDocText(format, doc, minor).then((text) => downloadText(`${slug}.${format}`, text, DOC_MIME[format]));
 
 /**
  * Whether the same download can work another time: not for a file Import wouldn't take back (it comes out the same), a

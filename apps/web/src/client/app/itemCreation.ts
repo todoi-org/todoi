@@ -1,9 +1,10 @@
 // The Item window's "added" row: who created the Item, when, and what a correction offers. What people say (items.creator) shows over what todoi recorded: the "added …" Log entry, else the account on the Item.
 import { activityCredit } from "../../shared/activityCredit";
 import { toISO } from "../../shared/dates";
-import { namesSomeone, sameWho, type CreatorWho } from "../../shared/creator";
+import { keepAgentFacts, namesSomeone, sameWho, type CreatorWho } from "../../shared/creator";
 import type { CreatorValue } from "../design/overlay/CreatorPicker";
 import type { ActivityEntry, Item, ItemDetails } from "../data/api";
+import type { ActivitySource } from "../design/core/ActivityActor";
 import { formatDate } from "../design/core/dates";
 import type { Person } from "./items";
 
@@ -39,10 +40,17 @@ export interface ItemCreation {
   toSave: (value: CreatorValue) => CreatorWho | null;
 }
 
-function creditOf(who: CreatorWho, person: CreationPerson | undefined, channel?: "API") {
+type PersonOf = (id: string | null | undefined) => CreationPerson | undefined;
+/** The agent's AI, and who answers for it by name: the Item's row says both. */
+function agentFacts(who: CreatorWho, personOf: PersonOf): Pick<ActivitySource, "model" | "answersTo"> {
+  if (who.agent === undefined) return {};
+  const answersTo = (who.for ?? []).map((r) => ("agent" in r ? { name: r.agent, agent: true, ...(r.model ? { model: r.model } : {}) } : { name: "userId" in r ? (personOf(r.userId)?.name ?? "Someone") : r.name }));
+  return { ...(who.model ? { model: who.model } : {}), ...(answersTo.length ? { answersTo } : {}) };
+}
+function creditOf(who: CreatorWho, personOf: PersonOf, channel?: "API") {
   if (!who.userId && !who.name && who.agent === undefined) return { actor: "Someone", source: { unknown: true } };
-  const { actor, ...source } = activityCredit(who.userId ? (person?.name ?? "Someone") : who.name, { agent: who.agent, channel });
-  return { actor, source: { ...source, unknown: false } };
+  const { actor, ...source } = activityCredit(who.userId ? (personOf(who.userId)?.name ?? "Someone") : who.name, { agent: who.agent, channel });
+  return { actor, source: { ...source, ...agentFacts(who, personOf), unknown: false } };
 }
 
 /**
@@ -54,15 +62,15 @@ export function itemCreation(item: Pick<Item, "id" | "createdBy" | "createdAt" |
   const added: Added | null = creation?.added ?? (fromFeed ? { ...fromFeed } : null);
   if (!creation && !added) return null;
   const actors = [...(creation?.people ?? []), ...(fromFeed?.actor ? [fromFeed.actor] : [])];
-  const personOf = (id: string | null | undefined): CreationPerson | undefined => (id ? (members.find((m) => m.id === id) ?? actors.find((p) => p.id === id)) : undefined);
+  const personOf: PersonOf = (id) => (id ? (members.find((m) => m.id === id) ?? actors.find((p) => p.id === id)) : undefined);
   const record = recordOf(item, added);
   const said = item.creator;
   const who: CreatorWho = namesSomeone(said) ? said : record;
   const person = personOf(who.userId);
   // The channel is how the recorded account did it: it stays only beside that account.
   const channel = added?.via?.channel;
-  const credit = creditOf(who, person, who.userId && who.userId === added?.actorId ? channel : undefined);
-  const recorded = creditOf(record, personOf(record.userId));
+  const credit = creditOf(who, personOf, who.userId && who.userId === added?.actorId ? channel : undefined);
+  const recorded = creditOf(record, personOf);
   const was = recorded.source.unknown ? "Todoi had no record of who added it." : `Todoi recorded ${recorded.actor}.`;
   const by = personOf(said?.edit?.by)?.name;
   const idOf = (w: CreatorWho) => w.userId ?? (w.name ? NAMED + w.name : null);
@@ -82,8 +90,11 @@ export function itemCreation(item: Pick<Item, "id" | "createdBy" | "createdAt" |
     value: { person: idOf(who), agent: who.agent ?? null },
     others: outside.filter((p, i) => outside.findIndex((x) => x.id === p.id) === i),
     toSave: ({ person: id, agent }) => {
-      const next: CreatorWho = { ...(id?.startsWith(NAMED) ? { name: id.slice(NAMED.length) } : id ? { userId: id } : {}), ...(agent !== null ? { agent } : {}) };
-      return sameWho(next, record) ? null : next;
+      // The picker names the person and the agent; what is known of that agent stays with it (the server keeps it too).
+      const next = keepAgentFacts<CreatorWho>({ ...(id?.startsWith(NAMED) ? { name: id.slice(NAMED.length) } : id ? { userId: id } : {}), ...(agent !== null ? { agent } : {}) }, who);
+      if (sameWho(next, record)) return null;
+      const { model: _model, for: _for, ai: _ai, ...sent } = next;
+      return sent;
     },
   };
 }

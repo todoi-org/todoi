@@ -6,9 +6,10 @@
 import type { ItemPriority, LabelColor } from "../../shared/enums";
 import { importDocProblems, tidyImportDoc, type ImportPlan, type PlanItem, type PlanList } from "../../shared/import";
 import { readDoc, type FileFormat } from "../../shared/projectDoc/codecs";
+import { clashText, creditOf, type DocCredit } from "../../shared/projectDoc/credit";
 import { bulletsAsItems, plainBulletLines } from "../../shared/projectDoc/embridge";
 import { ProjectFileError } from "../../shared/projectDoc/file";
-import { cut, isAttachmentLink, type DocSubitem, type ProjectDoc } from "../../shared/projectDoc/model";
+import { cut, docEntries, isAttachmentLink, type DocSubitem, type ProjectDoc } from "../../shared/projectDoc/model";
 import { textSizeProblem } from "../../shared/projectDoc/strict";
 import { parseDateValue, toISO } from "../design/core/dates";
 import { isClosedStatus } from "../../shared/item-status";
@@ -21,6 +22,8 @@ export type ReviewPlan = ImportPlan & {
   doc?: ProjectDoc;
   /** Embridge `*` / `+` bullet lines left out as free text, which Review offers to import as Items (bulletsAsItems) */
   plainBullets?: number;
+  /** Items whose author line and creator details name different people or AIs: Review asks which is right before Create */
+  credits?: Array<{ /** Its place among the document's Items (settleCredits) */ at: number; title: string; line: DocCredit; details: DocCredit }>;
 };
 
 const PRIORITY_WORDS: Record<string, ItemPriority> = { urgent: "URGENT", high: "HIGH", medium: "MEDIUM", low: "LOW" };
@@ -50,7 +53,8 @@ export function docToPlan(source: ProjectDoc, warnings: string[], fallbackName: 
   const fields = new Set<string>();
   let attached = 0;
   const entry = (x: DocSubitem) => {
-    Object.keys(x.fields).forEach((k) => fields.add(k));
+    // Who made it shows in the Item's window.
+    Object.keys(creditOf(x).rest).forEach((k) => fields.add(k));
     attached += x.attachments.filter((a) => isAttachmentLink(a.url)).length;
     return { title: x.title, done: x.done, comments: x.comments.map((c) => ({ text: c.text, depth: c.depth })) };
   };
@@ -62,6 +66,16 @@ export function docToPlan(source: ProjectDoc, warnings: string[], fallbackName: 
       list.items.push({ ...entry(it), labels: it.labels, subitems: it.subitems.map(entry) });
     }
     plan.lists.push(list);
+  }
+  // An Item whose credit says two things is a question, asked under the warnings.
+  const credits = docEntries(doc).flatMap((it, at) => {
+    const { credit: line, clash: details } = creditOf(it);
+    return details ? [{ at, title: it.title, line, details }] : [];
+  });
+  if (credits.length) {
+    plan.credits = credits;
+    const asked = new Set(docEntries(doc).map(clashText));
+    plan.warnings = plan.warnings.filter((w) => !asked.has(w));
   }
   if (fields.size) plan.warnings.push(`Fields Todoi doesn't show yet are kept with their Items for export: ${[...fields].sort().join(", ")}`);
   if (attached) plan.warnings.push(`${count(attached, "attachment link")} ${attached === 1 ? "comes" : "come"} along as ${attached === 1 ? "a link" : "links"}. The files themselves aren't copied`);

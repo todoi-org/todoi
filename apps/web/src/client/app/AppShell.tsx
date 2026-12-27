@@ -457,16 +457,17 @@ export function AppShell() {
       exported();
     } else runDownload(format, () => fetchProjectFile(p.id).then((file) => downloadDoc(slug, format, selectionDoc(file, exportLists, ctx, projectItems.data, format !== "md"))), exported);
   };
-  const exportProject = (format: ExportFormatId) => {
+  /** `minor`: the newest version of the JSON project file it may be (JSON 1.0, for tools that don't read later ones). */
+  const exportProject = (format: ExportFormatId, minor?: number) => {
     const p = project.data;
     if (!p || format === "pdf") return;
     const slug = fileSlug(p.name);
-    const exported = () => notify({ message: `Exported “${p.name}” as ${format.toUpperCase()} — ${count(projectTop.length, "item")}`, icon: "check" });
+    const exported = () => notify({ message: `Exported “${p.name}” as ${format.toUpperCase()}${minor === undefined ? "" : ` 1.${minor}`} — ${count(projectTop.length, "item")}`, icon: "check" });
     if (format === "csv") {
       const ctx = { prefix: p.keyPrefix, labels: filterCtx.labels, people: filterCtx.people, listName: (id: string) => p.lists.find((l) => l.id === id)?.name ?? "" };
       downloadText(`${slug}.csv`, itemsToCsv(projectTop, ctx), "text/csv");
       exported();
-    } else runDownload(format, () => fetchProjectFile(p.id).then((file) => downloadDoc(slug, format, file.doc)), exported);
+    } else runDownload(format, () => fetchProjectFile(p.id).then((file) => downloadDoc(slug, format, file.doc, minor)), exported);
   };
   const canSaveView = !!projectId && (filters.length > 0 || sortActive || !!group) && (!activeSaved || svDirty);
   const savedViewsRow =
@@ -679,7 +680,7 @@ export function AppShell() {
       onImport={() => void navigate({ to: "/import" })}
       onExport={exportView}
       exportCount={exportCount}
-      onExportProject={exportProject}
+      onExportProject={(format) => exportProject(format)}
       exportProjectCount={projectTop.length}
       exportFiltered={filters.length > 0}
       visibility={project.data ? ((project.data.visibility.charAt(0).toUpperCase() + project.data.visibility.slice(1)) as "Private" | "Shared" | "Public") : "Private"}
@@ -735,6 +736,7 @@ export function AppShell() {
       add(!!pd && { id: "copy-project-link", title: "Copy Project link", icon: "link", keywords: "url share", run: () => void copyAndNotify(projectUrl(pd!), "Copied the Project link") });
       // The view as a file, in each format that is on.
       for (const f of EXPORT_FORMATS) add({ id: `export-${f.id}`, title: `Export this view as ${f.label}`, icon: "file-output", keywords: `download file ${f.ext}`, run: () => exportView(f.id) });
+      add({ id: "export-json-1.0", title: "Export Project as JSON 1.0, for older tools", icon: "file-output", keywords: "download file compatible version", run: () => exportProject("json", 0) });
     }
     add({ id: "import", title: "Import…", icon: "file-input", keywords: "file markdown trello csv new project", run: () => void navigate({ to: "/import" }) });
     add(signedIn && { id: "create-token", title: "Create API token…", icon: "key-round", keywords: "api token key access rest http integration script curl", run: () => void navigate({ to: "/account", search: { s: "tokens" } }) });
