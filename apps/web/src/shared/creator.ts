@@ -58,6 +58,8 @@ export interface ItemCreator extends CreatorWho {
 export const AGENT_WORD = "agent";
 
 const oneName = (s: string) => s.trim().replace(/\s+/g, " ");
+/** A longer name than todoi keeps, cut between two characters: half of an emoji can't be stored. */
+const cutName = (s: string) => s.slice(0, CREATOR_NAME).replace(/[\uD800-\uDBFF]$/, "");
 /** "Agent Claude" and "Claude" are the same agent: todoi adds the word itself. */
 export const agentName = (s: string) => oneName(s).replace(/^agent(\s+|$)/i, "");
 const nameSchema = z.string().max(CREATOR_NAME).transform(oneName).pipe(z.string().min(1));
@@ -189,7 +191,7 @@ export const authorIn = (fields: Readonly<Record<string, string>> | undefined): 
 type MemberOf = (name: string) => string | undefined;
 const personSaid = (s: string, memberOf: MemberOf): { userId: string } | { name: string } => {
   const userId = memberOf(s);
-  return userId ? { userId } : { name: s.replace(/^@(?=\S)/, "").slice(0, CREATOR_NAME) };
+  return userId ? { userId } : { name: cutName(s.replace(/^@(?=\S)/, "")) };
 };
 /** Whether a line starts with the word, so an agent worked alone. A person whose name does ("Agent Smith") gets the @. */
 const saysAgent = (line: string): boolean => /^agent( |$)/i.test(line);
@@ -222,7 +224,7 @@ function readAgent(text: string, memberOf: MemberOf, beside = false): { agent: s
     const at = !beside && (!using || (fors[0] && fors[0].index < using.index)) ? fors[0] : fors.find((f) => NAMES_ONE.test(f.rest) || (!beside && !!memberOf(f.rest)));
     const head = at ? part.slice(0, at.index) : part;
     const model = / using /i.exec(head);
-    return { agent: agentName(model ? head.slice(0, model.index) : head).slice(0, CREATOR_NAME), model: model ? oneName(head.slice(model.index + model[0].length)).slice(0, CREATOR_NAME) : "", rest: at?.rest ?? null };
+    return { agent: cutName(agentName(model ? head.slice(0, model.index) : head)), model: model ? cutName(oneName(head.slice(model.index + model[0].length))) : "", rest: at?.rest ?? null };
   };
   const first = one(text);
   const chain: Responsible[] = [];
@@ -275,12 +277,12 @@ export function readCredit(text: CreditText, memberOf: MemberOf): { who: Creator
   const both = splitWith(all, memberOf);
   const line = (): { who: CreatorWho; answers: string } => {
     if (memberOf(all)) return { who: personSaid(all, memberOf), answers: "" };
-    if (both) return { who: { ...personSaid(both.person, memberOf), agent: agentName(both.agent).slice(0, CREATOR_NAME) }, answers: "" };
+    if (both) return { who: { ...personSaid(both.person, memberOf), agent: cutName(agentName(both.agent)) }, answers: "" };
     if (saysAgent(all)) {
       const { answers, ...agent } = readAgent(all, memberOf);
       return { who: agent, answers };
     }
-    return { who: KNOWN_AGENT.test(all) ? { agent: all.slice(0, CREATOR_NAME) } : personSaid(all, memberOf), answers: "" };
+    return { who: KNOWN_AGENT.test(all) ? { agent: cutName(all) } : personSaid(all, memberOf), answers: "" };
   };
   const { who, answers } = line();
   if (!companion) return { who, answers, orphan: false };

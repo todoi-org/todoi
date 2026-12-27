@@ -200,17 +200,18 @@ export const ChangeCreator: Story = {
     const search = within(panel).getByRole("textbox", { name: /Search people and agents/ });
     await waitFor(() => expect(search).toHaveFocus());
     await userEvent.click(within(panel).getByRole("checkbox", { name: "Claude" }));
-    await expect(args.creator!.onChange).toHaveBeenLastCalledWith({ person: "u1", agent: "Claude" });
+    await expect(within(panel).getByRole("checkbox", { name: "Claude" })).toBeChecked();
     await userEvent.click(within(panel).getByRole("checkbox", { name: "Todoi" }));
-    await expect(args.creator!.onChange).toHaveBeenLastCalledWith({ person: null, agent: "Claude" });
     await userEvent.click(within(panel).getByRole("checkbox", { name: "Claude" }));
-    await expect(args.creator!.onChange).toHaveBeenCalledTimes(2);
     await expect(within(panel).getByRole("status")).toHaveTextContent("Pick a person or an agent.");
     await userEvent.type(search, "Hermes 2{Enter}");
-    await expect(args.creator!.onChange).toHaveBeenLastCalledWith({ person: null, agent: "Hermes 2" });
     await expect(within(panel).getByRole("checkbox", { name: "Hermes 2" })).toBeChecked();
+    // Saved once, as it closes: the steps on the way there are no answers.
+    await expect(args.creator!.onChange).not.toHaveBeenCalled();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(page.queryByRole("dialog", { name: "Created by" })).not.toBeInTheDocument());
+    await expect(args.creator!.onChange).toHaveBeenCalledTimes(1);
+    await expect(args.creator!.onChange).toHaveBeenCalledWith({ person: null, agent: "Hermes 2" });
     await expect(dialog).toBeVisible();
     await waitFor(() => expect(change).toHaveFocus());
     await userEvent.click(within(dialog).getByRole("button", { name: "See all activity · 2 more" }));

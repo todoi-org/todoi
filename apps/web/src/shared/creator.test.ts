@@ -275,3 +275,8 @@ describe("an AI's details", () => {
     expect(creatorSchema.safeParse({ userId: "u1", ai: { ...opus, runId: "x" } }).success).toBe(false);
   });
 });
+
+it("never cuts a long name in the middle of a character", () => {
+  const long = `${"a".repeat(79)}🚀 and more`;
+  for (const author of [long, `agent ${long}`, `Sam with ${long}`, `agent Scout for @${long}`]) expect(JSON.stringify(readCredit({ author, agent: null }, () => undefined).who), author).not.toMatch(/\\ud[89a-f]/i);
+});

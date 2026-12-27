@@ -12,7 +12,7 @@ Notable changes to Todoi are recorded here. The format follows [Keep a Changelog
 
 ### Changed
 
-- The JSON project file is version 1.1, with an optional `creator` on an Item. A file without one still says 1.0. Files made by 0.2.1 import as before. 0.2.1 reads a 1.1 file too: it says that it leaves out `creator`, and keeps the words in `author` and `author-agent`.
+- The JSON project file is version 1.1, with an optional `creator` on an Item. A file without one still says 1.0. Files made by 0.2.1 import as before, except for an agent named with "for" or "with": `Agent Claude for Chrome` is now Claude, who answers to Chrome, and `Agent Smith with Claude` is one agent. Items already in Todoi keep the creator they show, and exports write it so that it reads back the same. 0.2.1 reads a 1.1 file too: it says that it leaves out `creator`, and keeps the words in `author` and `author-agent`.
 
 ### Fixed
 

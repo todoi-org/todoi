@@ -36,20 +36,21 @@ test("the added row changes who created the Item, and a reload keeps it", async 
     await expect(panel.getByRole("textbox")).toBeFocused();
     await page.keyboard.type("Claude Opus 5.6");
     await page.keyboard.press("Enter");
+    await expect(panel.getByRole("checkbox", { name: "Claude Opus 5.6" })).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
     await expect(row).toContainText(`${before} with`);
     // The agent goes by its name alone, beside a person and without one (below): no word "Agent" before it.
     await expect(row.locator("b")).toHaveText([before, "Claude Opus 5.6"]);
     await expect(row).toContainText("edited");
-    await page.keyboard.press("Escape");
-    await expect(panel).toBeHidden();
     await expect(dialog).toBeVisible();
     await expect(change).toBeFocused();
 
     // The agent alone, by mouse.
     await change.click();
     await panel.getByRole("checkbox", { name: before }).click();
-    await expect(row.locator("b")).toHaveText(["Claude Opus 5.6"]);
     await page.keyboard.press("Escape");
+    await expect(row.locator("b")).toHaveText(["Claude Opus 5.6"]);
     await expect.poll(async () => (await db("select creator, sync_extra from items where id = $1", [id]))[0]).toMatchObject({ creator: { agent: "Claude Opus 5.6" }, sync_extra: { fields: { author: "agent Claude Opus 5.6" } } });
 
     await page.reload();
@@ -61,6 +62,7 @@ test("the added row changes who created the Item, and a reload keeps it", async 
     await change.click();
     await panel.getByRole("checkbox", { name: before }).click();
     await panel.getByRole("checkbox", { name: "Claude Opus 5.6" }).click();
+    await page.keyboard.press("Escape");
     await expect(row.locator("b")).toHaveText([before]);
     await expect(row).not.toContainText("edited");
     await expect.poll(async () => (await db("select creator, sync_extra from items where id = $1", [id]))[0]).toEqual({ creator: null, sync_extra: null });

@@ -98,13 +98,26 @@ test("correcting the person keeps the agent, its AI and who answers for it", asy
     const me = ((await (await page.request.get("/api/me")).json()) as { name: string }).name;
     const saved = () => itemsOf(page, projectId!).then((all) => all.find((it) => it.id === id)!);
     const before = (await saved()).creator!;
-    // Off and on again: the agent alone, then beside the person. What is known of Scout stays with Scout both times.
-    await row.getByRole("button", { name: "Change who created this Item" }).click();
+    const change = row.getByRole("button", { name: "Change who created this Item" });
     const panel = page.getByRole("dialog", { name: "Created by" });
+    // Unticked by mistake and ticked again before it closes: nothing changed, so nothing is saved.
+    await change.click();
+    await panel.getByRole("checkbox", { name: "Scout" }).click();
+    await expect(panel.getByRole("checkbox", { name: "Scout" })).not.toBeChecked();
+    await panel.getByRole("checkbox", { name: "Scout" }).click();
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(row).not.toContainText("edited");
+    expect((await saved()).creator).toEqual(before);
+    // Off, then on again: the agent alone, then beside the person. What is known of Scout stays with Scout both times.
+    await change.click();
     await panel.getByRole("checkbox", { checked: true }).first().click();
+    await page.keyboard.press("Escape");
     await expect.poll(async () => (await saved()).syncExtra?.fields).toEqual({ author: "agent Scout using Claude Opus 5.6 for @martin" });
     await expect(row).toContainText(/^.*Scout \(Claude Opus 5\.6\), for martin/);
+    await change.click();
     await panel.getByRole("checkbox", { name: me }).click();
+    await page.keyboard.press("Escape");
     await expect.poll(async () => (await saved()).syncExtra?.fields).toMatchObject({ author: expect.stringMatching(/ with Claude Opus 5\.6$/), "author-agent": "Scout for @martin" });
     expect((await saved()).creator).toMatchObject({ agent: "Scout", model: before.model, for: before.for, ai: before.ai });
     await expect(row).toContainText(/with .*Scout \(Claude Opus 5\.6\), for martin/);

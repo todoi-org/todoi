@@ -586,7 +586,7 @@ export interface WriteFileOptions {
   schema?: boolean;
   /**
    * The newest minor the file may say. 0 writes a credit's details as Item fields (`author-provider`, `author-model`,
-   * `author-version`), for tools that read 1.0 alone: nothing of the credit is lost, and 1.1 reads them back the same.
+   * `author-version`), for tools that read 1.0 alone. 1.1 reads them back the same, but for a version beside no provider or model: that stays a field.
    */
   minor?: number;
 }
@@ -604,7 +604,9 @@ export function docToFile(doc: ProjectDoc, opts: WriteFileOptions = {}): Record<
     // A chain of agents (fileCreator) stays in the readable fields in every version; 1.0's have a place for its AI too.
     if (!creator && (upTo >= 1 || !it.creator?.ai)) return { fields: it.fields };
     const { credit, clash, rest } = creditOf(it);
-    const { author, agent, ai } = clash ?? credit;
+    const { author, agent, ai: parts } = clash ?? credit;
+    // Someone's own `author-version` would be read as the AI's beside its other parts: the author line alone names the AI then.
+    const ai = AI_FIELDS.version in rest ? null : parts;
     const said = { author, "author-agent": agent, [AI_FIELDS.provider]: ai?.provider, [AI_FIELDS.model]: ai?.model, [AI_FIELDS.version]: ai?.version };
     return { fields: { ...rest, ...(prune(said) as Record<string, string>) } };
   };

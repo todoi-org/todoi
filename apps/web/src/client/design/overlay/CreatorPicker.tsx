@@ -1,8 +1,8 @@
 // CreatorPicker — who an Item is said to be created by: a person, an AI agent, or a person with an agent. A quiet text
 // action ("Change") on the Item's "added" Activity row opens MemberPicker's searchable check rows in two groups, one
-// pick in each; a name nobody has yet becomes an agent. A pick shows at once; with nobody left picked nothing is saved,
-// since an Item always has a creator. Spec: DESIGN.md › Activity entries.
-import { useLayoutEffect, useRef, useState } from "react";
+// pick in each; a name nobody has yet becomes an agent. What is ticked when it closes is saved; with nobody left picked
+// nothing is, since an Item always has a creator. Spec: DESIGN.md › Activity entries.
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { Avatar } from "../core/Avatar";
 import { Icon } from "../core/Icon";
@@ -24,7 +24,7 @@ export interface CreatorPickerProps extends Pick<PickerOpenProps, "open" | "onOp
   people: ReadonlyArray<PickableMember>;
   /** Agent names to offer, without the word "Agent" */
   agents: ReadonlyArray<string>;
-  /** Always a person, an agent or both */
+  /** Once, as the picker closes: always a person, an agent or both */
   onChange: (value: CreatorValue) => void;
 }
 const MAX_NAME = 80;
@@ -52,12 +52,18 @@ export function CreatorPicker({ value, people, agents, onChange, open, onOpenCha
   const allAgents = picked.agent !== null && !agents.some((a) => same(picked.agent, a)) ? [picked.agent, ...agents] : agents;
   const agentRows = allAgents.filter((a) => !query || has(a || "Unnamed agent"));
   const fresh = query && !allAgents.some((a) => same(query.replace(/^agent /i, ""), a)) && !people.some((m) => same(m.name, query) || same(m.nickname ?? null, query)) ? query.replace(/^agent /i, "") : null;
-  const pick = (next: CreatorValue) => {
-    setDraft(next);
-    if (!nobody(next)) onChange(next);
+  // Saved once, as it closes: an agent unticked by mistake and ticked again is still the one whose AI and people are known.
+  const save = () => {
+    if (draft && !nobody(draft) && (draft.person !== value.person || draft.agent?.toLowerCase() !== value.agent?.toLowerCase())) onChange(draft);
   };
-  const togglePerson = (id: string) => pick({ ...picked, person: picked.person === id ? null : id });
-  const toggleAgent = (name: string) => pick({ ...picked, agent: same(picked.agent, name) ? null : name });
+  const unsaved = useRef(save);
+  useLayoutEffect(() => {
+    unsaved.current = save;
+  });
+  // The Item's window may close with the picker still open.
+  useEffect(() => () => unsaved.current(), []);
+  const togglePerson = (id: string) => setDraft({ ...picked, person: picked.person === id ? null : id });
+  const toggleAgent = (name: string) => setDraft({ ...picked, agent: same(picked.agent, name) ? null : name });
   const add = (name: string) => {
     toggleAgent(name);
     setQ("");
@@ -98,6 +104,9 @@ export function CreatorPicker({ value, people, agents, onChange, open, onOpenCha
         handBack.current = !o && reason !== "outside" && reason !== "focus-out";
         pop.setOpen(o, reason);
         setQ("");
+        if (o) return;
+        save();
+        unsaved.current = () => {};
         setDraft(null);
       }}
       finalFocus={() => false}

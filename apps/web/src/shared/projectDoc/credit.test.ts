@@ -119,6 +119,18 @@ describe("three ways to write one credit", () => {
     expect(written(written(solo))).toEqual(written(solo));
     expect(creditOf(one({ ...solo, creator: { agent: { name: "Scout", for: "@martin" }, ai: opus } })).clash).toMatchObject({ author: "agent Scout using Claude Opus 5.6 for @martin" });
   });
+  it("leaves a version alone to its owner, also once the line names an AI", () => {
+    const own = { author: F, "author-version": "2" };
+    expect(creditOf(one({ fields: own }))).toEqual({ credit: { author: F, agent: null, ai: null }, clash: null, rest: { "author-version": "2" } });
+    const both = one({ fields: own, creator: { ai: opus } });
+    expect(creditOf(both)).toMatchObject({ credit: { author: F, ai: opus }, clash: null, rest: { "author-version": "2" } });
+    expect(storedCredit(own, opus)).toEqual({ fields: own, creator: { person: "Robin", ai: opus } });
+    // 1.0 has one place for both: the author line still names the AI, so the field stays its owner's.
+    const older = JSON.parse(toJson(doc(both), { minor: 0 })) as { lists: Array<{ items: Array<{ fields: Record<string, string> }> }> };
+    expect(older.lists[0]!.items[0]!.fields).toEqual(own);
+    const sam = one({ fields: { author: "Sam", "author-version": "2" }, creator: { person: "Robin", ai: opus } });
+    for (const pick of ["line", "details"] as const) expect(creditClashes(settleCredits(doc(sam), { 0: pick })), pick).toEqual([]);
+  });
   it("names no AI from a version alone", () => expect(items(doc(one({ fields: { author: "Robin" }, creator: { ai: { version: "5.6" } } })))[0]!.fields).toEqual({ author: "Robin" }));
   it("doesn't take a person for an AI because a version stands beside them", () => {
     expect(whoOf(creditOf(one({ creator: { person: "Claude", ai: { version: "5.6" } } })).credit, () => undefined)).toMatchObject({ name: "Claude" });
@@ -189,6 +201,16 @@ describe("a credit that contradicts itself", () => {
     expect(clashes).toBeGreaterThan(12);
     const scout = settleCredits(doc(one(said.at(-1)!)), { 0: "line" }).lists[0]!.items[0]!;
     expect(scout).toMatchObject({ fields: { author: "agent Scout using Claude for @martin" }, creator: { agent: { name: "Scout", for: "@martin" }, ai: opus } });
+  });
+  it("keeps the AI's name when the details only give another version of it", () => {
+    const kept = (over: Partial<DocItem>) => docEntries(settleCredits(doc(one(over)), { 0: "details" })).map(({ fields, creator }) => ({ fields, creator }))[0]!;
+    expect(kept({ fields: { author: F }, creator: { ai: { version: "5.5" } } })).toEqual({ fields: { author: "Robin with Claude Opus" }, creator: { person: "Robin", ai: { version: "5.5" } } });
+    expect(kept({ fields: { author: "Robin with GPT-5.6" }, creator: { ai: { version: "5.5" } } }).fields).toEqual({ author: "Robin with GPT" });
+    // The two disagree about the person alone: the AI is the line's, whole.
+    expect(kept({ fields: { author: F }, creator: { person: "Sam", ai: { version: "5.6" } } })).toEqual({ fields: { author: "Sam with Claude Opus 5.6" }, creator: { person: "Sam", ai: { version: "5.6" } } });
+  });
+  it("is none between two spellings of one name that look the same", () => {
+    expect(creditOf(one({ fields: { author: "Zoe\u0308" }, creator: { person: "Zo\u00eb" } })).clash).toBeNull();
   });
   it("warns about an agent beside nobody, and keeps the text", () => {
     const { doc: read, warnings } = fromEmbridge("# To-do\n- [ ] Draft\nauthor-agent: Scout\n");

@@ -29,7 +29,7 @@ const CREDIT_FIELDS: readonly string[] = [AUTHOR_FIELD, AGENT_FIELD, ...Object.v
 // A file is read the same whoever is in the Project: who is a member is found when the credit is stored.
 const nobody = () => undefined;
 const squeeze = (s: string | null | undefined) => (s ?? "").trim().replace(/\s+/g, " ");
-const plain = (s: string | null | undefined) => squeeze(s).replace(/(^| )@(?=\S)/g, "$1").toLowerCase();
+const plain = (s: string | null | undefined) => squeeze(s).normalize("NFC").replace(/(^| )@(?=\S)/g, "$1").toLowerCase();
 /** "Robin" and "Robin Ito", "@robin" and "Robin": one name, given in part or in full. */
 const samePerson = (a: string, b: string) => {
   const [x, y] = [plain(a).split(" "), plain(b).split(" ")];
@@ -69,6 +69,16 @@ function compose({ person, agent, label, answers }: Parts, ai: AiParts | null): 
   const model = label ?? aiLabel(ai) ?? undefined;
   const who = agent ? { agent, ...(model ? { model } : {}) } : model ? { agent: model } : {};
   return writeCredit(who, person, agent ? answers : "", !!agent);
+}
+
+/**
+ * The AI's label for details that name no AI, only a version: the author line's, without the version they contradict.
+ * "Claude Opus 5.6" beside 5.5 is Claude Opus.
+ */
+function labelBeside(label: string | null, ai: AiParts | null): string | null {
+  if (!label || !ai || aiSays(label, ai) === "same") return label;
+  const name = squeeze(label.replace(/(?<![\p{L}\d.])v?\d[\d.]*(?![\p{L}\d])/giu, " ")).replace(/[-_ ]+$/, "");
+  return name && aiSays(name, ai) === "same" ? name : null;
 }
 
 const answersFor = (whom: string | null | undefined): string => {
@@ -168,7 +178,7 @@ export function creditOf(it: Credited): CreditReading {
   }
   const { rest, ai, agent, answers, person, text, t, split, names, agentClash, clash } = halves;
   if (clash) {
-    const details = compose({ person: person ?? t.person, agent: agent ?? t.agent, label: ai ? null : t.label, answers: answers || (agentClash ? "" : t.answers) }, ai);
+    const details = compose({ person: person ?? t.person, agent: agent ?? t.agent, label: aiLabel(ai) ? null : labelBeside(t.label, ai), answers: answers || (agentClash ? "" : t.answers) }, ai);
     return { credit: lineVersion(halves), clash: { ...details, ai }, rest };
   }
   // The words stay as written while they say it all; what only the details say is added to them: also that the Scout of
@@ -182,15 +192,12 @@ export function creditOf(it: Credited): CreditReading {
 
 /**
  * Form B's fields as the AI's parts, when they are about the credit: an `author` stands beside them, and they name a
- * provider or a model, or give the version of the AI the author line names. `author-version: 2` beside a person alone
- * is someone's own field.
+ * provider or a model. A version alone is someone's own field, whatever the author line names: a correction of that line
+ * would give the field another meaning.
  */
 function flatParts(text: CreditText, fields: Readonly<Record<string, string>>): AiParts | null {
   const ai = tidyAi({ provider: fields[AI_FIELDS.provider], model: fields[AI_FIELDS.model], version: fields[AI_FIELDS.version] });
-  if (!ai || !text.author || !aiFits(ai)) return null;
-  if (ai.provider || ai.model) return ai;
-  const { who } = readCredit(text, nobody);
-  return who?.model || (who?.agent && who.name) ? ai : null;
+  return ai && aiLabel(ai) && text.author && aiFits(ai) ? ai : null;
 }
 
 /** `creator` for a credit: once an AI's parts are known, or an agent is named beside a person. A phrase alone stays a phrase. */
