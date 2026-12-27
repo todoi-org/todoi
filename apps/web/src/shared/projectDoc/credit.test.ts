@@ -205,6 +205,7 @@ describe("a credit that contradicts itself", () => {
   it("keeps the AI's name when the details only give another version of it", () => {
     const kept = (over: Partial<DocItem>) => docEntries(settleCredits(doc(one(over)), { 0: "details" })).map(({ fields, creator }) => ({ fields, creator }))[0]!;
     expect(kept({ fields: { author: F }, creator: { ai: { version: "5.5" } } })).toEqual({ fields: { author: "Robin with Claude Opus" }, creator: { person: "Robin", ai: { version: "5.5" } } });
+    expect(kept({ fields: { author: "Robin with claude-3-5-sonnet-20241022" }, creator: { ai: { version: "5.5" } } }).fields).toEqual({ author: "Robin with claude-sonnet" });
     expect(kept({ fields: { author: "Robin with GPT-4o" }, creator: { ai: { version: "5.5" } } }).fields).toEqual({ author: "Robin with GPT" });
     expect(kept({ fields: { author: "Robin with GPT-5.6" }, creator: { ai: { version: "5.5" } } }).fields).toEqual({ author: "Robin with GPT" });
     // The two disagree about the person alone: the AI is the line's, whole.
@@ -228,6 +229,10 @@ describe("a credit that contradicts itself", () => {
         expect(items(again(settled)), pick).toEqual(items(settled));
       }
     }
+    // The fields' own version of it is whole too: what only `creator` says, nobody disputes.
+    const asked = (over: Partial<DocItem>) => creditOf(one({ creator: { person: "Robin", agent: { name: "Scout", for: "@martin" }, ai: opus }, ...over })).credit;
+    expect(asked({ fields: old })).toEqual({ author: "Robin with Claude Opus 5.5", agent: "Scout for @martin", ai: { ...opus, version: "5.5" } });
+    expect(asked({ fields: { "author-agent": "Caf\u00e9 Bot for @sam" } })).toEqual({ author: F, agent: "Caf\u00e9 Bot for @sam", ai: opus });
     // Beside nobody they stay someone's own fields.
     expect(items(doc(one({ fields: old })))[0]).toMatchObject({ fields: old, creator: undefined });
   });

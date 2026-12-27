@@ -77,7 +77,7 @@ function compose({ person, agent, label, answers }: Parts, ai: AiParts | null): 
  */
 function labelBeside(label: string | null, ai: AiParts | null): string | null {
   if (!label || !ai || aiSays(label, ai) === "same") return label;
-  const name = squeeze(label.replace(/(?<![\p{L}\d.])v?\d[\p{L}\d.]*/giu, " ")).replace(/[-_ ]+$/, "");
+  const name = squeeze(label.replace(/(?<![\p{L}\d.])v?\d[\p{L}\d.]*/giu, "").replace(/([-_ ])[-_ ]+/g, "$1")).replace(/[-_]+$/, "");
   return name && aiSays(name, ai) === "same" ? name : null;
 }
 
@@ -162,7 +162,12 @@ type Halves = NonNullable<ReturnType<typeof halvesOf>>;
  * person or the agent alone, the AI's parts are as true of this version. Kept without the details that helped to read
  * it, the line may need who answers written so that every reader finds them, or say another AI than its parts.
  */
-function lineVersion({ text, t, ai, aiClash }: Halves): DocCredit {
+function lineVersion({ text, t, ai, aiClash, flat, person, agent, answers }: Halves): DocCredit {
+  // Without an author line the other fields are the words, and what only the details say stands beside them.
+  if (!text.author) {
+    const parts = flat ?? ai;
+    return { ...compose({ person, agent: t.agent ?? agent, label: null, answers: t.agent ? t.answers : answers }, parts), ai: parts };
+  }
   const parts = !aiClash && t.label ? ai : null;
   const ways: DocCredit[] = [{ ...text, ai: parts }, { ...compose(t, null), ai: parts }];
   return ways.find((way) => !halvesOf(withCredit(way, {}))?.clash) ?? { ...text, ai: null };
