@@ -7,6 +7,7 @@
 import { useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { useEffect } from "react";
 
+import { atBase } from "../basePath";
 import { nameDevice } from "./cookiePrefs";
 import { invalidate, ITEM_DEPENDENTS, NOT_ROWS } from "../data/mutations";
 import { catchUp } from "../data/sync";
@@ -62,7 +63,7 @@ export function useFreshness(enabled: boolean) {
         events?.close();
         events = null;
       } else if (!events && typeof EventSource !== "undefined") {
-        const source = new EventSource("/api/events");
+        const source = new EventSource(atBase("/api/events"));
         events = source;
         source.addEventListener("change", onMessage);
         source.addEventListener("ready", () => {

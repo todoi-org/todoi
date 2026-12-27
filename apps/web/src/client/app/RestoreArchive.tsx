@@ -5,6 +5,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { strFromU8, unzipSync } from "fflate";
 import { useState } from "react";
 
+import { apiFetch } from "../basePath";
 import { ArchiveRejected, checkArchive, MAX_ARCHIVE_BYTES, NOT_AN_EXPORT, summarizeArchive } from "../../shared/archive";
 import { unwrap, errorMessage } from "../data/api";
 import { useProjectMutations } from "../data/projects";
@@ -80,7 +81,7 @@ export function useRestoreArchive({ email, online }: { email: string; online: bo
         try {
           const body = new FormData();
           body.set("file", file);
-          await fetch("/api/me/restore", { method: "POST", body }).then((r) => unwrap(r));
+          await apiFetch("/api/me/restore", { method: "POST", body }).then((r) => unwrap(r));
           await refresh();
           setStage("done");
           notify({ message: `Restored ${preview?.projects === 1 ? "1 project" : `${preview?.projects ?? 0} projects`} from the export`, icon: "archive-restore" });

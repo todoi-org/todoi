@@ -9,6 +9,12 @@ import type { SignUpMode } from "../shared/accountLinks";
 export const appDocument = (html: string, signUp: SignUpMode) => (signUp === "open" ? html : html.replace("<html", `<html data-sign-up="${signUp}"`));
 
 /**
+ * Whether the built page is for the path this server runs under (shared/basePath.ts): its scripts load from there. The
+ * client gets the path from APP_URL when it is built, so a build for another path would show a blank page.
+ */
+export const builtFor = (html: string, basePath: string) => html.includes(`src="${basePath}/assets/`);
+
+/**
  * A path only a build file answers: the hashed `/assets/`, or a script, stylesheet, image, font or manifest. One
  * the build doesn't have (a tab still on the build before a deploy asks for its old chunk) is a 404, not the app's
  * page: the browser then reports a failed import the client can recover from, instead of HTML parsed as a script,

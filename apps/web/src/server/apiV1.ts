@@ -6,9 +6,9 @@
 // unversioned /api is the app's own and may change with it. openapi.ts documents this table.
 import type { Context, MiddlewareHandler } from "hono";
 import { PatternRouter } from "hono/router/pattern-router";
-import { getPath } from "hono/utils/url";
 
 import { API_V1_PATH } from "../shared/apiTokens";
+import { appPath } from "./basePath";
 import { fail } from "./errors";
 
 export const V1_PREFIX = API_V1_PATH;
@@ -77,13 +77,13 @@ export const relayed = new WeakSet<Request>();
 
 /** Routing sees /api/v1/… as /api/…: v1 is the same handlers behind the gate below. */
 export function routePath(request: Request): string {
-  const path = getPath(request);
+  const path = appPath(request);
   if (path === V1_PREFIX || path === `${V1_PREFIX}/`) return "/api";
   return path.startsWith(`${V1_PREFIX}/`) ? `/api${path.slice(V1_PREFIX.length)}` : path;
 }
 
 /** Whether the request came in under /api/v1 (c.req.path is already the routed /api path). */
-export const viaV1 = (c: Context) => { const path = getPath(c.req.raw); return path === V1_PREFIX || path.startsWith(`${V1_PREFIX}/`); };
+export const viaV1 = (c: Context) => { const path = appPath(c.req.raw); return path === V1_PREFIX || path.startsWith(`${V1_PREFIX}/`); };
 /** GET /api/v1 itself (v1Layer.ts › v1Index): what the API is, and who a token acts for */
 export const viaV1Index = (c: Context) => viaV1(c) && c.req.path === "/api";
 

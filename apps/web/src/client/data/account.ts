@@ -2,6 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
 
+import { apiFetch } from "../basePath";
 import type { BrightColor } from "../../shared/enums";
 import { authClient } from "../auth";
 import type { CreateTokenInput } from "../../shared/apiTokens";
@@ -58,7 +59,7 @@ export function useAccountMutations() {
       if (!file) return api.api.me.avatar.$delete().then((r) => unwrap<Me>(r));
       const body = new FormData();
       body.set("file", file);
-      return fetch("/api/me/avatar", { method: "POST", body }).then((r) => unwrap<Me>(r));
+      return apiFetch("/api/me/avatar", { method: "POST", body }).then((r) => unwrap<Me>(r));
     },
     onSuccess: async () => {
       await authClient.getSession({ query: { disableCookieCache: true } });

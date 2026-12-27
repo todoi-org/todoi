@@ -15,7 +15,9 @@ import { emailTransport } from "./email";
 import { env } from "./env";
 import { notFound, onError } from "./errors";
 import { closeEventStreams } from "./events";
-import { appDocument, isBuildFile } from "./appPage";
+import { appDocument, builtFor, isBuildFile } from "./appPage";
+import { BASE_PATH } from "./basePath";
+import { setEmailHome } from "./email/templates";
 import { startJobs } from "./jobKinds";
 import { linkPreviewImages, previewPage, previewTags, withPreviewTags, GENERIC } from "./linkPreview";
 import { SCHEMA_PATHS, schemaAccess, schemaMissing } from "./schemaFiles";
@@ -41,6 +43,7 @@ try {
 if (env.SEED_ON_START) await seedIfEmpty();
 // Project files this server writes name the schema it serves itself (/schema/project-v1.json).
 setSchemaOrigin(env.APP_URL);
+setEmailHome(env.APP_URL);
 // Background work (the Trash purge, upload cleanup, receipt pruning) runs on the durable job queue.
 const stopJobs = await startJobs();
 // Where this server's emails go, once at start (email/transport.ts › emailTransport); production warns when they aren't sent.
@@ -61,11 +64,17 @@ if (env.NOINDEX) {
 // Crawlers get an answer either way: the app's page isn't a robots.txt.
 server.get("/robots.txt", (c) => c.text(env.NOINDEX ? "User-agent: *\nDisallow: /\n" : "User-agent: *\nAllow: /\n"));
 server.route("/", app);
+// The path itself, typed without its last slash: the installed app and its offline copy cover what is below it.
+if (BASE_PATH) server.use("/", async (c, next) => (new URL(c.req.url).pathname === BASE_PATH ? c.redirect(`${BASE_PATH}/${new URL(c.req.url).search}`) : next()));
 const isApi = (path: string) => path === "/api" || path.startsWith("/api/");
 if (env.CLIENT_DIR) {
   const index = join(env.CLIENT_DIR, "index.html");
   if (!existsSync(index)) {
     console.error(`Todoi can't start: ${index} is missing. Run \`npm run build\` first, or set CLIENT_DIR= to serve the API only.`);
+    process.exit(1);
+  }
+  if (!builtFor(readFileSync(index, "utf8"), BASE_PATH)) {
+    console.error(`Todoi can't start: ${index} was built for another path than APP_URL's (${BASE_PATH || "/"}). Run \`npm run build\` with the same APP_URL; for Docker, pass it as a build argument.`);
     process.exit(1);
   }
   // Every page the client serves carries the Content-Security-Policy (csp.ts; CSP=report-only only reports).
@@ -75,7 +84,7 @@ if (env.CLIENT_DIR) {
   const sessionCookie = (await auth.$context).authCookies.sessionToken.name;
   const appPage = withPreviewTags(appBare, previewTags(GENERIC, env.APP_URL));
   const previewed = previewPage(appBare, env.APP_URL, sessionCookie);
-  const policy = contentSecurityPolicy(appPage);
+  const policy = contentSecurityPolicy(appPage, BASE_PATH);
   const header = cspHeader(env.CSP);
   server.use("*", async (c, next) => {
     await next();

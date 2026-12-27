@@ -10,17 +10,16 @@ import type { Context, MiddlewareHandler } from "hono";
 
 import { maybeViewer } from "./auth";
 import { relayed, V1_CONTRACT, V1_PREFIX, viaV1 } from "./apiV1";
+import { BASE_PATH } from "./basePath";
 import { db } from "./db";
 import { apiTokens, groups, projects } from "./db/schema";
 import { env } from "./env";
 import { fail } from "./errors";
 import { itemIdForKey } from "./services/itemKeys";
 
-const origin = () => new URL(env.APP_URL).origin;
-
 /** GET /api/v1: where to read, what to call, and who the token is. */
 export async function v1Index(c: Context) {
-  const base = `${origin()}${V1_PREFIX}`;
+  const base = `${env.APP_URL}${V1_PREFIX}`;
   const links = { docs: docsUrl("api"), openapi: `${base}${V1_CONTRACT}` };
   const viewer = maybeViewer(c);
   if (!viewer?.grant) return c.json({ api: "Todoi API v1", ...links, token: null, start: "Send your API token as Authorization: Bearer tdi_…. Create one in Account › API tokens." });
@@ -56,7 +55,7 @@ export const v1Keys: MiddlewareHandler = async (c, next) => {
   if (id === "ambiguous") return fail(c, 409, `${key} names Items in more than one of your Projects. Use the Item's id instead.`);
   if (!id) return fail(c, 404, `No Item with the key ${key} in your Projects. GET ${V1_PREFIX}/search?q=${key} finds Items by key or title.`);
   const url = new URL(c.req.url);
-  url.pathname = `${V1_PREFIX}/items/${id}${match[2] ?? ""}`;
+  url.pathname = `${BASE_PATH}${V1_PREFIX}/items/${id}${match[2] ?? ""}`;
   const method = c.req.method;
   const request = new Request(url, { method, headers: c.req.raw.headers, body: method === "GET" || method === "HEAD" ? undefined : await c.req.arrayBuffer() });
   relayed.add(request);
@@ -98,7 +97,7 @@ export const v1Decorate: MiddlewareHandler = async (c, next) => {
     o.key = key;
     // Its attachment links, as PATCH takes them (`links`)
     o.links = (o.syncExtra as { attachments?: unknown[] } | null | undefined)?.attachments ?? [];
-    o.url = place ? `${origin()}/${place.slug}?item=${key ?? o.id}` : `${origin()}/inbox?item=${o.id}`;
+    o.url = place ? `${env.APP_URL}/${place.slug}?item=${key ?? o.id}` : `${env.APP_URL}/inbox?item=${o.id}`;
   }
   const headers = new Headers(c.res.headers);
   headers.delete("content-length");

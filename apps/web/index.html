@@ -46,7 +46,7 @@
           }[slot];
           if (bar && backgrounds) bar.content = backgrounds.indexOf(picked) >= 0 ? picked : backgrounds[0];
           var tint = slot === "rounded-light" && { "#6fb0ee": "azure", "#7c9fff": "cornflower", "#f6d653": "butter", "#b191ea": "lavender", "#5ed8a9": "mint", "#fca676": "peach" }[picked];
-          if (icon) icon.setAttribute("href", "/favicon/" + slot + (tint ? "-" + tint : "") + ".v2.png");
+          if (icon) icon.setAttribute("href", "%BASE_URL%favicon/" + slot + (tint ? "-" + tint : "") + ".v2.png");
         } catch (e) {}
       })();
     </script>

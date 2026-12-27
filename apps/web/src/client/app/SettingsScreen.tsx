@@ -4,6 +4,7 @@
 import { getRouteApi, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { atBase } from "../basePath";
 import { BRIGHT_COLORS, LABEL_COLORS, MY_ACTIVITY_LIMIT, type BrightColor, type LabelColor, type MemberRole } from "../../shared/enums";
 import { AVATAR_HINT } from "../../shared/avatars";
 import { CODECS } from "../../shared/projectDoc/codecs";
@@ -218,7 +219,7 @@ function useSettingsPages(page: Page, section: string | undefined): { pages: Set
     id: "api",
     title: "API",
     rows: [
-      { id: "apiBase", icon: "code", label: "Address", hint: `${window.location.origin}${API_V1_PATH}`, keywords: apiKeywords, control: <Button icon="copy" onClick={() => void copyAndNotify(`${window.location.origin}${API_V1_PATH}`, "Copied the API address")}>Copy</Button> },
+      { id: "apiBase", icon: "code", label: "Address", hint: `${window.location.origin}${atBase(API_V1_PATH)}`, keywords: apiKeywords, control: <Button icon="copy" onClick={() => void copyAndNotify(`${window.location.origin}${atBase(API_V1_PATH)}`, "Copied the API address")}>Copy</Button> },
       registered
         ? { id: "apiTokens", icon: "key-round", label: "API tokens", hint: "A script logs in with one", keywords: ["token", "key", "revoke"], control: (
             <>

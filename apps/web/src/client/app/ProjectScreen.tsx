@@ -6,6 +6,7 @@ import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import { shallow } from "zustand/shallow";
 
+import { currentPath } from "../basePath";
 import type { GroupKey, IconColor } from "../../shared/enums";
 import { listRoleForName, type ItemStatus } from "../../shared/item-status";
 import { PROJECT_TEMPLATES } from "../../shared/projects";
@@ -85,11 +86,11 @@ function ProjectLoadFailed({ error, onRetry, project }: { error: unknown; onRetr
   const navigate = useNavigate();
   const { user } = useCurrentUser();
   const status = error instanceof ApiError ? error.status : null;
-  const login = useCallback(() => void navigate({ to: "/login", search: { next: location.pathname + location.search } }), [navigate]);
+  const login = useCallback(() => void navigate({ to: "/login", search: { next: currentPath() } }), [navigate]);
   // Not there (deleted forever, or never was). Where the app sent the tab by itself (a log-in's `next`, home's first
   // Project), it goes on to home without a word, as with a guest's untouched starter dropped as they logged in.
   const missing = status === 404;
-  const [landing] = useState(() => isLanding(location.pathname));
+  const [landing] = useState(() => isLanding(currentPath().split("?")[0]!));
   const { id, slug } = project;
   useEffect(() => {
     if (status === 401) login();

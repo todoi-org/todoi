@@ -94,9 +94,14 @@ const PREHEADER_PAD = "&#847;&zwnj;&nbsp;".repeat(90);
 const gap = (bottom: number) => (bottom ? `0 0 ${bottom}px` : "0");
 const para = (tone: Tone, font: string, bottom: number, inner: string) => `<p class="${tone}" style="margin:${gap(bottom)};font:${font} ${FONT};color:${TONE_COLOR[tone]};mso-line-height-rule:exactly;">${inner}</p>`;
 
+let appHome: string | null = null;
+/** The server's own address (APP_URL), for the footer. Unset, as in tests, it is the site the email's link is on. */
+export const setEmailHome = (url: string) => { appHome = url; };
+const home = (link: string) => appHome ?? new URL(link).origin;
+
 function renderHtml(c: EmailContent): string {
   const url = escapeHtml(c.url);
-  const site = new URL(c.url);
+  const site = home(c.url);
   const panel = c.panel
     ? `<table ${TABLE} width="100%" style="margin:0 0 28px;"><tr><td class="panel" bgcolor="${BAND}" style="padding:16px 20px;background:${BAND};border:1px solid ${LINE};border-radius:10px;">${para("dim", "13px/18px", 4, escapeHtml(c.panel.label))}${para("ink", "bold 16px/24px", 2, html(c.panel.title, "ink"))}${para("dim", "14px/21px", 0, html(c.panel.body, "dim"))}</td></tr></table>`
     : "";
@@ -153,7 +158,7 @@ ${fine}
 </table>
 </td></tr>
 <tr><td class="pad" align="center" style="padding:24px 40px 0;text-align:center;">
-${para("dim", "12px/18px", 8, html(c.footer, "dim"))}${para("dim", "12px/18px", 0, `<a class="link" href="${escapeHtml(site.origin)}" style="${LINK_STYLE}">${escapeHtml(site.host)}</a>`)}
+${para("dim", "12px/18px", 8, html(c.footer, "dim"))}${para("dim", "12px/18px", 0, `<a class="link" href="${escapeHtml(site)}" style="${LINK_STYLE}">${escapeHtml(site.replace(/^https?:\/\//, ""))}</a>`)}
 </td></tr>
 </table>
 </td></tr>
@@ -186,7 +191,7 @@ function renderText(c: EmailContent): string {
     `${c.linkLead}\n${c.url}`,
     ...(c.expiry ? [wrapText(plain(c.expiry))] : []),
     wrapText(plain(c.ignore)),
-    `--\n${wrapText(plain(c.footer))}\nTodoi - ${new URL(c.url).origin}`,
+    `--\n${wrapText(plain(c.footer))}\nTodoi - ${home(c.url)}`,
   ];
   return `${blocks.join("\n\n")}\n`;
 }

@@ -4,6 +4,10 @@ Notable changes to Todoi are recorded here. The format follows [Keep a Changelog
 
 ## [Unreleased]
 
+### Added
+
+- Todoi can run under a path of a site, such as `https://example.com/todoi`: put the whole address in `APP_URL` and build with it ([README](README.md#under-a-path)).
+
 ## [0.2.0] - 2026-12-26
 
 Todoi is now a React app with its own server and a PostgreSQL database. It replaces the three static files of 0.1.0: data lives on your server instead of in the browser's `localStorage`, and there is no upgrade path from one to the other.

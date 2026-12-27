@@ -2,6 +2,7 @@ import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle
 import { Hono } from "hono";
 import { z } from "zod";
 
+import { env } from "../env";
 import { idSchema } from "../../shared/items";
 import { isProjectSlug } from "../../shared/projectLinks";
 import { importProjectSchema } from "../../shared/import";
@@ -11,7 +12,6 @@ import { grantReachesPersonal, isProjectMember, withinGrant } from "../access";
 import { viaV1 } from "../apiV1";
 import { maybeViewer, viewerOf } from "../auth";
 import { db } from "../db";
-import { env } from "../env";
 import { readProjectFile } from "../services/projectDoc";
 import { nextPosition } from "../db/position";
 import { groups, items, lists, members, projects, trashedLists, users } from "../db/schema";
@@ -100,7 +100,7 @@ export const projectsRoute = new Hono()
     const { id } = c.req.valid("param");
     const [project] = await db.select({ id: projects.id }).from(projects).where(and(eq(projects.id, id), liveProjects));
     if (!project) return fail(c, 404, "Not found");
-    const attachmentLink = (a: { id: string }) => new URL(`/api/attachments/${a.id}/file`, env.APP_URL).href;
+    const attachmentLink = (a: { id: string }) => `${env.APP_URL}/api/attachments/${a.id}/file`;
     return c.json(await db.transaction((tx) => readProjectFile(tx, id, { attachmentLink }), { isolationLevel: "repeatable read", accessMode: "read only" }));
   })
   .get("/:id", idParam, async (c) => {

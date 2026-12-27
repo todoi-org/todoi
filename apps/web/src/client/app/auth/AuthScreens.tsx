@@ -2,6 +2,7 @@
 // shared/socialSignIn.ts), create an account, reset a password (request and the emailed
 // link's landing), the login link's landing, confirm an email address or a change of address, the invite landing, the page
 // after an account is deleted, and a suspended account's page.
+import { apiFetch, atBase } from "../../basePath";
 import { innerPath } from "../../../shared/innerPath";
 import { getRouteApi, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -52,7 +53,7 @@ const safeNext = (next: string | undefined) => innerPath(next, "/");
 async function openAccountHere() {
   try {
     // From the server itself: the sync layer's copy of /api/me is the guest's.
-    const r = await fetch("/api/me", { credentials: "same-origin" });
+    const r = await apiFetch("/api/me", { credentials: "same-origin" });
     if (!r.ok) return;
     const me = (await r.json()) as Record<string, unknown> & { prefs?: Prefs };
     const user = sessionUser({ user: me });
@@ -69,7 +70,7 @@ const continueTo = async (next: string | undefined) => {
   const to = safeNext(next);
   await openAccountHere();
   markLanding(to);
-  window.location.assign(to);
+  window.location.assign(atBase(to));
 };
 /** The address carried between Log in and Reset in history state, so it never sits in the URL. */
 const useCarriedEmail = () => useRouterState({ select: (s) => s.location.state.authEmail });
@@ -104,7 +105,7 @@ async function signInWithProvider(provider: SocialProviderId, next: string | und
   const syncError = await syncGuestBeforeAuth();
   if (syncError) return syncError;
   markLanding(safeNext(next));
-  const r = await authClient.signIn.social({ provider, callbackURL: safeNext(next), errorCallbackURL: "/login" });
+  const r = await authClient.signIn.social({ provider, callbackURL: atBase(safeNext(next)), errorCallbackURL: atBase("/login") });
   return r.error ? (r.error.message ?? "Couldn't reach the provider. Try again, or log in with your email.") : null;
 }
 
@@ -132,7 +133,7 @@ function spendLoginLink(token: string): Promise<LinkSpent> {
     spent = (async () => {
       // A guest's queued changes reach the server first: the log-in moves them to the account.
       if (await syncGuestBeforeAuth()) return "refused";
-      const r = await fetch(`/api/auth/magic-link/verify?token=${encodeURIComponent(token)}`, { credentials: "same-origin", redirect: "manual" });
+      const r = await apiFetch(`/api/auth/magic-link/verify?token=${encodeURIComponent(token)}`, { credentials: "same-origin", redirect: "manual" });
       if (r.ok) return "in";
       const body = r.status === 403 ? ((await r.json().catch(() => null)) as { code?: string } | null) : null;
       return body?.code === ACCOUNT_SUSPENDED ? "suspended" : "refused";
@@ -325,7 +326,7 @@ export function ResetScreen() {
         setEmail(e);
         // The link carries only its token; the new-password card asks the server whose it is (routes/passwordReset.ts).
         try {
-          const r = await authClient.requestPasswordReset({ email: e, redirectTo: `${window.location.origin}/reset` });
+          const r = await authClient.requestPasswordReset({ email: e, redirectTo: window.location.origin + atBase("/reset") });
           if (r.error) setError(r.error.message ?? "Couldn't send the link.");
           else setStage("sent");
         } catch (err) {
@@ -403,7 +404,7 @@ export function ConfirmEmailChangeScreen() {
       stage={!error ? "confirmed" : ["TOKEN_EXPIRED", "CHANGE_CANCELLED", "EMAIL_TAKEN"].includes(error) ? "expired" : "used"}
       email={email}
       // A full load: this browser's session now carries the new address.
-      onContinue={() => window.location.assign("/")}
+      onContinue={() => window.location.assign(atBase("/"))}
       onOpenAccount={() => navigate({ to: "/account", search: { s: "signin" } })}
     />
   );
@@ -422,7 +423,7 @@ export function SuspendedScreen() {
       .catch(() => undefined)
       .then(() => {
         forgetBrowserSession();
-        window.location.assign("/login");
+        window.location.assign(atBase("/login"));
       });
   return <SuspendedPage actionLabel="Log out" onAction={logOut} unsent={unsent} />;
 }

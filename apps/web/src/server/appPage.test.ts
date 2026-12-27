@@ -1,11 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import { appDocument, isBuildFile } from "./appPage";
+import { appDocument, builtFor, isBuildFile } from "./appPage";
 
 it("marks the pages of a server where sign-up isn't open", () => {
   expect(appDocument('<html lang="en">', "invite")).toBe('<html data-sign-up="invite" lang="en">');
   expect(appDocument('<html lang="en">', "closed")).toBe('<html data-sign-up="closed" lang="en">');
   expect(appDocument('<html lang="en">', "open")).toBe('<html lang="en">');
+});
+
+it("tells a build for another path apart", () => {
+  const page = (base: string) => `<script type="module" crossorigin src="${base}/assets/index-x.js"></script>`;
+  expect(builtFor(page(""), "")).toBe(true);
+  expect(builtFor(page("/todoi"), "/todoi")).toBe(true);
+  expect(builtFor(page(""), "/todoi")).toBe(false);
+  expect(builtFor(page("/todoi"), "")).toBe(false);
 });
 
 describe("isBuildFile", () => {

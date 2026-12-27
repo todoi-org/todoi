@@ -21,7 +21,7 @@ export const hashLoginToken = (token: string) => createHash("sha256").update(tok
 
 /** The emailed link: the log-in-link page, carrying the token and an in-app `next` from the log-in page. */
 export function loginLinkUrl(token: string, callbackURL: string | undefined): string {
-  const url = new URL("/login-link", env.APP_URL);
+  const url = new URL(`${env.APP_URL}/login-link`);
   url.searchParams.set("token", token);
   const next = innerPath(callbackURL, "/");
   if (next !== "/") url.searchParams.set("next", next);

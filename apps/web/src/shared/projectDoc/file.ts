@@ -4,6 +4,7 @@
 // validate an edit against the published schema before it pushes.
 import { z } from "zod";
 
+import { basePathOf } from "../basePath";
 import { ITEM_PRIORITIES } from "../enums";
 import { ITEM_STATUSES, isClosedStatus, statusForDone } from "../item-status";
 import { LIMITS } from "../limits";
@@ -23,11 +24,11 @@ export const PROJECT_FILE_SCHEMA_PATH = "/schema/project-v1.json";
 let schemaOrigin: string | null = null;
 /**
  * Where files say their schema is ("$schema"): at the deployment writing them, from its own address (the server's
- * APP_URL, the page's origin in the browser). No domain is fixed in the format: every deployment
+ * APP_URL, the page's origin and base path in the browser). No domain is fixed in the format: every deployment
  * names its own, and serves it (src/server/schemaFiles.ts). Unset, as in tests, files name none.
  */
 export function setSchemaOrigin(origin: string | null): void {
-  schemaOrigin = origin ? new URL(origin).origin : null;
+  schemaOrigin = origin ? new URL(origin).origin + basePathOf(origin) : null;
 }
 export const schemaUrl = (): string | null => (schemaOrigin ? `${schemaOrigin}${PROJECT_FILE_SCHEMA_PATH}` : null);
 

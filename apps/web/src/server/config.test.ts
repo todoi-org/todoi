@@ -19,6 +19,9 @@ describe("server configuration", () => {
 
   it("refuses production with the development, example or a short secret", () => {
     expect(() => prod({ APP_URL: "https://example.com", BETTER_AUTH_SECRET: DEV_AUTH_SECRET })).toThrow(/development or example value/);
+    // An address may have a path; the slash at its end goes, and a query has no place in it.
+    expect(parseEnv({ DATABASE_URL, APP_URL: "https://example.com/todoi/" }).APP_URL).toBe("https://example.com/todoi");
+    expect(() => parseEnv({ DATABASE_URL, APP_URL: "https://example.com/?a=1" })).toThrow(/at most a plain path/);
     expect(() => prod({ APP_URL: "https://example.com", BETTER_AUTH_SECRET: "ci-only-secret-not-for-production-use" })).toThrow(/development or example value/);
     expect(() => prod({ APP_URL: "https://example.com", BETTER_AUTH_SECRET: "short-but-random-1234" })).toThrow(/at least 32/);
   });

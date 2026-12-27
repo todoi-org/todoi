@@ -11,7 +11,9 @@ COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/
 RUN npm ci --no-audit --no-fund
 COPY . .
-RUN npm run build
+# Only its path matters here, for an app that isn't at the root of its site (README › Production).
+ARG APP_URL=
+RUN APP_URL="$APP_URL" npm run build
 
 FROM node:22.23.5-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS deps
 WORKDIR /app

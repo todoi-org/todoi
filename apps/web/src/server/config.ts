@@ -70,8 +70,10 @@ export function parseEnv(source: Record<string, string | undefined>) {
       SEED_ON_START: z.stringbool().default(dev),
       STORAGE_DRIVER: z.enum(["local", "r2"]).default(dev ? "local" : storageDefault),
       UPLOAD_DIR: z.string().default(".data/uploads"),
-      /** Where the app is served (cookies, trusted origins, links in invites) */
-      APP_URL: dev ? z.url().default("http://localhost:5173") : z.url({ error: "Set APP_URL to the public URL the app is served from" }),
+      /** Where the app is served (cookies, trusted origins, links in invites). A path in it (https://example.com/todoi) is the path the app runs under; the client is built with the same one (vite.config.ts) */
+      APP_URL: (dev ? z.url().default("http://localhost:5173") : z.url({ error: "Set APP_URL to the public URL the app is served from" }))
+        .refine((v) => /^(\/[A-Za-z0-9._~-]+)*\/*$/.test(new URL(v).pathname) && !/[?#]/.test(v), "APP_URL takes an address with at most a plain path, such as https://example.com/todoi")
+        .transform((v) => v.replace(/\/+$/, "")),
       /** Better Auth signing secret: 32+ random characters outside development (`openssl rand -base64 32`) */
       BETTER_AUTH_SECRET: dev ? z.string().min(16).default(DEV_AUTH_SECRET) : z.string({ error: "Set BETTER_AUTH_SECRET to 32+ random characters (openssl rand -base64 32)" }).min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
       /** The built client (`npm run build`) the API serves in production; empty to serve the API only */

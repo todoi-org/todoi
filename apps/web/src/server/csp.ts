@@ -10,7 +10,7 @@ export const CSP_REPORT_PATH = "/api/csp-reports";
 export const cspHeader = (mode: "enforce" | "report-only") => (mode === "enforce" ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only");
 
 /** The policy for the built client: scripts from this origin plus index.html's inline scripts, by hash. */
-export function contentSecurityPolicy(indexHtml: string): string {
+export function contentSecurityPolicy(indexHtml: string, basePath = ""): string {
   const inline = [...indexHtml.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash("sha256").update(m[1]!).digest("base64")}'`);
   return [
     "default-src 'self'",
@@ -29,6 +29,6 @@ export function contentSecurityPolicy(indexHtml: string): string {
     "base-uri 'self'",
     "form-action 'self'",
     "object-src 'none'",
-    `report-uri ${CSP_REPORT_PATH}`,
+    `report-uri ${basePath}${CSP_REPORT_PATH}`,
   ].join("; ");
 }

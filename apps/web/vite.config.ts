@@ -6,6 +6,7 @@ import { VitePWA } from "vite-plugin-pwa";
 
 import { appDocument } from "./src/server/appPage.ts";
 import type { SignUpMode } from "./src/shared/accountLinks.ts";
+import { basePathOf } from "./src/shared/basePath.ts";
 
 /**
  * The commit being built: BUILD_SHA when set, otherwise read from the repository's .git (two folders up) without the git binary (the Docker
@@ -29,6 +30,8 @@ export default defineConfig(({ mode, isSsrBuild }) => {
   // The API's own PORT (.env, or the shell's, which wins), so both dev servers agree on it.
   const env = loadEnv(mode, process.cwd(), "");
   const apiPort = env.PORT || "3000";
+  // The path the app runs under, from the APP_URL the server gets (src/shared/basePath.ts): "" at the root of a site.
+  const basePath = env.APP_URL ? basePathOf(env.APP_URL) : "";
   // Development: the page carries the API's SIGN_UP as the built server's does (src/server/appPage.ts › appDocument).
   const signUp = (["invite", "closed"] as const).find((m) => m === env.SIGN_UP) ?? ("open" satisfies SignUpMode);
   // A browser-test run on a port of its own (E2E_PORT, playwright.config.ts) is served there or fails, never on the
@@ -39,6 +42,7 @@ export default defineConfig(({ mode, isSsrBuild }) => {
   return {
     // The API, and the operator's storage command that ships beside it (src/server/storage.ts)
     build: isSsrBuild ? { rollupOptions: { input: { index: "src/server/index.ts", storage: "src/server/storage.ts" } } } : undefined,
+    base: `${basePath}/`,
     cacheDir: privateRun ? `.tmp/vite-${port}` : undefined,
     plugins: [
       react(),
@@ -59,7 +63,7 @@ export default defineConfig(({ mode, isSsrBuild }) => {
           directoryIndex: "",
           runtimeCaching: [
             {
-              urlPattern: ({ request, url }) => request.mode === "navigate" && !url.pathname.startsWith("/api/"),
+              urlPattern: ({ request, url }) => request.mode === "navigate" && !url.pathname.includes("/api/"),
               handler: "NetworkOnly",
               options: { precacheFallback: { fallbackURL: "index.html" } },
             },
@@ -74,7 +78,7 @@ export default defineConfig(({ mode, isSsrBuild }) => {
       strictPort: privateRun,
       proxy: {
         // The Hono API runs as its own process during development (see `npm run dev:api`).
-        "/api": `http://localhost:${apiPort}`,
+        [`${basePath}/api`]: `http://localhost:${apiPort}`,
       },
     },
   };

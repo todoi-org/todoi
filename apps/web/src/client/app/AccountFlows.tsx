@@ -6,6 +6,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { atBase } from "../basePath";
 import { authClient, forgetBrowserSession } from "../auth";
 import { api, apiError, errorMessage, unwrap } from "../data/api";
 import { useAccountMutations, usePasskeys, type Me, type StoredPasskey } from "../data/account";
@@ -92,7 +93,7 @@ export function useDeleteAccountFlow(email: string, online: boolean) {
         if (res instanceof Response && res.ok) {
           // The server cleared this browser's session; the next page starts signed out.
           forgetBrowserSession();
-          window.location.assign(`/account-deleted?email=${encodeURIComponent(email)}`);
+          window.location.assign(atBase(`/account-deleted?email=${encodeURIComponent(email)}`));
           return;
         }
         const err = res instanceof Response ? await apiError(res) : res;

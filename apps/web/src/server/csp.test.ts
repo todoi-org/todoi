@@ -13,6 +13,7 @@ describe("the Content-Security-Policy", () => {
     expect(policy).toContain("frame-ancestors 'self'");
     expect(policy).toMatch(/report-uri \/api\/csp-reports$/);
     expect(policy).not.toContain("unsafe-eval");
+    expect(contentSecurityPolicy("", "/todoi")).toMatch(/report-uri \/todoi\/api\/csp-reports$/);
   });
 
   it("is enforced by default, and only reported with CSP=report-only", () => {

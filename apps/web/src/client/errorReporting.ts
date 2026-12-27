@@ -2,6 +2,8 @@
 // uncaught errors, unhandled promise rejections and screens that failed to render. Only the error's
 // name, message, stack and the page path are sent — never page content. Each problem is reported once
 // per page load, and at most 20 in all, so a loop can't flood the server.
+import { apiFetch } from "./basePath";
+
 const sent = new Set<string>();
 const MAX_REPORTS = 20;
 
@@ -11,7 +13,7 @@ export function reportError(error: unknown, context?: string) {
   const key = `${e.name}\n${message}`;
   if (sent.has(key) || sent.size >= MAX_REPORTS) return;
   sent.add(key);
-  void fetch("/api/errors", {
+  void apiFetch("/api/errors", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ kind: e.name.slice(0, 80), message, stack: e.stack?.slice(0, 4000), path: location.pathname }),

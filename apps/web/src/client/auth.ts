@@ -4,10 +4,11 @@ import { createAuthClient } from "better-auth/react";
 import { anonymousClient, magicLinkClient } from "better-auth/client/plugins";
 import { EMAIL_UNCONFIRMED, INVITE_ONLY } from "../shared/accountLinks";
 import { HOME_COOKIE, homeKindIn } from "../shared/homeHint";
+import { atBase, ROOT_PATH } from "./basePath";
 import { ApiError, errorMessage } from "./data/api";
 import { clearSyncOwner, holdSyncUntil, openSyncOwner, restoreOfflineOwner, retrySync, useSyncState } from "./data/sync";
 
-export const authClient = createAuthClient({ baseURL: `${window.location.origin}/api/auth`, plugins: [anonymousClient(), passkeyClient(), magicLinkClient()] });
+export const authClient = createAuthClient({ baseURL: window.location.origin + atBase("/api/auth"), plugins: [anonymousClient(), passkeyClient(), magicLinkClient()] });
 export const { useSession } = authClient;
 
 /** The "Confirm your email" link, again; `next` is where its page's Continue goes (an invite, say). */
@@ -126,7 +127,7 @@ export const forgetBrowserSession = () => {
   sessionReady = false;
   clearSyncOwner();
   // Left on purpose: the next visit may open a guest workspace again (shared/homeHint.ts).
-  document.cookie = `${HOME_COOKIE}=; Max-Age=0; Path=/`;
+  document.cookie = `${HOME_COOKIE}=; Max-Age=0; Path=${ROOT_PATH}`;
 };
 
 /** The session user as the UI names people (additional fields come from the server's user model). */

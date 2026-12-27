@@ -5,6 +5,7 @@ import { shallow } from "zustand/shallow";
 
 import { ACCOUNT_SUSPENDED } from "../../shared/accountLinks";
 import type { SessionUser } from "../auth";
+import { apiFetch } from "../basePath";
 import { joinAnd, quote } from "../design/core/text";
 import type { FeedPage } from "./api";
 import { acknowledgeReplies, changesVisibility, createdCommentVersion, createsComment, foldFeed, heldVisibility, isAccountLimitRefusal, isRejectedAttachmentRename, mergeReplies, mergeStored, namesRow, operationBody, projectFor, reactionIntent, reconcileSnapshot, refusedForItemVersion, resourceFor, rowFor, sentAgain, withDependents } from "./syncModel";
@@ -469,13 +470,13 @@ const lastStored = new Map<string, number>();
 
 async function readSnapshot(path: string, input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const ownerId = workspace?.ownerId;
-  if (!ownerId || !queueable(path.split("?")[0]!)) return watched(fetch(input, init));
+  if (!ownerId || !queueable(path.split("?")[0]!)) return watched(apiFetch(input, init));
   const local = await latestOf(ownerId) ?? workspace!;
-  if (workspace?.ownerId !== ownerId) return watched(fetch(input, init));
+  if (workspace?.ownerId !== ownerId) return watched(apiFetch(input, init));
   const asked = ++readsAsked;
   let response: Response;
   try {
-    response = await fetch(input, init);
+    response = await apiFetch(input, init);
   } catch (error) {
     if (init?.signal?.aborted || error instanceof DOMException && error.name === "AbortError") throw error;
     // From this tab's copy as it is by now: an edit or a refusal may have come since the read was asked for.
@@ -527,7 +528,7 @@ async function readSnapshot(path: string, input: RequestInfo | URL, init?: Reque
         // Sidebar absence also means archived/trashed. Only a resource refusal proves access loss.
         const projectPath = `/api/projects/${project.id}`;
         let access: Response;
-        try { access = await fetch(projectPath, { signal: init?.signal }); }
+        try { access = await apiFetch(projectPath, { signal: init?.signal }); }
         catch { continue; }
         if (![403, 404].includes(access.status) || await suspendedBy(access)) continue;
         try { record = await purgeScope(record, project.id, projectPath, access.status); }
@@ -567,7 +568,7 @@ async function catchUpOnce(): Promise<boolean> {
   if (!owner || !navigator.onLine) return false;
   for (;;) {
     const since = workspace?.cursor;
-    const response = await fetch(`/api/sync/changes${since ? `?since=${since}` : ""}`, { credentials: "same-origin" });
+    const response = await apiFetch(`/api/sync/changes${since ? `?since=${since}` : ""}`, { credentials: "same-origin" });
     if (!response.ok) {
       await suspendedBy(response);
       return false;
@@ -637,7 +638,7 @@ export async function syncFetch(input: RequestInfo | URL, init?: RequestInit): P
   if (method === "GET") return readSnapshot(path, input, init);
   if (!workspace || !queueable(url.pathname) || init?.body && typeof init.body !== "string") {
     useSyncState.setState((state) => ({ transientRequests: state.transientRequests + 1 }));
-    try { return await watched(fetch(input, init)); }
+    try { return await watched(apiFetch(input, init)); }
     finally { useSyncState.setState((state) => ({ transientRequests: state.transientRequests - 1 })); }
   }
   const body = typeof init?.body === "string" ? init.body : "";
@@ -764,7 +765,7 @@ async function replay() {
     if (op.nextAttemptAt && op.nextAttemptAt > Date.now()) { scheduleRetry(op.nextAttemptAt - Date.now()); return; }
     useSyncState.setState({ saving: true });
     try {
-      const response = await fetch(op.path, { method: op.method, body: op.body || undefined, credentials: "same-origin", headers: { "content-type": "application/json", "X-Todoi-Operation-Id": op.id, "X-Todoi-Owner-Id": ownerId, ...(op.baseVersion !== undefined && !createsComment(op) ? { "X-Todoi-Base-Version": String(op.baseVersion) } : {}) }, signal: AbortSignal.timeout(15_000) });
+      const response = await apiFetch(op.path, { method: op.method, body: op.body || undefined, credentials: "same-origin", headers: { "content-type": "application/json", "X-Todoi-Operation-Id": op.id, "X-Todoi-Owner-Id": ownerId, ...(op.baseVersion !== undefined && !createsComment(op) ? { "X-Todoi-Base-Version": String(op.baseVersion) } : {}) }, signal: AbortSignal.timeout(15_000) });
       const body = await response.text();
       if (workspace?.ownerId !== ownerId) return;
       if ([408, 425, 429].includes(response.status) || response.status >= 500) throw new TypeError("Todoi hasn't confirmed this change yet.");

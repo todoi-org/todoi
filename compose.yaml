@@ -24,6 +24,8 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+      args:
+        APP_URL: ${APP_URL}
     restart: unless-stopped
     depends_on:
       db:

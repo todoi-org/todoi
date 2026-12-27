@@ -14,6 +14,7 @@ import { useMemo } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+import { ROOT_PATH } from "../../basePath";
 import { LOOK_COOKIE, lookHintIn } from "../../../shared/lookHint";
 import { applyFavicon } from "./favicon";
 import {
@@ -400,7 +401,7 @@ export function applyAppearance(a: AppearanceState) {
 function takeLookHint() {
   const hint = lookHintIn(document.cookie);
   if (!hint) return;
-  document.cookie = `${LOOK_COOKIE}=; Max-Age=0; Path=/`;
+  document.cookie = `${LOOK_COOKIE}=; Max-Age=0; Path=${ROOT_PATH}`;
   let stored: string | null = null;
   try {
     stored = localStorage.getItem(APPEARANCE_STORAGE_KEY);

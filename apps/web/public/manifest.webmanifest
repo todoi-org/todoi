@@ -2,15 +2,14 @@
   "name": "Todoi",
   "short_name": "Todoi",
   "description": "Lists, boards and a calendar for the work you share.",
-  "id": "/",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#a9c9ea",
   "theme_color": "#a9c9ea",
   "icons": [
-    { "src": "/icons/icon-192.v2.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.v2.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-maskable-512.v2.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/icon-192.v2.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.v2.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.v2.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

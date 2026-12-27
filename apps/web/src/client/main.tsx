@@ -10,6 +10,7 @@ import "./design/core/appearance";
 // Marks <html data-device data-touch> before the first render.
 import "./design/core/viewport";
 import "./app/app.css";
+import { atBase } from "./basePath";
 import { queryClient } from "./queryClient";
 import { router } from "./router";
 import { initializeSync } from "./data/sync";
@@ -21,7 +22,7 @@ import { setSchemaOrigin } from "../shared/projectDoc/file";
 import "./install";
 
 // Project files downloaded here name the schema this site serves (/schema/project-v1.json).
-setSchemaOrigin(window.location.origin);
+setSchemaOrigin(window.location.origin + atBase("/"));
 installErrorReporting();
 installStaleBuildRecovery();
 // A queued change refused after a reload (nothing waits for it any more) is still said once.

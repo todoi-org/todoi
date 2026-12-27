@@ -5,6 +5,7 @@
 import { createRootRoute, createRoute, createRouter, notFound, Outlet, parseSearchWith, redirect, stringifySearchWith } from "@tanstack/react-router";
 import { lazy } from "react";
 import { z } from "zod";
+import { ROOT_PATH } from "./basePath";
 import { whileReloading } from "./staleBuild";
 
 import { GROUP_KEYS, PROJECT_VIEWS } from "../shared/enums";
@@ -172,7 +173,7 @@ const exactJson = (value: string) => {
   if (JSON.stringify(parsed) !== value) throw new Error("not exact");
   return parsed;
 };
-export const router = createRouter({ routeTree, parseSearch: parseSearchWith(exactJson), stringifySearch: stringifySearchWith(JSON.stringify, exactJson), defaultPreload: "intent", scrollRestoration: true, defaultErrorComponent: ScreenError, defaultNotFoundComponent: PageNotFound });
+export const router = createRouter({ routeTree, basepath: ROOT_PATH, parseSearch: parseSearchWith(exactJson), stringifySearch: stringifySearchWith(JSON.stringify, exactJson), defaultPreload: "intent", scrollRestoration: true, defaultErrorComponent: ScreenError, defaultNotFoundComponent: PageNotFound });
 // Where the app sent the tab by itself (projectNav.ts › markLanding) stops counting once the tab moves on.
 router.subscribe("onResolved", ({ toLocation }) => keepLanding(toLocation.pathname));
 

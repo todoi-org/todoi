@@ -3,6 +3,7 @@
 // the whole undo GUI. Spec: DESIGN.md › Toasts, Undo history.
 import { create } from "zustand";
 
+import { atBase, currentPath } from "../basePath";
 import { ApiError, errorMessage } from "../data/api";
 import { copyText } from "../design/core/clipboard";
 import type { IconName } from "../design/core/Icon";
@@ -110,7 +111,7 @@ export function notifyFailure(err: unknown, prefix = "") {
   useFeedback.getState().notify({
     message: held ?? prefix + errorMessage(err),
     icon: "circle-alert",
-    ...(signedOut ? { undo: () => location.assign(`/login?next=${encodeURIComponent(location.pathname + location.search)}`), actionLabel: "Log in", standalone: true } : {}),
+    ...(signedOut ? { undo: () => location.assign(atBase(`/login?next=${encodeURIComponent(currentPath())}`)), actionLabel: "Log in", standalone: true } : {}),
   });
 }
 

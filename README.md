@@ -137,7 +137,7 @@ Set in the environment or in `.env`: beside `compose.yaml` with Docker Compose, 
 | Setting | What it does |
 | --- | --- |
 | `DATABASE_URL` | Required. The PostgreSQL database. |
-| `APP_URL` | Required. The public HTTPS address, used for cookies and links. |
+| `APP_URL` | Required. The public HTTPS address, used for cookies and links. It may have a path: see [Under a path](#under-a-path). |
 | `BETTER_AUTH_SECRET` | Required. 32+ random characters. |
 | `MIGRATE_ON_START` | `true` applies database migrations when the server starts. |
 | `ADMIN_EMAILS` | Who may open `/admin`, once their address is confirmed. |
@@ -163,6 +163,19 @@ Without Compose, back up the database and the uploads together, the hidden `.tod
 **Upgrading:** back up, pull, build and restart (`docker compose up -d --build`). Migrations in `apps/web/drizzle/` run on start with `MIGRATE_ON_START=true`, which Compose sets.
 
 `/api/health` answers for health checks and gives the version and the build.
+
+### Under a path
+
+Todoi can share a site with something else, such as `https://example.com/todoi`. Put the whole address in `APP_URL`:
+
+```sh
+APP_URL=https://example.com/todoi
+```
+
+- **Build with the same `APP_URL`.** The pages carry the path, so the server refuses to start with a build for another one. Compose passes it along. On its own, the image takes it as a build argument: `docker build --build-arg APP_URL=https://example.com/todoi -f apps/web/Dockerfile -t todoi .` Without Docker, `npm run build` reads it from the environment or `apps/web/.env`.
+- **Let the proxy pass the path on as it is**, for `/todoi` and everything below it. Todoi takes it off itself.
+- **Run one Todoi per host name.** Two under different paths would share the copy that browsers keep for offline use.
+- **Mind what else is on the site.** Pages on one host name can read each other's browser storage. For work that needs keeping apart, a subdomain is safer.
 
 ### Sending email
 

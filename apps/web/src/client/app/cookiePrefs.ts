@@ -4,6 +4,7 @@
 import { nanoid } from "nanoid";
 import { useCallback, useState } from "react";
 
+import { ROOT_PATH } from "../basePath";
 import { COOKIE_PREFS_COOKIE, cookiePrefsIn, cookieValue, cookiePrefsValue, type CookiePrefs, type OptionalCookie } from "../../shared/cookiePrefs";
 import { DEVICE_COOKIE } from "../../shared/device";
 import { HOME_COOKIE, HOME_COOKIE_MAX_AGE } from "../../shared/homeHint";
@@ -12,7 +13,7 @@ const COOKIE_OF: Record<OptionalCookie, string> = { home: HOME_COOKIE, device: D
 
 /** Set a cookie for as long as browsers keep one (400 days), or remove it (`null`). */
 export function writeCookie(name: string, value: string | null) {
-  document.cookie = `${name}=${value ?? ""}; path=/; max-age=${value == null ? 0 : HOME_COOKIE_MAX_AGE}; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
+  document.cookie = `${name}=${value ?? ""}; path=${ROOT_PATH}; max-age=${value == null ? 0 : HOME_COOKIE_MAX_AGE}; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
 }
 
 /** Name this browser once (unless it turned that off), so the server's nudges skip the browser a write came from (shared/device.ts). */

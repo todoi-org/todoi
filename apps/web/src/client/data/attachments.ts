@@ -3,15 +3,16 @@
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 
 import type { ErrorBody } from "../../shared/errors";
+import { atBase } from "../basePath";
 import { api, fromErrorBody, unwrap, type ItemDetails } from "./api";
 import { scopeOf } from "./mutations";
 import { keys } from "./queries";
 
 export type Attachment = ItemDetails["attachments"][number];
 /** The served file (inline) and the download variant. */
-export const attachmentUrl = (id: string, download = false) => `/api/attachments/${id}/file${download ? "?download" : ""}`;
+export const attachmentUrl = (id: string, download = false) => atBase(`/api/attachments/${id}/file${download ? "?download" : ""}`);
 /** An image's compressed thumbnail (at most 1024px, WebP) for covers and attachment tiles; another file answers with itself. */
-export const attachmentThumbUrl = (id: string) => `/api/attachments/${id}/thumb`;
+export const attachmentThumbUrl = (id: string) => atBase(`/api/attachments/${id}/thumb`);
 
 /** Refetch what shows an item's files; resolves once the details include the change. */
 export async function settleAttachments(qc: QueryClient, itemId: string, projectId: string | null) {
@@ -29,7 +30,7 @@ export async function settleAttachments(qc: QueryClient, itemId: string, project
 export function uploadAttachment(itemId: string, file: File, { onProgress, signal }: { onProgress?: (percent: number) => void; signal?: AbortSignal } = {}) {
   return new Promise<Attachment>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", `/api/items/${itemId}/attachments`);
+    xhr.open("POST", atBase(`/api/items/${itemId}/attachments`));
     xhr.responseType = "json";
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.((e.loaded / e.total) * 100);
     xhr.onload = () => {

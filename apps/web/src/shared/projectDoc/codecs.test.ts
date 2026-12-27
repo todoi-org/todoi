@@ -139,10 +139,12 @@ describe("JSON", () => {
   });
   it("names the schema at the todoi that wrote it, and none without one", () => {
     try {
-      setSchemaOrigin("https://tasks.example.com/some/page");
+      setSchemaOrigin("https://tasks.example.com/");
       expect(Object.keys(JSON.parse(toJson(rich)))[0]).toBe("$schema");
       expect(JSON.parse(toJson(rich)).$schema).toBe("https://tasks.example.com/schema/project-v1.json");
       expect(toYaml(rich).split("\n")[0]).toBe('$schema: "https://tasks.example.com/schema/project-v1.json"');
+      setSchemaOrigin("https://example.com/todoi");
+      expect(JSON.parse(toJson(rich)).$schema).toBe("https://example.com/todoi/schema/project-v1.json");
       setSchemaOrigin("http://localhost:5173");
       expect(JSON.parse(toJson(rich)).$schema).toBe("http://localhost:5173/schema/project-v1.json");
     } finally {

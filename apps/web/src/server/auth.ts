@@ -2,6 +2,7 @@
 // socialSignIn.ts; sessions in Postgres) answers that per request; the
 // `authMiddleware` resolves the session once and stores the viewer on the context. Visitors receive
 // an anonymous session; resource permissions also cover direct public reads without a session.
+import { BASE_PATH, COOKIE_PATH } from "./basePath";
 import { docsUrl } from "../shared/docs";
 import { passkey } from "@better-auth/passkey";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -84,7 +85,7 @@ const tooMany = (message: string, seconds: number) => new APIError("TOO_MANY_REQ
 
 /** /verify-email, keeping the asking page's `next` when it is a path in this app ("/i/abc", not "//evil.test"). */
 export function verifyLanding(asked: string | null): string {
-  const landing = new URL("/verify-email", env.APP_URL);
+  const landing = new URL(`${env.APP_URL}/verify-email`);
   let next: string | null = null;
   try { next = asked ? new URL(asked, env.APP_URL).searchParams.get("next") : null; } catch { next = null; }
   if (next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")) landing.searchParams.set("next", next);
@@ -92,14 +93,16 @@ export function verifyLanding(asked: string | null): string {
 }
 
 export const auth = betterAuth({
-  baseURL: env.APP_URL,
-  basePath: "/api/auth",
+  // The whole address: Better Auth leaves `basePath` out when its baseURL has a path.
+  baseURL: `${env.APP_URL}/api/auth`,
+  basePath: `${BASE_PATH}/api/auth`,
+  advanced: { defaultCookieAttributes: { path: COOKIE_PATH } },
   secret: env.BETTER_AUTH_SECRET,
   // Throttling is rateLimit.ts's (one rule for the client address, trusted proxies included) and the per-account
   // counts in the hooks below; Better Auth's own limiter would read X-Forwarded-For as sent, so it stays off.
   rateLimit: { enabled: false },
   // Vite moves to the next port when 5173 is taken; in development any loopback port may call the API.
-  trustedOrigins: [env.APP_URL, ...(DEV ? [`http://localhost:${env.PORT}`, "http://localhost:*", "http://127.0.0.1:*"] : [])],
+  trustedOrigins: [new URL(env.APP_URL).origin, ...(DEV ? [`http://localhost:${env.PORT}`, "http://localhost:*", "http://127.0.0.1:*"] : [])],
   database: drizzleAdapter(db, { provider: "pg", schema: { user: users, session: sessions, account: accounts, verification: verifications, passkey: passkeys } }),
   // GitHub and Google: none registered for now, see socialSignIn.ts.
   socialProviders: socialProvidersFor(env),
@@ -256,8 +259,8 @@ export const auth = betterAuth({
       if ((ctx.context.newSession && !SESSION_REISSUE_PATHS.has(ctx.path)) || ctx.path === "/sign-out") {
         const user = ctx.context.newSession?.user;
         const look = user && !user.isAnonymous ? await lookHintOf(user.id) : null;
-        if (look) ctx.setCookie(LOOK_COOKIE, look, { path: "/", maxAge: LOOK_COOKIE_MAX_AGE, sameSite: "Lax", secure: env.APP_URL.startsWith("https:"), httpOnly: false });
-        else if (lookHintIn(ctx.headers?.get("cookie"))) ctx.setCookie(LOOK_COOKIE, "", { path: "/", maxAge: 0 });
+        if (look) ctx.setCookie(LOOK_COOKIE, look, { path: COOKIE_PATH, maxAge: LOOK_COOKIE_MAX_AGE, sameSite: "Lax", secure: env.APP_URL.startsWith("https:"), httpOnly: false });
+        else if (lookHintIn(ctx.headers?.get("cookie"))) ctx.setCookie(LOOK_COOKIE, "", { path: COOKIE_PATH, maxAge: 0 });
       }
       if (ctx.path !== "/passkey/verify-authentication") return;
       const fresh = ctx.context.newSession;
@@ -385,7 +388,7 @@ export const authMiddleware: MiddlewareHandler = async (c, next) => {
     // unless this browser turned it off (Settings › Cookies).
     const kind: HomeKind = u.isAnonymous ? "guest" : "account";
     const cookies = c.req.header("cookie");
-    if (homeKindIn(cookies) !== kind && cookiePrefsIn(cookies).home) setCookie(c, HOME_COOKIE, kind, { path: "/", maxAge: HOME_COOKIE_MAX_AGE, sameSite: "Lax", secure: env.APP_URL.startsWith("https:") });
+    if (homeKindIn(cookies) !== kind && cookiePrefsIn(cookies).home) setCookie(c, HOME_COOKIE, kind, { path: COOKIE_PATH, maxAge: HOME_COOKIE_MAX_AGE, sameSite: "Lax", secure: env.APP_URL.startsWith("https:") });
     return withAudience(home.audience, next);
   }
   c.set(VIEWER, null);

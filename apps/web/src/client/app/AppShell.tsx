@@ -4,6 +4,7 @@
 import { Outlet, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
+import { atBase } from "../basePath";
 import { movesOnCheck } from "../../shared/completion";
 import { newId, useCreateList } from "../data/mutations";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -438,7 +439,7 @@ export function AppShell() {
     if (error) notify({ message: `Couldn't log out: ${error.message ?? "the server refused the request"}`, icon: "circle-alert" });
     else {
       forgetBrowserSession();
-      window.location.assign("/");
+      window.location.assign(atBase("/"));
     }
   });
   const exportView = (format: ExportFormatId) => {

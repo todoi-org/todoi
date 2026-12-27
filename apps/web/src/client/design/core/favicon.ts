@@ -2,6 +2,7 @@
 // the capital T, design 6, in each theme's tile: 64px PNGs in public/favicon/). index.html ships a static `<link rel="icon"
 // data-td-favicon>` and its pre-paint script points it at the stored theme × mode and Background; the appearance
 // store calls applyFavicon whenever it applies theme, mode or Background, so the tab icon follows the Appearance menu.
+import { atBase } from "../../basePath";
 import { ROUNDED_LIGHT_BACKGROUNDS, type ModeId, type ThemeId } from "./themes";
 
 export const FAVICONS: Record<`${ThemeId}-${ModeId}`, string> = {
@@ -24,7 +25,7 @@ export const faviconFor = (theme: ThemeId, mode: ModeId, background?: string | n
 
 export function applyFavicon(theme: ThemeId, mode: ModeId, background?: string | null) {
   if (typeof document === "undefined") return;
-  const href = faviconFor(theme, mode, background);
+  const href = atBase(faviconFor(theme, mode, background));
   let link = document.querySelector<HTMLLinkElement>("link[data-td-favicon]");
   if (!link) {
     document.querySelectorAll('link[rel~="icon"]').forEach((n) => n.remove());
