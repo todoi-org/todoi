@@ -4,6 +4,8 @@ Notable changes to Todoi are recorded here. The format follows [Keep a Changelog
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-28
+
 ### Fixed
 
 - **Z** takes back the last change that can be undone, also while it is still being saved, and the **Undo** button takes back what its message says. Both could take back the change before it. If that change is refused, nothing else is undone.
@@ -90,7 +92,8 @@ First public release.
 - Data kept in the browser's `localStorage`, with JSON export, import and a sample-data reset in Settings.
 - Apache-2.0 licence.
 
-[Unreleased]: https://github.com/todoi-org/todoi/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/todoi-org/todoi/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/todoi-org/todoi/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/todoi-org/todoi/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/todoi-org/todoi/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/todoi-org/todoi/compare/v0.1.0...v0.2.0
