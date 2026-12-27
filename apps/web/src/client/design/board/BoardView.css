@@ -35,7 +35,9 @@
       margin-block: calc(-1 * var(--sp-3));
       pointer-events: none;
       opacity: 0;
-      animation: linear both;
+      /* Not the shorthand: without a name, the production build turns it into `animation: none` and the fade is gone */
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(nearest inline);
     }
     /* From the Board's very edge: stuck at 0 they started inside its side padding and left a strip of full-contrast

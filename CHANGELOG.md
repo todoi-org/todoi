@@ -4,6 +4,10 @@ Notable changes to Todoi are recorded here. The format follows [Keep a Changelog
 
 ## [Unreleased]
 
+### Fixed
+
+- A Board with more Lists than fit fades out at the side where it goes on. The fade was missing from production builds.
+
 ## [0.2.1] - 2026-12-27
 
 ### Added
