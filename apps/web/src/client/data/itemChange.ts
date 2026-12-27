@@ -12,10 +12,11 @@ export interface Change {
   at: number;
   /** The screen it was made on (feedback.ts › scope) */
   scope: string;
-  /** How many of its requests have no answer yet */
+  requests: number;
+  /** How many of them have no answer yet */
   open: number;
   saved: boolean;
-  /** An Undo put the same back while this one waited, offline */
+  /** An Undo put the same back while one of its requests waited, offline */
   takenBack: boolean;
 }
 
@@ -31,8 +32,8 @@ export const NO_CHANGES: Changes = { now: () => 0, answered: () => null, waiting
 
 const counts = (m: Mutation) => m.options.mutationKey?.[0] === ITEM_CHANGE[0];
 const fieldsOf = (vars: unknown) => (vars ?? {}) as Record<string, unknown>;
-/** The same Item, and a field both set */
-const overlap = (a: Record<string, unknown>, b: Record<string, unknown>) => a.id === b.id && Object.keys(a).some((k) => k !== "id" && k !== "quiet" && k in b);
+/** The same Item or List, and a field both set */
+const overlap = (a: Record<string, unknown>, b: Record<string, unknown>) => a.id !== undefined && a.id === b.id && Object.keys(a).some((k) => k !== "id" && k !== "quiet" && k in b);
 
 export function followChanges(cache: MutationCache, screen: () => { scope: string; undoing: boolean }): Changes {
   const changes = new Map<number, Change>();
@@ -45,7 +46,8 @@ export function followChanges(cache: MutationCache, screen: () => { scope: strin
     const { mutationId: id } = event.mutation;
     if (event.type === "added") {
       // Sent while an answer is being handled: the same change goes on, to the next Item of a selection
-      const change = answered ?? { at: id, scope: screen().scope, open: 0, saved: false, takenBack: false };
+      const change = answered ?? { at: id, scope: screen().scope, requests: 0, open: 0, saved: false, takenBack: false };
+      change.requests++;
       change.open++;
       changes.set(id, change);
       return;
@@ -53,8 +55,9 @@ export function followChanges(cache: MutationCache, screen: () => { scope: strin
     const change = changes.get(id);
     if (!change) return;
     const { action } = event;
-    if (action.type === "pending" && screen().undoing) {
-      const back = fieldsOf(action.variables);
+    // An Undo's own requests are `quiet`; the others sent while it runs are new changes
+    const back = action.type === "pending" && screen().undoing ? fieldsOf(action.variables) : {};
+    if (back.quiet) {
       for (const m of cache.getAll()) if (m.mutationId < id && m.state.status === "pending" && overlap(back, fieldsOf(m.state.variables))) {
         const earlier = changes.get(m.mutationId);
         if (earlier && earlier !== change) earlier.takenBack = true;

@@ -27,6 +27,13 @@ const press = async (page: Page, id: string, key: string) => {
 const items = async (page: Page, projectId = own.projectId) => (await (await page.request.get(`/api/items?projectId=${projectId}`)).json()) as Item[];
 /** What the server has, once the page has nothing left to send */
 const saved = (page: Page, id: string, field: keyof Item) => expect.poll(async () => (await items(page)).find((it) => it.id === id)?.[field]);
+const bulkPriority = async (page: Page, ids: string[], name: string) => {
+  for (const id of ids) await row(page, id).click({ modifiers: ["ControlOrMeta"] });
+  await page.getByRole("toolbar", { name: /selected item/ }).getByRole("button", { name: "Priority", exact: true }).click();
+  await page.getByRole("menuitem", { name, exact: true }).click();
+  await expect(flag(page, ids.at(-1)!, name).or(flag(page, ids[0]!, name)).first()).toBeVisible();
+  await page.keyboard.press("Escape");
+};
 /** The answers to these requests wait until the returned function is called */
 async function hold(page: Page, url: RegExp, method: string, refuse?: (url: string) => boolean) {
   let answer!: () => void;
@@ -181,4 +188,106 @@ test("on another Project, Undo leaves the one before alone", async ({ page }) =>
     await saved(page, a, "priority").toBe("URGENT");
     await saved(page, b, "priority").toBe("HIGH");
   } finally { await other.cleanup(); }
+});
+
+test("offline, a change to several Items keeps its Undo when an Undo took back only one of them", async ({ page, context }) => {
+  const [a, b] = await open(page, "", "A", "B");
+  await press(page, a, "1");
+  await expect(toast(page)).toContainText("Priority set to Urgent");
+  await context.setOffline(true);
+  await bulkPriority(page, [a, b], "Low");
+  await press(page, a, "z");
+  await expect(toast(page)).toContainText("Undoing…");
+  await context.setOffline(false);
+  await expect(toast(page)).toContainText("2 items", { timeout: 15_000 });
+  await saved(page, b, "priority").toBe("LOW");
+  await page.keyboard.press("z");
+  await saved(page, b, "priority").toBeNull();
+});
+
+test("offline, changes made while an Undo waits for the connection each keep their own Undo", async ({ page, context }) => {
+  const [a, b] = await open(page, "", "A", "B");
+  await press(page, a, "1");
+  await expect(toast(page)).toContainText("Priority set to Urgent");
+  await context.setOffline(true);
+  await press(page, a, "z");
+  await expect(toast(page)).toContainText("Undoing…");
+  await press(page, b, "2");
+  await expect(flag(page, b, "High")).toBeVisible();
+  await press(page, b, "4");
+  await expect(flag(page, b, "Low")).toBeVisible();
+  await context.setOffline(false);
+  await saved(page, b, "priority").toBe("LOW");
+  await saved(page, a, "priority").toBeNull();
+  await page.waitForTimeout(500);
+  await page.keyboard.press("z");
+  await saved(page, b, "priority").toBe("HIGH");
+  await page.waitForTimeout(500);
+  await page.keyboard.press("z");
+  await saved(page, b, "priority").toBeNull();
+});
+
+test("a change to several Items, saved after a newer one, is told once that toast has gone", async ({ page }) => {
+  const [a, b] = await open(page, "", "A", "B", "C");
+  const c = (await items(page)).find((it) => it.title === "C")!.id;
+  const answer = await hold(page, ONE_ITEM, "PATCH");
+  await bulkPriority(page, [a, b], "Low");
+  await press(page, c, "1");
+  await expect(flag(page, c, "Urgent")).toBeVisible();
+  answer();
+  await expect(toast(page)).toContainText("Priority set to Urgent");
+  await expect(toast(page)).toContainText("2 items", { timeout: 15_000 });
+  await page.keyboard.press("z");
+  await saved(page, a, "priority").toBeNull();
+  await saved(page, b, "priority").toBeNull();
+  await saved(page, c, "priority").toBe("URGENT");
+});
+
+test("a change saved after its Project was left doesn't take the place of a newer toast", async ({ page }) => {
+  const other = await freshProject(page, "Undo elsewhere", { lists: LISTS });
+  try {
+    const elsewhere = await other.item("Elsewhere");
+    const [a] = await open(page, "", "A");
+    const go = (p: FreshProject) => page.evaluate((slug) => { history.pushState({}, "", `/${slug}?v=list`); dispatchEvent(new PopStateEvent("popstate")); }, p.slug);
+    const answer = await hold(page, ONE_ITEM, "PATCH");
+    await press(page, a, "1");
+    await expect(flag(page, a, "Urgent")).toBeVisible();
+    await go(other);
+    await expect(row(page, elsewhere)).toBeVisible();
+    await press(page, elsewhere, "Shift+Backspace");
+    await expect(toast(page)).toContainText("Archived “Elsewhere”");
+    answer();
+    await saved(page, a, "priority").toBe("URGENT");
+    await page.waitForTimeout(500);
+    await expect(toast(page)).toContainText("Archived “Elsewhere”");
+    await page.keyboard.press("z");
+    await expect(row(page, elsewhere)).toBeVisible();
+    await saved(page, a, "priority").toBe("URGENT");
+  } finally { await other.cleanup(); }
+});
+
+test("offline, a List moved after another one keeps its Undo when that one is put back", async ({ page, context }) => {
+  const board = await freshProject(page, "Undo Lists", { lists: [["Alpha", null], ["Beta", null], ["Gamma", null], ["Delta", null]] });
+  try {
+    await page.goto(`/p/${board.projectId}?v=board`);
+    const order = async () => ((await (await page.request.get(`/api/projects/${board.projectId}`)).json()) as { lists: Array<{ name: string; position: number }> }).lists.sort((x, y) => x.position - y.position).map((l) => l.name).join(" ");
+    const moveList = async (name: string, item: string) => {
+      await page.getByRole("button", { name: `List actions for ${name}` }).click();
+      await page.getByRole("menuitem", { name: item }).click();
+    };
+    await moveList("Alpha", "Move right");
+    await expect(toast(page)).toContainText("Moved “Alpha”");
+    await expect.poll(order).toBe("Beta Alpha Gamma Delta");
+    await page.waitForTimeout(400);
+    await context.setOffline(true);
+    await moveList("Delta", "Move left");
+    await page.waitForTimeout(400);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("z");
+    await expect(toast(page)).toContainText("Undoing…");
+    await context.setOffline(false);
+    await expect.poll(order).toBe("Alpha Beta Delta Gamma");
+    await expect(toast(page)).toContainText("Moved “Delta”", { timeout: 15_000 });
+    await expect(toast(page).getByRole("button", { name: /^Undo/ })).toBeVisible();
+  } finally { await context.setOffline(false); await board.cleanup(); }
 });

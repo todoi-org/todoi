@@ -5,7 +5,7 @@ import { create } from "zustand";
 
 import { atBase, currentPath } from "../basePath";
 import { ApiError, errorMessage } from "../data/api";
-import { NO_CHANGES, type Changes } from "../data/itemChange";
+import { NO_CHANGES, type Change, type Changes } from "../data/itemChange";
 import { copyText } from "../design/core/clipboard";
 import type { IconName } from "../design/core/Icon";
 import { UNDO_DEPTH, undoneMessage, type UndoEntry } from "../design/core/undoStack";
@@ -35,8 +35,12 @@ export interface ToastState {
   carry?: boolean;
 }
 
+type ShownToast = ToastState & { key: number; /** What its Undo takes back */ entry?: UndoEntry };
+
 interface FeedbackStore {
-  toast: (ToastState & { key: number }) | null;
+  toast: ShownToast | null;
+  /** An outcome saved after a newer change had its toast: told once that one has gone */
+  later: ShownToast | null;
   stack: UndoEntry[];
   /** Raise a toast; with `restore` it is undoable and lands on the stack. */
   notify: (t: ToastState & { restore?: UndoEntry["restore"] }) => void;
@@ -61,52 +65,60 @@ let changes: Changes = NO_CHANGES;
 export const undoInOrderOf = (made: Changes) => void (changes = made);
 /** How long Undo waits for an answer before it says so instead */
 const SAVING_LIMIT_MS = 10_000;
-/** Undo waits for the changes made up to here; null: it doesn't wait */
-let awaited: number | null = null;
+/** The change Undo is waiting for */
+let awaited: Change | null = null;
+const offline = () => navigator.onLine === false;
 
 export const useFeedback = create<FeedbackStore>()((set, get) => ({
   toast: null,
+  later: null,
   stack: [],
   undoing: null,
   notify: ({ restore, ...t }) => {
     const change = changes.answered();
-    if (change?.takenBack) return;
+    // Undone before it was saved. A change to several Items still stands for the others.
+    if (change?.takenBack && change.requests === 1) return;
+    const toast: ShownToast = { ...t, key: ++seq };
+    if (!restore) return set({ toast });
     // Made on a screen that is gone: said, but what Undo takes back here is this screen's
-    const undoable = restore && !(change && change.scope !== get().scope);
-    if (!undoable) return set({ toast: { ...t, key: ++seq, undo: restore ? undefined : t.undo } });
+    if (change && change.scope !== get().scope) return set(awaited || get().toast?.undo ? { later: { ...toast, undo: undefined } } : { toast: { ...toast, undo: undefined } });
     const entry: UndoEntry = { message: t.history ?? t.message, restore, at: change?.at ?? changes.now() };
     const stack = [entry, ...get().stack].sort((a, b) => b.at - a.at).slice(0, UNDO_DEPTH);
-    // A newer change has had its toast, or Undo is about to take this one back: only its place in the history is left
-    const quiet = stack[0] !== entry || (awaited !== null && entry.at <= awaited);
-    set({ stack, ...(quiet ? {} : { toast: { ...t, key: ++seq, undo: () => get().undo() } }) });
+    // Undo waited for this one and takes it back now
+    if (change && change === awaited) return set({ stack });
+    const shown = { ...toast, undo: () => get().undo(), entry };
+    set(awaited || (stack[0] !== entry && get().toast?.undo) ? { stack, later: shown } : { stack, toast: shown });
   },
-  dismiss: () => set({ toast: null }),
+  dismiss: () => {
+    const { later, stack } = get();
+    set({ toast: later && (!later.entry || stack.includes(later.entry)) ? later : null, later: null });
+  },
   dismissTagged: (tag) => {
-    if (get().toast?.tag === tag) set({ toast: null });
+    if (get().toast?.tag === tag) get().dismiss();
   },
   undo: async () => {
-    if (awaited !== null || get().undoing) return;
+    if (awaited || get().undoing) return;
+    const { scope, stack, toast } = get();
+    let entry = toast?.entry && stack.includes(toast.entry) ? toast.entry : stack[0];
     // The last change made is the one to undo, also while it is still being saved: not the one before it, nor one made
     // while Undo waits. Offline a change waits for the connection, so Undo doesn't wait for it.
-    const { scope } = get();
     const upTo = changes.now();
-    const last = navigator.onLine === false ? null : changes.waiting(upTo);
-    if (last) {
+    const last = offline() ? null : changes.waiting(upTo);
+    if (last && !(stack[0] && stack[0].at > last.at)) {
       const key = ++seq;
       const ours = () => get().toast?.key === key;
-      awaited = upTo;
+      // Refused, or saved with its Undo. Saved without one, the last change that has one follows.
+      const settled = () => !changes.waiting(upTo) || (last.open === 0 && (!last.saved || get().stack.some((e) => e.at === last.at)));
+      awaited = last;
       set({ toast: { key, message: "Undoing…", icon: "undo-2", busy: true } });
-      for (const started = Date.now(); changes.waiting(upTo) && Date.now() - started < SAVING_LIMIT_MS; ) await new Promise((resolve) => setTimeout(resolve, 30));
+      for (const started = Date.now(); !settled() && !offline() && get().scope === scope && Date.now() - started < SAVING_LIMIT_MS; ) await new Promise((resolve) => setTimeout(resolve, 30));
       awaited = null;
-      if (changes.waiting(upTo)) {
-        if (ours()) set({ toast: { key: ++seq, message: "Your last change is still being saved. Try Undo again in a moment.", icon: "circle-alert" } });
-        return;
-      }
-      if (ours()) set({ toast: null });
       // Another screen by now, or refused (its reason is showing): an older change isn't what Undo was for
-      if (get().scope !== scope || !last.saved) return;
+      if (get().scope !== scope || (settled() && !last.saved)) return void (ours() && get().dismiss());
+      if (!settled()) return void (ours() && set({ toast: { key: ++seq, message: "Your last change is still being saved. Try Undo again in a moment.", icon: "circle-alert" } }));
+      entry = get().stack.find((e) => e.at <= upTo);
+      if (!entry && ours()) get().dismiss();
     }
-    const entry = get().stack.find((e) => e.at <= upTo);
     if (!entry) return;
     const toastKey = ++seq;
     set({ undoing: entry, toast: { key: toastKey, message: "Undoing…", icon: "undo-2", busy: true } });
@@ -132,7 +144,10 @@ export const useFeedback = create<FeedbackStore>()((set, get) => ({
     // A carried outcome keeps its entry (the newest) and its Undo for this one change of screen.
     if (toast?.carry && toast.undo) return set({ scope, stack: get().stack.slice(0, 1), undoing: null, toast: { ...toast, carry: false } });
     // A sticky toast's action isn't an undo on this screen's stack (a paused sync's Resolve): whoever raised it takes it back.
-    set({ scope, stack: [], undoing: null, toast: toast ? (toast.sticky ? toast : { ...toast, undo: undefined }) : null });
+    const said = (t: ShownToast | null) => t && { ...t, undo: undefined, entry: undefined };
+    const shown = toast?.sticky ? toast : said(toast);
+    const later = said(get().later);
+    set({ scope, stack: [], undoing: null, toast: shown ?? later, later: shown ? later : null });
   },
 }));
 

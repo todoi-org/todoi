@@ -563,7 +563,7 @@ export function useProjectActions(projectId: string | null, project: ItemContain
     const allHave = sel.every((it) => it.labelIds.includes(value));
     void inTurn(sel, (it) => setLabels.mutateAsync({ id: it.id, labelIds: allHave ? it.labelIds.filter((x) => x !== value) : [...it.labelIds.filter((x) => x !== value), value] })).then((done) => {
       if (!done) return;
-      notify({ message: `${allHave ? "Removed" : "Added"} the label ${label.name} ${allHave ? "from" : "to"} ${count(done.length, "item")}`, icon: "tag", restore: snapshotUndo(done.map(({ it, result }) => ({ id: it.id, before: { labelIds: it.labelIds }, after: { labelIds: result.labelIds }, restore: () => setLabels.mutateAsync({ id: it.id, labelIds: it.labelIds }) }))) });
+      notify({ message: `${allHave ? "Removed" : "Added"} the label ${label.name} ${allHave ? "from" : "to"} ${count(done.length, "item")}`, icon: "tag", restore: snapshotUndo(done.map(({ it, result }) => ({ id: it.id, before: { labelIds: it.labelIds }, after: { labelIds: result.labelIds }, restore: () => setLabels.mutateAsync({ id: it.id, labelIds: it.labelIds, quiet: true }) }))) });
     });
     return true;
   };
@@ -605,7 +605,7 @@ export function useProjectActions(projectId: string | null, project: ItemContain
         if (!done) return;
         const noun = count(done.length, "item");
         const who = people.find((p) => p.id === value);
-        notify({ message: who ? `Assigned ${noun} to ${who.name.split(" ")[0]}` : `Unassigned ${noun}`, icon: "user-plus", restore: snapshotUndo(done.map(({ it, result }) => ({ id: it.id, before: { assigneeIds: it.assigneeIds }, after: { assigneeIds: result.userIds }, restore: () => setAssignees.mutateAsync({ id: it.id, userIds: it.assigneeIds }) }))) });
+        notify({ message: who ? `Assigned ${noun} to ${who.name.split(" ")[0]}` : `Unassigned ${noun}`, icon: "user-plus", restore: snapshotUndo(done.map(({ it, result }) => ({ id: it.id, before: { assigneeIds: it.assigneeIds }, after: { assigneeIds: result.userIds }, restore: () => setAssignees.mutateAsync({ id: it.id, userIds: it.assigneeIds, quiet: true }) }))) });
       });
     } else if (action === "due" && value) {
       // As one Item's Dates picker: a start after the new due date moves back to it; No date takes the time along.
@@ -785,9 +785,9 @@ export function useProjectActions(projectId: string | null, project: ItemContain
     endSession: (id: string, field: "labels" | "assignees", before: string[], after: string[]) => {
       if (field === "labels") {
         const names = after.map((l) => labels.find((x) => x.id === l)?.name).filter(Boolean);
-        notify({ message: names.length ? `Labels: ${names.join(", ")}` : "Labels cleared", icon: "tag", restore: snapshotUndo([{ id, before: { labelIds: before }, after: { labelIds: after }, restore: () => setLabels.mutateAsync({ id, labelIds: before }) }]) });
+        notify({ message: names.length ? `Labels: ${names.join(", ")}` : "Labels cleared", icon: "tag", restore: snapshotUndo([{ id, before: { labelIds: before }, after: { labelIds: after }, restore: () => setLabels.mutateAsync({ id, labelIds: before, quiet: true }) }]) });
       } else {
-        notify({ message: after.length ? `Assigned to ${after.map(firstName).join(", ")}` : "Assignees cleared", icon: "user-plus", restore: snapshotUndo([{ id, before: { assigneeIds: before }, after: { assigneeIds: after }, restore: () => setAssignees.mutateAsync({ id, userIds: before }) }]) });
+        notify({ message: after.length ? `Assigned to ${after.map(firstName).join(", ")}` : "Assignees cleared", icon: "user-plus", restore: snapshotUndo([{ id, before: { assigneeIds: before }, after: { assigneeIds: after }, restore: () => setAssignees.mutateAsync({ id, userIds: before, quiet: true }) }]) });
       }
     },
   };
@@ -816,10 +816,10 @@ export function useProjectActions(projectId: string | null, project: ItemContain
     }
     if ("labelIds" in patch) {
       const before = it.labelIds;
-      return setLabels.mutate({ id, labelIds: patch.labelIds }, { onSuccess: () => notify({ message: text, icon: "tag", restore: snapshotUndo([{ id, before: { labelIds: before }, after: { labelIds: patch.labelIds }, restore: () => setLabels.mutateAsync({ id, labelIds: before }) }]) }) });
+      return setLabels.mutate({ id, labelIds: patch.labelIds }, { onSuccess: () => notify({ message: text, icon: "tag", restore: snapshotUndo([{ id, before: { labelIds: before }, after: { labelIds: patch.labelIds }, restore: () => setLabels.mutateAsync({ id, labelIds: before, quiet: true }) }]) }) });
     }
     const before = it.assigneeIds;
-    setAssignees.mutate({ id, userIds: patch.assigneeIds }, { onSuccess: () => notify({ message: text, icon: "user-plus", restore: snapshotUndo([{ id, before: { assigneeIds: before }, after: { assigneeIds: patch.assigneeIds }, restore: () => setAssignees.mutateAsync({ id, userIds: before }) }]) }) });
+    setAssignees.mutate({ id, userIds: patch.assigneeIds }, { onSuccess: () => notify({ message: text, icon: "user-plus", restore: snapshotUndo([{ id, before: { assigneeIds: before }, after: { assigneeIds: patch.assigneeIds }, restore: () => setAssignees.mutateAsync({ id, userIds: before, quiet: true }) }]) }) });
   };
 
   return { labelHandlers, labelMany, quickEdit, groupMove, reorderSubitem, moveSubitem, convertSubitem, promoteSubitem, lists, hiddenLists, hideList, deleteList, reorderLists, showLists, setListRole, renameList, people, quickAdd, priorityOf, addItem, move, onMoveItemKey, onItemKey, remove, removeMany, setDone, cancelItem, addList, moveToNewList, updateList, createList, bulkActions, moveOptions, bulk, reschedule, schedule, clearDue, addItemOn, archive, makeSubitemOf, transfer, copyItems, rename };

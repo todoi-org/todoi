@@ -12,7 +12,7 @@ const deferred = () => {
   return { promise, resolve, reject };
 };
 
-beforeEach(() => useFeedback.setState({ toast: null, stack: [], scope: "project", undoing: null }));
+beforeEach(() => useFeedback.setState({ toast: null, later: null, stack: [], scope: "project", undoing: null }));
 
 describe("confirmed undo", () => {
   it("keeps the entry pending, and ignores repeated Undo until it succeeds", async () => {
@@ -208,6 +208,103 @@ describe("Undo goes by when a change was made, not by when it is saved", () => {
     expect(toast()).toBe("Moved A to Later");
     expect(useFeedback.getState().toast?.undo).toBeUndefined();
     expect(history()).toEqual([]);
+  });
+
+  it("offline, a change to several Items keeps its toast and Undo when an Undo took back only one of them", async () => {
+    vi.stubGlobal("navigator", { onLine: false });
+    try {
+      notify({ message: "Priority Urgent", restore: () => { const back = send({ id: "a", priority: null, quiet: true }); back.answer(); return back.done; } });
+      const steps: Array<ReturnType<typeof send>> = [];
+      const bulk = (async () => { for (const id of ["a", "b"]) { const s = send({ id, priority: "LOW" }); steps.push(s); await s.done; } say("Priority Low on 2 Items"); })();
+      await undo();
+      steps[0]!.answer();
+      await settled();
+      steps[1]!.answer();
+      await bulk;
+      expect(toast()).toBe("Priority Low on 2 Items");
+      expect(history()).toEqual(["Priority Low on 2 Items"]);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("offline, another List's move and a change made while Undo runs keep theirs", async () => {
+    vi.stubGlobal("navigator", { onLine: false });
+    try {
+      let back!: ReturnType<typeof send>;
+      notify({ message: "Moved Alpha", restore: () => (back = send({ ids: ["Alpha", "Delta"], quiet: true })).done });
+      const delta = change("Moved Delta", { ids: ["Delta", "Alpha"] });
+      const undoing = undo();
+      const [high, low] = [change("Priority High", { id: "b", priority: "HIGH" }), change("Priority Low", { id: "b", priority: "LOW" })];
+      await delta.answer();
+      back.answer();
+      await undoing;
+      await high.answer();
+      await low.answer();
+      expect(history()).toEqual(["Priority Low", "Priority High", "Moved Delta"]);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("tells a change saved late once the newer toast has gone, and Undo then takes back what the toast says", async () => {
+    const bulk = change("Priority Low on 3 Items, 1 not changed");
+    say("Archived D");
+    await bulk.answer();
+    await settled();
+    expect(toast()).toBe("Archived D");
+    useFeedback.getState().dismiss();
+    expect(toast()).toBe("Priority Low on 3 Items, 1 not changed");
+    await undo();
+    expect(undone).toEqual(["Priority Low on 3 Items, 1 not changed"]);
+    expect(history()).toEqual(["Archived D"]);
+    useFeedback.getState().dismiss();
+    expect(toast()).toBeUndefined();
+  });
+
+  it("doesn't tell a late change any more once it was undone", async () => {
+    const slow = change("Priority set");
+    say("Archived B");
+    await slow.answer();
+    await settled();
+    await undo();
+    await undo();
+    expect(undone).toEqual(["Archived B", "Priority set"]);
+    useFeedback.getState().dismiss();
+    expect(toast()).toBeUndefined();
+  });
+
+  it("undoes a newer change at once, whatever happens to an older one still being saved", async () => {
+    const slow = change("Slow");
+    say("Archived B");
+    await undo();
+    expect(undone).toEqual(["Archived B"]);
+    await slow.refuse();
+    expect(history()).toEqual([]);
+  });
+
+  it("keeps the newer toast of this screen when a change made on the one before is saved, and tells it after", async () => {
+    const late = change("Moved A to Later");
+    useFeedback.getState().setScope("another Project");
+    say("Archived B");
+    await late.answer();
+    await settled();
+    expect(toast()).toBe("Archived B");
+    useFeedback.getState().dismiss();
+    expect(toast()).toBe("Moved A to Later");
+    expect(useFeedback.getState().toast?.undo).toBeUndefined();
+    await undo();
+    expect(undone).toEqual(["Archived B"]);
+  });
+
+  it("stops waiting when the connection goes", async () => {
+    await saved("Older");
+    change("Last");
+    const undoing = undo();
+    vi.stubGlobal("navigator", { onLine: false });
+    try {
+      await undoing;
+      expect(toast()).toContain("still being saved");
+      expect(undone).toEqual([]);
+      await undo();
+      expect(undone).toEqual(["Older"]);
+    } finally { vi.unstubAllGlobals(); }
   });
 
   it("undoes nothing on the next screen when it was asked on the one before", async () => {

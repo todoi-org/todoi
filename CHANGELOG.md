@@ -6,7 +6,7 @@ Notable changes to Todoi are recorded here. The format follows [Keep a Changelog
 
 ### Fixed
 
-- Undo and Z take back the change you made last, also while it is still being saved. They could take back the one before it. If that change is refused, nothing else is undone.
+- Undo and Z take back the last change that can be undone, also while it is still being saved. They could take back the one before it. If that change is refused, nothing else is undone.
 - Changes made quickly one after another each keep their own Undo. Before, only the last one could be undone. The same goes for a change made in an Item that you close right away.
 
 ## [0.3.0] - 2026-12-28
