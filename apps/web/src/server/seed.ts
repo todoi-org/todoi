@@ -11,6 +11,7 @@ import type { IconColor, ItemPriority, NotificationKind } from "../shared/enums"
 import type { ItemStatus } from "../shared/item-status";
 import { daysBetweenISO, shiftISO, toISO } from "../shared/dates";
 import { DEV_USER, GATE_USER } from "../shared/devUser";
+import { whoOf, withCredit, type DocCredit } from "../shared/projectDoc/credit";
 import { DEV_PASSWORD, inboxFor } from "./auth";
 import { hashPassword } from "better-auth/crypto";
 import { db, type Tx } from "./db";
@@ -62,6 +63,8 @@ interface SeedItem {
   /** Photos from src/server/seed-assets (their sources: SOURCES.md there), attached to the item; the first one becomes its cover */
   photos?: string[];
   comments?: Array<[author: string, body: string]>;
+  /** Who it is said to be created by, as a project file writes it; without one, the sample's owner added it */
+  credit?: DocCredit;
 }
 
 interface SeedInboxItem {
@@ -96,7 +99,7 @@ const PROJECT_LABELS: Record<string, Array<[name: string, color: string]>> = {
 const SAMPLE_ITEMS: SeedItem[] = [
   { project: MAIN, key: 102, list: "New", title: "Marit from Bergen asked twice now if we ship the two-seaters to Norway, so put shipping info on the site.", labels: ["note", "shop"], priority: "MEDIUM", assignees: [DEMO], created: "2026-07-03" },
   { project: MAIN, key: 121, list: "New", title: "Write the copy for the used helicopters page", description: "Sam takes it if nobody else has started by Friday.", due: "2026-09-03", assignees: [SAM], created: "2026-08-19" },
-  { project: MAIN, key: 124, list: "New", title: "Do we need a phone number on every page?", created: "2026-08-21" },
+  { project: MAIN, key: 124, list: "New", title: "Do we need a phone number on every page?", created: "2026-08-21", credit: { author: "sam with Claude Opus 5.6", agent: "Scout for @todoi", ai: { provider: "Claude", model: "Opus", version: "5.6" } } },
   { project: MAIN, key: 103, list: "To-do", title: "Build the product page for a single helicopter: photos, price, specs, big buy button.", labels: ["note", "shop"], due: "2026-09-05", start: "2026-08-20", priority: "URGENT", assignees: [SAM, DEMO], created: "2026-07-03", subitems: [{ key: 111, title: "Spec table from the dealer sheets", done: true }, { key: 113, title: "Photo gallery with zoom" }, { key: 114, title: "Price block with the big buy button" }] },
   { project: MAIN, key: 131, list: "To-do", title: "Sketch the homepage banner", labels: ["design"], due: "2026-08-28", assignees: [DEMO], created: "2026-08-04" },
   { project: MAIN, key: 119, list: "To-do", title: "Write the order confirmation email", due: "2026-09-01", priority: "MEDIUM", assignees: [SAM], created: "2026-08-06" },
@@ -267,6 +270,7 @@ async function insertSampleItem(project: Project, list: typeof lists.$inferSelec
     cover,
     position,
     createdBy: demo,
+    ...(it.credit ? { creator: whoOf(it.credit, (name) => ({ sam: cast.sam, todoi: demo })[name.replace(/^@/, "")]), syncExtra: { fields: withCredit(it.credit, {}).fields } } : {}),
     createdAt: at(cast, it.created),
   });
   const labelIds = (it.labels ?? []).flatMap((name) => labelRows.filter((l) => l.projectId === project.id && l.name === name).map((l) => l.id));

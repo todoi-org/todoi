@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { call, confirmIt, cookiesFrom, emailsTo, type Person, signIn, signUp } from "../../../tests/integration/accounts";
 import { overlapping } from "../../../tests/integration/overlap";
+import type { ItemCreator } from "../../shared/creator";
 import { db } from "../db";
 import { accounts, activity, apiTokens, attachments, commentReactions, comments, groups, inviteEmails, invites, itemAssignees, items, itemWatchers, labels, lists, members, operationReceipts, passkeys, projects, savedViews, sessions, users, verifications } from "../db/schema";
 import { inboxFor } from "../auth";
@@ -189,5 +190,25 @@ describe("deleting an account", () => {
     expect((await remove(robin)).status).toBe(204);
     expect(await db.select().from(users).where(eq(users.id, robin.id))).toEqual([]);
     expect((await call("/api/me", { cookie: robin.cookie })).status).toBe(401);
+  });
+
+  it("keeps the name where an Item's creator alone says it: the person, who answers for the agent, and who corrected it", async () => {
+    const sam = await signUp("Sam");
+    const where = await project(sam, "Credits");
+    const names: Array<(id: string) => ItemCreator> = [
+      (userId) => ({ userId }),
+      (userId) => ({ agent: "Scout", for: [{ agent: "Hermes" }, { userId }] }),
+      (by) => ({ agent: "Scout", edit: { by, at: "2026-12-26T09:00:00.000Z" } }),
+    ];
+    for (const creator of names) {
+      const robin = await signUp("Robin");
+      await confirmIt(robin.cookie);
+      const { id } = await item(where, sam, "Investigate the billing issue");
+      await db.update(items).set({ creator: creator(robin.id) }).where(eq(items.id, id));
+      expect((await remove(robin)).status).toBe(204);
+      expect(await db.select({ name: users.name, email: users.email }).from(users).where(eq(users.id, robin.id))).toEqual([{ name: "Robin", email: expect.not.stringContaining(robin.email) }]);
+      const { creation } = (await (await call(`/api/items/${id}/details`, { cookie: sam.cookie })).json()) as { creation: { people: Array<{ id: string; name: string }> } };
+      expect(creation.people).toContainEqual(expect.objectContaining({ id: robin.id, name: "Robin" }));
+    }
   });
 });

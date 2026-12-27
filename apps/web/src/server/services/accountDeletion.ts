@@ -124,7 +124,18 @@ export async function deleteAccount(userId: string): Promise<{ removed: boolean 
     const avatar = avatarKey(user.image);
     if (avatar) await tx.insert(uploadCleanup).values({ storageKey: avatar }).onConflictDoNothing();
 
-    // The row itself, unless something in other people's projects still names it (then a nameplate).
+    // The row itself, unless something in other people's projects still names it (then a nameplate). An Item's creator
+    // has no foreign key to say so: who made it, who answers for its agent, who corrected it.
+    const [credited] = await tx
+      .select({ id: items.id })
+      .from(items)
+      .where(sql`${items.creator}->>'userId' = ${userId} or ${items.creator}->'edit'->>'by' = ${userId} or ${items.creator}->'for' @> jsonb_build_array(jsonb_build_object('userId', ${userId}::text))`)
+      .limit(1);
+    const nameplate = async () => {
+      await tx.update(users).set({ email: deletedAddress(userId), emailVerified: false, image: null, nickname: null, prefs: {} }).where(eq(users.id, userId));
+      return { removed: false };
+    };
+    if (credited) return nameplate();
     try {
       await tx.transaction(async (sp) => {
         await sp.delete(users).where(eq(users.id, userId));
@@ -132,8 +143,7 @@ export async function deleteAccount(userId: string): Promise<{ removed: boolean 
       return { removed: true };
     } catch (error) {
       if ((error as { cause?: { code?: string } }).cause?.code !== "23503" && (error as { code?: string }).code !== "23503") throw error;
-      await tx.update(users).set({ email: deletedAddress(userId), emailVerified: false, image: null, nickname: null, prefs: {} }).where(eq(users.id, userId));
-      return { removed: false };
+      return nameplate();
     }
   });
   await afterCommit(drainUploadCleanup);
