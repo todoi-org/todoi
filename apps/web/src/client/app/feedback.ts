@@ -5,6 +5,7 @@ import { create } from "zustand";
 
 import { atBase, currentPath } from "../basePath";
 import { ApiError, errorMessage } from "../data/api";
+import { NO_CHANGES, type Changes } from "../data/itemChange";
 import { copyText } from "../design/core/clipboard";
 import type { IconName } from "../design/core/Icon";
 import { UNDO_DEPTH, undoneMessage, type UndoEntry } from "../design/core/undoStack";
@@ -55,46 +56,57 @@ interface FeedbackStore {
 
 let seq = 0;
 
-/** Whether an Item change is still on its way to the server: its toast and its entry on the stack come with the answer.
- *  Set by the query client, which imports this module. */
-let isSaving = () => false;
-export const watchSaving = (check: () => boolean) => void (isSaving = check);
-/** How long Undo waits for that answer before it says so instead */
+/** The changes on their way to the server, in the order they were made. Set by the query client, which imports this module. */
+let changes: Changes = NO_CHANGES;
+export const undoInOrderOf = (made: Changes) => void (changes = made);
+/** How long Undo waits for an answer before it says so instead */
 const SAVING_LIMIT_MS = 10_000;
-let waiting = false;
+/** Undo waits for the changes made up to here; null: it doesn't wait */
+let awaited: number | null = null;
 
 export const useFeedback = create<FeedbackStore>()((set, get) => ({
   toast: null,
   stack: [],
   undoing: null,
   notify: ({ restore, ...t }) => {
-    const stack = restore ? [{ message: t.history ?? t.message, restore }, ...get().stack].slice(0, UNDO_DEPTH) : get().stack;
-    set({ stack, toast: { ...t, key: ++seq, undo: restore ? () => get().undo() : t.undo } });
+    const change = changes.answered();
+    if (change?.takenBack) return;
+    // Made on a screen that is gone: said, but what Undo takes back here is this screen's
+    const undoable = restore && !(change && change.scope !== get().scope);
+    if (!undoable) return set({ toast: { ...t, key: ++seq, undo: restore ? undefined : t.undo } });
+    const entry: UndoEntry = { message: t.history ?? t.message, restore, at: change?.at ?? changes.now() };
+    const stack = [entry, ...get().stack].sort((a, b) => b.at - a.at).slice(0, UNDO_DEPTH);
+    // A newer change has had its toast, or Undo is about to take this one back: only its place in the history is left
+    const quiet = stack[0] !== entry || (awaited !== null && entry.at <= awaited);
+    set({ stack, ...(quiet ? {} : { toast: { ...t, key: ++seq, undo: () => get().undo() } }) });
   },
   dismiss: () => set({ toast: null }),
   dismissTagged: (tag) => {
     if (get().toast?.tag === tag) set({ toast: null });
   },
   undo: async () => {
-    if (waiting || get().undoing) return;
-    // The change just made is the one to undo, not the one before it: wait until it is saved and on the stack.
-    if (isSaving()) {
-      const [before] = get().stack;
+    if (awaited !== null || get().undoing) return;
+    // The last change made is the one to undo, also while it is still being saved: not the one before it, nor one made
+    // while Undo waits. Offline a change waits for the connection, so Undo doesn't wait for it.
+    const { scope } = get();
+    const upTo = changes.now();
+    const last = navigator.onLine === false ? null : changes.waiting(upTo);
+    if (last) {
       const key = ++seq;
-      waiting = true;
+      const ours = () => get().toast?.key === key;
+      awaited = upTo;
       set({ toast: { key, message: "Undoing…", icon: "undo-2", busy: true } });
-      for (const started = Date.now(); isSaving() && Date.now() - started < SAVING_LIMIT_MS; ) await new Promise((resolve) => setTimeout(resolve, 30));
-      waiting = false;
-      const ours = get().toast?.key === key;
-      if (isSaving()) {
-        if (ours) set({ toast: { key: ++seq, message: "Your last change is still being saved. Try Undo again in a moment.", icon: "circle-alert" } });
+      for (const started = Date.now(); changes.waiting(upTo) && Date.now() - started < SAVING_LIMIT_MS; ) await new Promise((resolve) => setTimeout(resolve, 30));
+      awaited = null;
+      if (changes.waiting(upTo)) {
+        if (ours()) set({ toast: { key: ++seq, message: "Your last change is still being saved. Try Undo again in a moment.", icon: "circle-alert" } });
         return;
       }
-      if (ours) set({ toast: null });
-      // Refused (its reason is showing), or another screen by now: an older change isn't what Undo was for
-      else if (get().stack[0] === before) return;
+      if (ours()) set({ toast: null });
+      // Another screen by now, or refused (its reason is showing): an older change isn't what Undo was for
+      if (get().scope !== scope || !last.saved) return;
     }
-    const [entry] = get().stack;
+    const entry = get().stack.find((e) => e.at <= upTo);
     if (!entry) return;
     const toastKey = ++seq;
     set({ undoing: entry, toast: { key: toastKey, message: "Undoing…", icon: "undo-2", busy: true } });

@@ -1,7 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { QueryClient } from "@tanstack/react-query";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "../data/api";
-import { notifyFailure, useFeedback, watchSaving } from "./feedback";
+import { followChanges, ITEM_CHANGE } from "../data/itemChange";
+import { notifyFailure, undoInOrderOf, useFeedback } from "./feedback";
 
 const deferred = () => {
   let resolve!: () => void;
@@ -106,72 +108,148 @@ describe("confirmed undo", () => {
   });
 });
 
-describe("Undo while the newest change is still being saved", () => {
-  let saving = true;
-  const older = vi.fn(), newer = vi.fn();
+describe("Undo goes by when a change was made, not by when it is saved", () => {
   const { notify, undo } = useFeedback.getState();
+  const toast = () => useFeedback.getState().toast?.message;
+  const history = () => useFeedback.getState().stack.map((e) => e.message);
+  let undone: string[] = [];
+  let client: QueryClient;
   beforeEach(() => {
-    vi.useFakeTimers();
-    vi.clearAllMocks();
-    saving = true;
-    watchSaving(() => saving);
-    notify({ message: "Moved “A” to Doing", restore: older });
+    undone = [];
+    client = new QueryClient();
+    undoInOrderOf(followChanges(client.getMutationCache(), () => ({ scope: useFeedback.getState().scope, undoing: !!useFeedback.getState().undoing })));
   });
-  afterEach(() => {
-    watchSaving(() => false);
-    vi.useRealTimers();
-  });
-  const saved = async (outcome: () => void) => {
-    await vi.advanceTimersByTimeAsync(300);
-    expect(older).not.toHaveBeenCalled();
-    saving = false;
-    outcome();
-    await vi.advanceTimersByTimeAsync(100);
+  /** Sends a request the way mutations.ts does; `answer` and `refuse` are the server's */
+  const send = (vars: Record<string, unknown> = {}) => {
+    const task = deferred();
+    const mutation = client.getMutationCache().build(client, { mutationKey: ITEM_CHANGE, mutationFn: () => task.promise });
+    return { done: mutation.execute(vars), answer: task.resolve, refuse: () => task.reject(new ApiError(403, "Viewers can't move Items")) };
   };
+  const say = (message: string) => notify({ message, restore: () => void undone.push(message) });
+  /** A change with its toast and Undo once it is saved */
+  const change = (message: string, vars?: Record<string, unknown>) => {
+    const request = send(vars);
+    const told = request.done.then(() => say(message), (error) => notifyFailure(error));
+    return { ...request, answer: () => (request.answer(), told), refuse: () => (request.refuse(), told) };
+  };
+  const settled = () => new Promise((resolve) => setTimeout(resolve, 5));
+  const saved = async (message: string) => { await change(message).answer(); await settled(); };
 
-  it("waits for it and undoes that one, once, not the one before it", async () => {
-    const undone = Promise.all([undo(), undo()]);
-    expect(useFeedback.getState().toast?.message).toBe("Undoing…");
-    await saved(() => notify({ message: "Moved “A” to Later", restore: newer }));
-    await undone;
-    expect(newer).toHaveBeenCalledTimes(1);
-    expect(older).not.toHaveBeenCalled();
-    expect(useFeedback.getState().toast?.message).toBe("Undid: moved “A” to Later");
+  it("waits for the change being saved and undoes that one, once, not the one before it", async () => {
+    await saved("Moved A to Doing");
+    const move = change("Moved A to Later");
+    const twice = Promise.all([undo(), undo()]);
+    expect(toast()).toBe("Undoing…");
+    await move.answer();
+    await twice;
+    expect(undone).toEqual(["Moved A to Later"]);
+    expect(toast()).toBe("Undid: moved A to Later");
   });
 
-  it("undoes nothing when it was refused, and leaves the reason showing", async () => {
-    const undone = undo();
-    await saved(() => notifyFailure(new ApiError(403, "Viewers can't move Items")));
-    await undone;
-    expect(older).not.toHaveBeenCalled();
-    expect(useFeedback.getState().stack).toHaveLength(1);
-    expect(useFeedback.getState().toast?.message).toContain("Viewers can't move Items");
+  it("leaves a change made while it waits alone", async () => {
+    const first = change("First");
+    const undoing = undo();
+    const second = change("Second");
+    await first.answer();
+    await undoing;
+    await second.answer();
+    expect(undone).toEqual(["First"]);
+    expect(history()).toEqual(["Second"]);
   });
 
-  it("goes on to the last undoable change when it has no Undo of its own", async () => {
-    const undone = undo();
-    await saved(() => {});
-    await undone;
-    expect(older).toHaveBeenCalledTimes(1);
+  it("undoes nothing when the last change was refused, also when one before it was saved meanwhile, and leaves the reason showing", async () => {
+    await saved("Older");
+    const [first, last] = [change("First"), change("Last")];
+    const undoing = undo();
+    await first.answer();
+    await last.refuse();
+    await undoing;
+    expect(undone).toEqual([]);
+    expect(history()).toEqual(["First", "Older"]);
+    expect(toast()).toContain("Viewers can't move Items");
   });
 
-  it("leaves the next screen alone", async () => {
-    const undone = undo();
-    await saved(() => useFeedback.getState().setScope("another Project"));
-    await undone;
-    expect(older).not.toHaveBeenCalled();
-    expect(useFeedback.getState().toast).toBeNull();
+  it("goes on to the last undoable change when the last one has no Undo of its own", async () => {
+    await saved("Older");
+    const plain = send();
+    const undoing = undo();
+    plain.answer();
+    await undoing;
+    expect(undone).toEqual(["Older"]);
+  });
+
+  it("keeps the order the changes were made in when an answer comes late", async () => {
+    const slow = change("Priority set");
+    say("Archived B");
+    await slow.answer();
+    expect(toast()).toBe("Archived B");
+    expect(history()).toEqual(["Archived B", "Priority set"]);
+    await undo();
+    await undo();
+    expect(undone).toEqual(["Archived B", "Priority set"]);
+  });
+
+  it("waits for a whole selection, sent one Item after another", async () => {
+    await saved("Older");
+    const steps: Array<ReturnType<typeof send>> = [];
+    const step = () => { const s = send(); steps.push(s); return s.done; };
+    const bulk = (async () => { for (let i = 0; i < 3; i++) await step(); say("Moved 3 Items"); })();
+    const undoing = undo();
+    for (let i = 0; i < 3; i++) { steps[i]!.answer(); await settled(); }
+    await bulk;
+    await undoing;
+    expect(undone).toEqual(["Moved 3 Items"]);
+  });
+
+  it("says a change saved after its screen has gone, without an Undo there", async () => {
+    const late = change("Moved A to Later");
+    useFeedback.getState().setScope("another Project");
+    await late.answer();
+    expect(toast()).toBe("Moved A to Later");
+    expect(useFeedback.getState().toast?.undo).toBeUndefined();
+    expect(history()).toEqual([]);
+  });
+
+  it("undoes nothing on the next screen when it was asked on the one before", async () => {
+    await saved("Older");
+    const late = change("Late");
+    const undoing = undo();
+    useFeedback.getState().setScope("another Project");
+    say("New there");
+    await late.answer();
+    await undoing;
+    expect(undone).toEqual([]);
+    expect(history()).toEqual(["New there"]);
+  });
+
+  it("offline, a waiting change that an Undo took back has nothing left to say; one to another field has", async () => {
+    vi.stubGlobal("navigator", { onLine: false });
+    try {
+      notify({ message: "Priority Low", restore: () => { const back = send({ id: "a", priority: "HIGH", quiet: true }); back.answer(); return back.done; } });
+      const [same, other] = [change("Priority Medium", { id: "a", priority: "MEDIUM" }), change("Due date set", { id: "a", dueDate: "2027-01-01" })];
+      await undo();
+      expect(toast()).toBe("Undid: priority Low");
+      await same.answer();
+      expect(toast()).toBe("Undid: priority Low");
+      await other.answer();
+      expect(history()).toEqual(["Due date set"]);
+    } finally { vi.unstubAllGlobals(); }
   });
 
   it("says so when saving takes too long, and can be asked again", async () => {
-    const undone = undo();
-    await vi.advanceTimersByTimeAsync(11_000);
-    await undone;
-    expect(older).not.toHaveBeenCalled();
-    expect(useFeedback.getState().toast?.message).toContain("still being saved");
-    saving = false;
-    await undo();
-    expect(older).toHaveBeenCalledTimes(1);
+    vi.useFakeTimers();
+    try {
+      const slow = change("Slow");
+      const undoing = undo();
+      await vi.advanceTimersByTimeAsync(11_000);
+      await undoing;
+      expect(undone).toEqual([]);
+      expect(toast()).toContain("still being saved");
+      await slow.answer();
+      await vi.advanceTimersByTimeAsync(5);
+      await undo();
+      expect(undone).toEqual(["Slow"]);
+    } finally { vi.useRealTimers(); }
   });
 });
 

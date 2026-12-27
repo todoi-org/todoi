@@ -1,7 +1,7 @@
 // Item and list mutations with optimistic cache patches. Each mutation knows the items scope it touches so the patch lands in the right cache.
-import { useMutation, useQueryClient, type QueryClient, type QueryKey } from "@tanstack/react-query";
+import { useMutation, useQueryClient, type QueryClient, type QueryKey, type UseMutationResult } from "@tanstack/react-query";
 import { nanoid } from "nanoid";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback } from "react";
 
 import type { ItemStatus } from "../../shared/item-status";
 import type { CreateItemInput, DuplicateItemInput, MoveItemInput, UpdateItemInput } from "../../shared/items";
@@ -49,8 +49,21 @@ const OWN_EDIT_FALLOUT: readonly QueryKey[] = [...NOT_ROWS, keys.groups];
  */
 export const afterItemChange = (qc: QueryClient, scopes: readonly QueryKey[]) => catchUp().then((ok) => invalidate(qc, ok ? OWN_EDIT_FALLOUT : scopes));
 
+/**
+ * TanStack Query answers only the latest mutate() of a component: of two quick changes the first got no toast, and no
+ * place in the Undo history. Here every call gets its answer, also when the view that asked has closed since.
+ */
+function useEveryAnswer<TResult, TVars, TContext>(mutation: UseMutationResult<TResult, Error, TVars, TContext>) {
+  const mutateAsync = mutation.mutateAsync as (vars: TVars) => Promise<TResult>;
+  const mutate = useCallback(
+    (vars: TVars, { onSuccess }: { onSuccess?: (result: TResult) => void } = {}) => void mutateAsync(vars).then(onSuccess, () => { /* The query client says why */ }),
+    [mutateAsync],
+  );
+  return { ...mutation, mutate };
+}
+
 /** Optimistic helper: patch the scope's items cache before the request, roll back on error, refetch after. */
-function useOptimistic<TVars extends { id: string } & Quiet, TResult>(scope: ItemsScope, mutationFn: (vars: TVars) => Promise<TResult>, patch: (items: Item[], vars: TVars) => Item[], extraKeys: QueryKey[] | ((vars: TVars) => QueryKey[]) = []) {
+function useOptimistic<TVars, TResult>(scope: ItemsScope, mutationFn: (vars: TVars) => Promise<TResult>, patch: (items: Item[], vars: TVars) => Item[], extraKeys: QueryKey[] | ((vars: TVars) => QueryKey[]) = []) {
   const qc = useQueryClient();
   const key = keys.items(scope);
   const mutation = useMutation({
@@ -69,35 +82,7 @@ function useOptimistic<TVars extends { id: string } & Quiet, TResult>(scope: Ite
     },
     onSettled: (_data, _err, vars) => void afterItemChange(qc, [key, ...ITEM_DEPENDENTS, ...(typeof extraKeys === "function" ? extraKeys(vars) : extraKeys)]),
   });
-  // TanStack Query answers only the latest mutate() of a component: of two quick changes the first got no toast, and no
-  // place in the Undo history. Here every call gets its answer, as long as the view that asked is there. One that was
-  // still waiting (offline) when an Undo put the same Item back has nothing left to say.
-  const here = useRef(false);
-  useEffect(() => {
-    here.current = true;
-    return () => void (here.current = false);
-  }, []);
-  const asked = useRef(0);
-  const putBack = useRef(new Map<string, number>());
-  const send = mutation.mutateAsync;
-  const mutateAsync = useCallback(
-    (vars: TVars) => {
-      if (vars.quiet) putBack.current.set(vars.id, ++asked.current);
-      return send(vars);
-    },
-    [send],
-  );
-  const mutate = useCallback(
-    (vars: TVars, { onSuccess }: { onSuccess?: (result: TResult) => void } = {}) => {
-      const at = ++asked.current;
-      void send(vars).then(
-        (result) => { if (here.current && (putBack.current.get(vars.id) ?? 0) < at) onSuccess?.(result); },
-        () => { /* The query client says why */ },
-      );
-    },
-    [send],
-  );
-  return { ...mutation, mutate, mutateAsync };
+  return useEveryAnswer(mutation);
 }
 
 
@@ -227,6 +212,7 @@ export function useDuplicateItem(scope: ItemsScope) {
   const qc = useQueryClient();
   const projectId = "projectId" in scope ? scope.projectId : null;
   return useMutation({
+    mutationKey: ITEM_CHANGE,
     mutationFn: ({ sourceId, id, listId }: { sourceId: string; toProjectId: string | null } & DuplicateItemInput) =>
       api.api.items[":id"].duplicate.$post({ param: { id: sourceId }, json: { id, listId } }).then((r) => unwrap<DuplicateResult>(r)),
     // A copy in this scope (same project, or the Inbox) lands from the response; the refetch follows.
@@ -252,7 +238,8 @@ const LIST_LOOK_KEYS = new Set(["id", "quiet", "icon", "color"]);
 
 export function useUpdateList(projectId: string) {
   const qc = useQueryClient();
-  return useMutation({
+  const mutation = useMutation({
+    mutationKey: ITEM_CHANGE,
     // `rewritten`: how many items an applyToExisting role change updated.
     mutationFn: ({ quiet: _quiet, ...vars }: { id: string } & Quiet & UpdateListInput) => api.api.lists[":id"].$patch({ param: { id: vars.id }, json: vars }).then((r) => unwrap<{ rewritten: number; list: { statusRole: ItemStatus | null } }>(r)),
     // The sync model shows the change in the cached project at once (syncModel › reconcileSnapshot). A new icon or color
@@ -261,6 +248,7 @@ export function useUpdateList(projectId: string) {
     onSettled: (_data, _err, vars) =>
       void (Object.keys(vars).every((k) => LIST_LOOK_KEYS.has(k)) ? qc.invalidateQueries({ queryKey: keys.project(projectId) }) : afterItemChange(qc, [keys.project(projectId), keys.items({ projectId }), ...ITEM_DEPENDENTS])),
   });
+  return useEveryAnswer(mutation);
 }
 
 /** Delete list: a list with items says where they go, `itemsTo` another list or `withItems` the Trash.
@@ -268,6 +256,7 @@ export function useUpdateList(projectId: string) {
 export function useDeleteList(projectId: string) {
   const qc = useQueryClient();
   return useMutation({
+    mutationKey: ITEM_CHANGE,
     mutationFn: ({ id, itemsTo, withItems }: { id: string; itemsTo?: string; withItems?: boolean }) =>
       api.api.lists[":id"].$delete({ param: { id }, query: { ...(itemsTo ? { itemsTo } : {}), ...(withItems ? { withItems: "true" as const } : {}) } }).then((r) => unwrap<DeletedList & DeleteListReport>(r)),
     // Items moved or went to the Trash: the project, its items and every count that shows them
@@ -280,6 +269,7 @@ export function useDeleteList(projectId: string) {
 export function useReorderLists(projectId: string) {
   const qc = useQueryClient();
   return useMutation({
+    mutationKey: ITEM_CHANGE,
     mutationFn: ({ ids }: { ids: string[] } & Quiet) => api.api.lists.order.$post({ json: { projectId, ids } }).then((r) => unwrap<{ ids: string[] }>(r)),
     onSettled: () => void qc.invalidateQueries({ queryKey: keys.project(projectId) }),
   });

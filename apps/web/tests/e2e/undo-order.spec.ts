@@ -1,0 +1,184 @@
+// Undo takes back the change made last, whatever the server is still busy with: its answers here are held back, crossed
+// or refused (DESIGN.md › Undo history; data/itemChange.ts).
+import { expect, test, type Page } from "@playwright/test";
+
+import type { Item } from "../../src/client/data/api";
+import { freshProject, signIn, type FreshProject } from "./helpers";
+
+const LISTS: Array<[string, string | null]> = [["To-do", "TODO"], ["Doing", "DOING"], ["Later", null]];
+const ONE_ITEM = /\/api\/items\/[^/]+$/;
+let own: FreshProject;
+test.beforeEach(async ({ page }) => {
+  await signIn(page);
+  own = await freshProject(page, "Undo order", { lists: LISTS });
+});
+test.afterEach(async ({ context }) => {
+  await context.setOffline(false);
+  await own.cleanup();
+});
+
+const row = (page: Page, id: string) => page.locator(`.td-list-row[data-drag-id="${id}"]`);
+const toast = (page: Page) => page.locator(".td-toast");
+const flag = (page: Page, id: string, name: string) => row(page, id).getByRole("img", { name: `${name} priority` });
+const press = async (page: Page, id: string, key: string) => {
+  await row(page, id).focus();
+  await page.keyboard.press(key);
+};
+const items = async (page: Page, projectId = own.projectId) => (await (await page.request.get(`/api/items?projectId=${projectId}`)).json()) as Item[];
+/** What the server has, once the page has nothing left to send */
+const saved = (page: Page, id: string, field: keyof Item) => expect.poll(async () => (await items(page)).find((it) => it.id === id)?.[field]);
+/** The answers to these requests wait until the returned function is called */
+async function hold(page: Page, url: RegExp, method: string, refuse?: (url: string) => boolean) {
+  let answer!: () => void;
+  const held = new Promise<void>((resolve) => { answer = resolve; });
+  await page.route(url, async (route) => {
+    if (route.request().method() !== method) return route.fallback();
+    await held;
+    if (refuse?.(route.request().url())) return route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ error: "That was refused" }) });
+    return route.continue();
+  });
+  return answer;
+}
+async function open(page: Page, query = "", ...titles: string[]) {
+  const ids: string[] = [];
+  for (const title of titles) ids.push(await own.item(title));
+  await page.goto(`/p/${own.projectId}?v=list${query}`);
+  await expect(row(page, ids[0]!)).toBeVisible();
+  return ids as [string, string];
+}
+
+test("a change made while Undo waits stays", async ({ page }) => {
+  const [a, b] = await open(page, "", "A", "B");
+  const answer = await hold(page, ONE_ITEM, "PATCH");
+  await press(page, a, "1");
+  await expect(flag(page, a, "Urgent")).toBeVisible();
+  await page.keyboard.press("z");
+  await expect(toast(page)).toContainText("Undoing…");
+  await press(page, b, "2");
+  await expect(flag(page, b, "High")).toBeVisible();
+  answer();
+  await expect(flag(page, a, "Urgent")).toHaveCount(0);
+  await saved(page, a, "priority").toBeNull();
+  await saved(page, b, "priority").toBe("HIGH");
+  await expect(flag(page, b, "High")).toBeVisible();
+});
+
+test("when the last change is refused, the one before it stays, and the reason too", async ({ page }) => {
+  const [a, b] = await open(page, "", "A", "B");
+  const answer = await hold(page, ONE_ITEM, "PATCH", (url) => url.includes(b));
+  await press(page, a, "1");
+  await expect(flag(page, a, "Urgent")).toBeVisible();
+  await press(page, b, "2");
+  await expect(flag(page, b, "High")).toBeVisible();
+  await page.keyboard.press("z");
+  await expect(toast(page)).toContainText("Undoing…");
+  answer();
+  await expect(toast(page)).toContainText("That was refused");
+  await page.waitForTimeout(500);
+  await expect(toast(page)).toContainText("That was refused");
+  await expect(flag(page, a, "Urgent")).toBeVisible();
+  await saved(page, a, "priority").toBe("URGENT");
+});
+
+test("a late answer doesn't come before a newer change", async ({ page }) => {
+  const [a, b] = await open(page, "", "A", "B");
+  const answer = await hold(page, ONE_ITEM, "PATCH");
+  await press(page, a, "1");
+  await expect(flag(page, a, "Urgent")).toBeVisible();
+  await press(page, b, "Shift+Backspace");
+  await expect(toast(page)).toContainText("Archived “B”");
+  answer();
+  await saved(page, a, "priority").toBe("URGENT");
+  await expect(toast(page)).toContainText("Archived “B”");
+  await page.keyboard.press("z");
+  await expect(row(page, b)).toBeVisible();
+  await expect(toast(page)).toContainText("Undid: archived “B”");
+  await expect(flag(page, a, "Urgent")).toBeVisible();
+  await page.keyboard.press("z");
+  await expect(flag(page, a, "Urgent")).toHaveCount(0);
+  await saved(page, a, "priority").toBeNull();
+});
+
+test("a change made in the Item window can be undone after the window has closed", async ({ page }) => {
+  const [a, b] = await open(page, "", "A", "B");
+  await press(page, a, "1");
+  await expect(toast(page)).toContainText("Priority set to Urgent");
+  await row(page, b).getByText("B", { exact: true }).click();
+  const list = page.getByRole("dialog").getByRole("combobox", { name: /^Move to List/ }).first();
+  const answer = await hold(page, /\/move$/, "POST");
+  await list.click();
+  await page.getByRole("option", { name: "Doing" }).click();
+  await expect(list).toContainText("Doing");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.keyboard.press("z");
+  await expect(toast(page)).toContainText("Undoing…");
+  answer();
+  await expect(toast(page)).toContainText("Undid: moved “B” to Doing");
+  await saved(page, b, "listId").toBe(own.lists[0]!.id);
+  await expect(flag(page, a, "Urgent")).toBeVisible();
+});
+
+test("Undo right after Duplicate removes the copy, not the change before it", async ({ page }) => {
+  const [a, b] = await open(page, "", "A", "B");
+  await press(page, a, "1");
+  await expect(toast(page)).toContainText("Priority set to Urgent");
+  const answer = await hold(page, /\/duplicate$/, "POST");
+  await press(page, b, "Shift+C");
+  await page.waitForTimeout(150);
+  await page.keyboard.press("z");
+  await expect(toast(page)).toContainText("Undoing…");
+  answer();
+  await expect(toast(page)).toContainText("Undid: duplicated “B”");
+  await expect.poll(async () => (await items(page)).map((it) => it.title).sort()).toEqual(["A", "B"]);
+  await expect(flag(page, a, "Urgent")).toBeVisible();
+});
+
+test("offline, a change that an Undo took back doesn't come back with an Undo of its own", async ({ page, context }) => {
+  const me = (await (await page.request.get("/api/me")).json()) as { id: string };
+  const mine = await own.item("Mine", { assigneeIds: [me.id] });
+  const [a] = await open(page, "&g=assignee", "A");
+  const assigned = async () => (await items(page)).find((it) => it.id === a)!.assigneeIds.length;
+  await expect(row(page, mine)).toBeVisible();
+  await press(page, a, "ControlOrMeta+Shift+ArrowUp");
+  await expect.poll(assigned).toBe(1);
+  await expect(toast(page)).toContainText("“A”");
+  await context.setOffline(true);
+  await press(page, a, "ControlOrMeta+Shift+ArrowDown");
+  await page.waitForTimeout(300);
+  await page.keyboard.press("z");
+  await expect(toast(page)).toContainText("Undoing…");
+  await context.setOffline(false);
+  await expect(toast(page)).toContainText("Undid:");
+  await page.waitForTimeout(500);
+  await expect(toast(page)).toContainText("Undid:");
+  await expect.poll(assigned).toBe(0);
+  await page.keyboard.press("z");
+  await page.waitForTimeout(500);
+  expect(await assigned()).toBe(0);
+});
+
+test("on another Project, Undo leaves the one before alone", async ({ page }) => {
+  const other = await freshProject(page, "Undo elsewhere", { lists: LISTS });
+  try {
+    await other.item("Elsewhere");
+    const [a, b] = await open(page, "", "A", "B");
+    const go = (p: FreshProject) => page.evaluate((slug) => { history.pushState({}, "", `/${slug}?v=list`); dispatchEvent(new PopStateEvent("popstate")); }, p.slug);
+    await go(other);
+    await expect(page.getByText("Elsewhere")).toBeVisible();
+    await go(own);
+    const answer = await hold(page, ONE_ITEM, "PATCH");
+    await press(page, a, "1");
+    await press(page, b, "2");
+    await expect(flag(page, b, "High")).toBeVisible();
+    await go(other);
+    await expect(page.getByText("Elsewhere")).toBeVisible();
+    answer();
+    await saved(page, b, "priority").toBe("HIGH");
+    await expect(page.locator(".td-toast").getByRole("button", { name: /^Undo/ })).toHaveCount(0);
+    await page.keyboard.press("z");
+    await page.waitForTimeout(500);
+    await saved(page, a, "priority").toBe("URGENT");
+    await saved(page, b, "priority").toBe("HIGH");
+  } finally { await other.cleanup(); }
+});
