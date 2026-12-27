@@ -4,6 +4,8 @@ Notable changes to Todoi are recorded here. The format follows [Keep a Changelog
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-27
+
 ### Added
 
 - Todoi can run under a path of a site, such as `https://example.com/todoi`: put the whole address in `APP_URL` and build with it ([README](README.md#under-a-path)).
@@ -64,7 +66,8 @@ First public release.
 - Data kept in the browser's `localStorage`, with JSON export, import and a sample-data reset in Settings.
 - Apache-2.0 licence.
 
-[Unreleased]: https://github.com/todoi-org/todoi/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/todoi-org/todoi/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/todoi-org/todoi/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/todoi-org/todoi/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/todoi-org/todoi/compare/v0.0.1...v0.1.0
 [0.0.1]: https://github.com/todoi-org/todoi/releases/tag/v0.0.1
