@@ -135,7 +135,7 @@ Keep the order of Lists, Items, Subitems and Comment threads. Deduplicate Labels
 
 Todoi refuses an unknown major. Import can preview known values in a newer minor and reports what it leaves out before creating a copy. Todoi writes the lowest minor that has everything in the file: `1` when an Item has `creator`, otherwise `0`. It keeps reading files released writers produced. Other tools should skip what they do not know; if they write the file back, they should preserve what they skipped. A tool that writes `creator` should write `"minor": 1` too: a reader that knows only 1.0 then skips `creator`, but refuses it in a file that says 1.0.
 
-For a tool that reads only 1.0, open the [command palette](search-and-command-palette.md#the-command-palette) and choose **Export Project as JSON 1.0, for older tools**. It writes the AI's details as `author-provider`, `author-model` and `author-version` in `fields` (form B), and Todoi reads them back as the same credit.
+For a tool that reads only 1.0, open the [command palette](search-and-command-palette.md#the-command-palette) and choose **Export Project as JSON 1.0, for older tools**. It writes the AI's details as `author-provider`, `author-model` and `author-version` in `fields` (form B), and Todoi reads them back as the same credit. A version without a provider or a model comes back as an ordinary field.
 
 **1.1** — An Item's or Subitem's `creator`: the person, the agent with who answers for it, and the AI's provider, model and version. `author` and `author-agent` in `fields` say the same in words, so a reader that skips `creator` still has the credit.
 
