@@ -62,7 +62,7 @@ A `statusRole` is `NEW`, `BACKLOG`, `TODO`, `DOING`, `REVIEW`, `DONE`, `CANCELED
 - `GET /items/:id/details`: an Item's labels, assignees, watchers, Comments, relations, Subitems and attachments
 - `GET /projects/:id/items/:key`: the id of the Item with this key in a Project
 - `POST /items`: add an Item: `{ "title", "listId"?, "parentItemId"?, "description"?, "status"?, "priority"?, "startDate"?, "dueDate"?, "dueTime"?, "labelIds"?, "newLabels"?, "assigneeIds"?, "position"? }`. Without `listId` it goes to the Inbox. The reply has its `id`, `key` and `url`
-- `PATCH /items/:id`: change an Item's fields: title, description, status, priority, dates, `repeatRule`, `cover`, `parentItemId` and `position`. `{ "done": true }` completes it, `{ "archived": true }` archives it and `{ "deleted": true }` sends it to the Trash; `false` brings it back
+- `PATCH /items/:id`: change an Item's fields: title, description, status, priority, dates, `repeatRule`, `cover`, `parentItemId` and `position`. `{ "done": true }` completes it, `{ "archived": true }` archives it and `{ "deleted": true }` sends it to the Trash; `false` brings it back. `creator` corrects who made it: `{ "userId"?, "name"?, "agent"?, "ai"? }`, with at least a person (`userId` or `name`) or an agent, and `null` goes back to what Todoi recorded
 - `POST /items/:id/move`: move an Item to another List or place: `{ "listId", "position"? }`
 - `PUT /items/:id/labels`: set an Item's labels: `{ "labelIds" }`. The list replaces the labels it had
 - `PUT /items/:id/assignees`: set an Item's assignees: `{ "userIds" }`. The list replaces the assignees it had

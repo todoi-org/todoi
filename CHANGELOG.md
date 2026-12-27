@@ -4,6 +4,16 @@ Notable changes to Todoi are recorded here. The format follows [Keep a Changelog
 
 ## [Unreleased]
 
+### Added
+
+- An Item can say who made it in full: a person, the AI they used, a separate agent, and who answers for that agent, such as "Robin with Scout (Claude Opus 5.6), for Martin". In Markdown it is `author: Robin with Claude Opus 5.6, author-agent: Scout for @martin`, and JSON can also give the AI's provider, model and version ([project file format](docs/guide/project-file.md#who-made-an-item)). Import, Markdown and JSON exports and **Export everything** keep it, and correcting the person keeps the rest.
+- If a Todoi file says two different things about who made an Item, Import shows both and asks which to keep.
+- **Export Project as JSON 1.0, for older tools**, in the command palette.
+
+### Changed
+
+- The JSON project file is version 1.1, with an optional `creator` on an Item. A file without one still says 1.0. Files made by 0.2.1 import as before. 0.2.1 reads a 1.1 file too: it says that it leaves out `creator`, and keeps the words in `author` and `author-agent`.
+
 ### Fixed
 
 - A Board with more Lists than fit fades out at the side where it goes on. The fade was missing from production builds.

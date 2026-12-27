@@ -59,7 +59,7 @@ An import always creates a new Project, and nothing is saved until you confirm.
 | Format | What comes in |
 | --- | --- |
 | Markdown (`.md` or `.txt`) | Headings as Lists, task lines as Items, indented lines as Subitems, with descriptions, status, priority, labels, dates, times and Comments |
-| Todoi file (`.json`) | Everything the [project file format](project-file.md) carries: IDs, dates and times, Status, priority, Labels, assignees, Comments, attachment links and custom fields |
+| Todoi file (`.json`) | Everything the [project file format](project-file.md) carries: IDs, dates and times, Status, priority, Labels, assignees, who made each Item, Comments, attachment links and custom fields |
 | Trello (a board's `.json` export) | Lists, cards as Items with their descriptions, labels and due dates, checklist items as Subitems |
 | CSV (`.csv`) | One Item per row, from the [columns below](#csv-columns) |
 
@@ -73,15 +73,29 @@ An import always creates a new Project, and nothing is saved until you confirm.
 - A List named like a stage, such as Backlog, In progress, In review, Completed or Won't do, takes that status (Backlog, Doing, Review, Done, Canceled). In a Markdown or Todoi file, the checkbox decides whether an Item is done, in a Done List too; a canceled Item has its box ticked and `status: canceled`.
 - Changed your mind? Delete the new Project. It waits in the [Trash](undo-archive-trash.md) for 90 days.
 
+### Who made an Item
+
+A Markdown or Todoi file can name a person, the AI they used, an agent that helped, and who answers for that agent:
+
+```markdown
+- [ ] Investigate the billing issue
+author: Robin with Claude Opus 5.6, author-agent: Scout for @martin
+```
+
+The import links a name to your account when it is exactly your name or nickname, and keeps any other as written. If a Todoi file says two different things about who made an Item, the review shows both, and you choose one before you create the Project. [Who made an Item](project-file.md#who-made-an-item) has every form.
+
+A view or a Project exported as Markdown or JSON says it too, and so does one Item as JSON.
+
 ## What Markdown can't carry
 
-Markdown, in the Embridge format, carries nearly everything a Project holds. The Todoi file (JSON) carries all of it. Three things change on the way through Markdown:
+Markdown, in the Embridge format, carries nearly everything a Project holds. The Todoi file (JSON) carries more. Four things change on the way through Markdown:
 
 - Replies in a row with no author and no date, at the same depth, come back as one Comment with their lines joined.
 - A custom field whose name isn't lower-case letters, digits and hyphens starting with a letter, such as `2`, `Sprint` or `story points`, isn't written to the file.
+- The provider, model and version of the AI that helped make an Item, as separate details, aren't written. The words, such as "Robin with Claude Opus 5.6", are.
 - A straight double quote (`"`) in a description of several lines can come back as a curly one (`“`).
 
-To keep all of these exactly, export or sync as JSON.
+To keep these exactly, export as JSON. One exception: when an agent answers to another agent, JSON leaves out the AI's separate details too. [JSON 1.0](project-file.md#compatibility-and-changelog) and **Export everything** keep them.
 
 ## CSV columns
 

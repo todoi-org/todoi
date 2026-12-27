@@ -49,7 +49,7 @@ What the palette can do, among others:
 | Views | Switch to the List, Board or Calendar view, filter, sort, group Items by Status, priority, assignee, label or due date, show saved views |
 | Add | New Item, Add List, New Project, New Project group |
 | Go to | The Inbox, Projects, Project groups, Archive, Trash, Settings, My activity, this guide and each of your Projects |
-| The Project | Members, Project settings, Project activity, Share, Copy Project link, Import, and Export this view as PDF, Markdown, JSON or CSV |
+| The Project | Members, Project settings, Project activity, Share, Copy Project link, Import, Export this view as PDF, Markdown, JSON or CSV, and [Export Project as JSON 1.0, for older tools](project-file.md#compatibility-and-changelog) |
 | The app | Hide the sidebar, switch to dark or light mode, undo the last change, show the keyboard shortcuts |
 
 A command with a key of its own shows it beside its name, so the palette is also a way to learn the [shortcuts](keyboard-shortcuts.md).

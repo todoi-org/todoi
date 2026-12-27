@@ -42,8 +42,12 @@ One task or note in a list. It can have subitems, comments, labels and attachmen
 _Avoid_: Task, card, todo (a card is how the board shows an item)
 
 **Creator**:
-Who an Item is said to be made by: a person, an AI agent, or a person with an agent. It can be corrected; what Todoi recorded when the Item was added stays beside it ([ADR 0013](docs/adr/0013-an-items-creator-is-said-not-recorded.md)).
+Who an Item is said to be made by: a person, an AI agent, or a person with an agent. It can also say which AI was used and who answers for the agent, who isn't an author by that. It can be corrected; what Todoi recorded when the Item was added stays beside it ([ADR 0013](docs/adr/0013-an-items-creator-is-said-not-recorded.md)).
 _Avoid_: Owner, assignee
+
+**Agent**:
+An AI agent that made an Item or helped a person make it, known by its name alone ("Hermes", "Scout"). It has no account and is no member. A file writes the word before the name of one that worked alone (`agent Hermes`); the app shows a robot icon instead. An agent isn't the AI it runs on: Scout can run on Claude Opus 5.6 today and on another model tomorrow. When a person used an AI and no agent is named, the AI's name stands in the agent's place. Someone can answer for an agent: a person, or another agent.
+_Avoid_: Bot, AI, assistant
 
 **Subitem**:
 An item that belongs to another item.

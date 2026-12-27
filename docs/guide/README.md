@@ -25,7 +25,7 @@
 ## Your data
 
 - [Import and export](import-and-export.md): bring Items in from Markdown, Trello or CSV, and take your data out.
-- [Project file format](project-file.md): the Todoi JSON project file 1.0, its schema and compatibility rules.
+- [Project file format](project-file.md): the Todoi JSON project file 1.1, its schema and compatibility rules.
 - [Work offline](work-offline.md): what Todoi keeps on your device, and what waits for a connection.
 - [Cookie settings](cookie-settings.md): which cookies Todoi sets, and which you can turn off.
 

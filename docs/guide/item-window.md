@@ -44,6 +44,8 @@ Type in **Write a Comment…** at the top of **Activity**, or press <kbd>C</kbd>
 
 Comments and the Item's changes share one timeline, newest first: who moved it, renamed it, completed it. Comments always show. Older changes wait behind **See all activity**, and **Search activity** finds a word in both.
 
+The last row says who made the Item, such as "Robin with Scout (Claude Opus 5.6), for Martin": a person, an agent or both, with the AI the agent ran on and who answers for it, as far as that is known. **Change** (**Set creator** when nobody is known) corrects the person or the agent. An agent you keep also keeps its AI and who answers for it. The row then says **edited**, and pointing at that shows who changed it and what Todoi recorded.
+
 ## Relations
 
 A relation links two Items of the same Project, and shows on both.
