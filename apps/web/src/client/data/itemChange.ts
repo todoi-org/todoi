@@ -18,6 +18,8 @@ export interface Change {
   saved: boolean;
   /** An Undo put the same back while one of its requests waited, offline */
   takenBack: boolean;
+  /** It is an Undo */
+  undo: boolean;
 }
 
 export interface Changes {
@@ -25,7 +27,7 @@ export interface Changes {
   now: () => number;
   /** The change whose answer is being handled right now, for the toast it raises */
   answered: () => Change | null;
-  /** The newest change without its answer, of those made up to that place */
+  /** The newest change without its answer, of those made up to that place; an Undo is none */
   waiting: (upTo: number) => Change | null;
 }
 export const NO_CHANGES: Changes = { now: () => 0, answered: () => null, waiting: () => null };
@@ -46,7 +48,7 @@ export function followChanges(cache: MutationCache, screen: () => { scope: strin
     const { mutationId: id } = event.mutation;
     if (event.type === "added") {
       // Sent while an answer is being handled: the same change goes on, to the next Item of a selection
-      const change = answered ?? { at: id, scope: screen().scope, requests: 0, open: 0, saved: false, takenBack: false };
+      const change = answered ?? { at: id, scope: screen().scope, requests: 0, open: 0, saved: false, takenBack: false, undo: false };
       change.requests++;
       change.open++;
       changes.set(id, change);
@@ -58,6 +60,7 @@ export function followChanges(cache: MutationCache, screen: () => { scope: strin
     // An Undo's own requests are `quiet`; the others sent while it runs are new changes
     const back = action.type === "pending" && screen().undoing ? fieldsOf(action.variables) : {};
     if (back.quiet) {
+      change.undo = true;
       for (const m of cache.getAll()) if (m.mutationId < id && m.state.status === "pending" && overlap(back, fieldsOf(m.state.variables))) {
         const earlier = changes.get(m.mutationId);
         if (earlier && earlier !== change) earlier.takenBack = true;
@@ -75,7 +78,7 @@ export function followChanges(cache: MutationCache, screen: () => { scope: strin
     answered: () => answered,
     waiting: (upTo) => {
       let newest: Change | null = null;
-      for (const change of changes.values()) if (change.open > 0 && change.at <= upTo && change.at > (newest?.at ?? -1)) newest = change;
+      for (const change of changes.values()) if (change.open > 0 && !change.undo && change.at <= upTo && change.at > (newest?.at ?? -1)) newest = change;
       return newest;
     },
   };

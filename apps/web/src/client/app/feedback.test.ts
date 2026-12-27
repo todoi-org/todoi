@@ -293,6 +293,39 @@ describe("Undo goes by when a change was made, not by when it is saved", () => {
     expect(undone).toEqual(["Archived B"]);
   });
 
+  it("takes back what the toast offers while the Undo before it is still running, after that one", async () => {
+    const slow = deferred();
+    notify({ message: "First", restore: async () => { await slow.promise; undone.push("First"); } });
+    const undoing = undo();
+    await undo();
+    expect(useFeedback.getState().undoing?.message).toBe("First");
+    say("Second");
+    const next = undo();
+    await undo();
+    expect(toast()).toBe("Undoing…");
+    slow.resolve();
+    await Promise.all([undoing, next]);
+    expect(undone).toEqual(["First", "Second"]);
+    expect(history()).toEqual([]);
+  });
+
+  it("says that an Undo failed also when a newer toast came in between, and Retry is for that one", async () => {
+    let refused = true;
+    const slow = deferred();
+    notify({ message: "First", restore: async () => { await slow.promise; if (refused) throw new ApiError(403, "Viewers can't move Items"); undone.push("First"); } });
+    const undoing = undo();
+    say("Second");
+    slow.resolve();
+    await undoing;
+    expect(toast()).toBe("Second");
+    useFeedback.getState().dismiss();
+    expect(toast()).toContain("Couldn't undo.");
+    refused = false;
+    await undo();
+    expect(undone).toEqual(["First"]);
+    expect(history()).toEqual(["Second"]);
+  });
+
   it("stops waiting when the connection goes", async () => {
     await saved("Older");
     change("Last");
