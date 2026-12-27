@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { canonicalCredit, creditClashes, creditOf, settleCredits, storedCredit, whoOf } from "./credit";
-import { CODECS, readDoc } from "./codecs";
+import { canonicalCredit, creditClashes, creditOf, respelled, settleCredits, storedCredit, whoOf } from "./credit";
+import { readDoc } from "./codecs";
 import { fromEmbridge, toEmbridge } from "./embridge";
 import { docToFile, fileToDoc } from "./file";
 import { fromJson, toJson } from "./json";
@@ -249,3 +249,26 @@ describe("the project file's version", () => {
 });
 
 it("two credits are the same whatever order their keys came in", () => expect(same(items(json("examples")), items(json("examples")))).toBe(true));
+
+describe("a creator typed in Todoi 0.2", () => {
+  const edit = { by: "u1", at: "2026-12-26T09:00:00.000Z" };
+  it("whose line now reads as someone else is written so that it can't", () => {
+    expect(respelled({ author: "Agent Claude for Chrome", sprint: "12" }, { agent: "Claude for Chrome", edit }, null)).toEqual({ author: "agent", "author-agent": "Claude for Chrome", sprint: "12" });
+    expect(respelled({ author: "Agent Smith with Claude" }, { name: "Agent Smith", agent: "Claude", edit }, "Agent Smith")).toEqual({ author: "@Agent Smith with Claude" });
+    expect(respelled({ author: "Claude" }, { userId: "u3", edit }, "Claude")).toEqual({ author: "@Claude" });
+  });
+  it("stays as written when it reads the same, when a file wrote it, and when no better line exists", () => {
+    for (const [author, creator, person] of [
+      ["Agent Hermes", { agent: "Hermes", edit }, null],
+      ["Claude", { agent: "Claude", edit }, null],
+      ["Agent", { agent: "", edit }, null],
+      ["Robin with Agent", { userId: "u1", agent: "", edit }, "Robin"],
+      // The member has another name now; the line keeps the one it was given.
+      ["Robin", { userId: "u1", edit }, "Robin Ito"],
+      ["agent Hermes for robin", { agent: "Hermes for robin" }, null],
+      ["Ann with Bob with Claude", { name: "Ann with Bob", agent: "Claude", edit }, "Ann with Bob"],
+      // Someone who left: nobody knows how a file names them.
+      ["Claude", { userId: "u3", edit }, null],
+    ] as const) expect(respelled({ author }, creator, person), author).toEqual({ author });
+  });
+});

@@ -4,14 +4,14 @@
 // beside it (B), or `creator` (C). This module reads all three as one credit (creditOf) and gives it the one form
 // todoi writes (withCredit): the fields, and `creator` once more is known than the phrase says. Nothing is guessed from
 // a label, and two statements that contradict each other are shown, never settled here.
-import { agentName, aiFits, aiLabel, aiSays, AGENT_FIELD, AGENT_WORD, AI_PARTS, AUTHOR_FIELD, creditText, isKnownAgent, readCredit, readsAsAgent, tidyAi, writeCredit, type AiParts, type CreatorWho, type CreditText } from "../creator";
+import { agentName, aiFits, aiLabel, aiSays, AGENT_FIELD, AGENT_WORD, AI_PARTS, AUTHOR_FIELD, creditText, isKnownAgent, readCredit, readsAsAgent, tidyAi, writeCredit, type AiParts, type CreatorWho, type CreditText, type ItemCreator } from "../creator";
 import { cut, docEntries, type DocCreator, type DocSubitem, type ProjectDoc } from "./model";
 
 /** A credit whole: what a person chooses between when a file says two things. */
 export interface DocCredit extends CreditText {
   ai: AiParts | null;
 }
-export interface CreditReading {
+interface CreditReading {
   /** What the Item says. When its details contradict its text, what the text says */
   credit: DocCredit;
   /** The details' own version, when they contradict the text: only a person can tell which is right */
@@ -24,7 +24,7 @@ type Credited = Pick<DocSubitem, "fields" | "creator">;
 /** Form B's fields, by the part of the AI each one gives. */
 export const AI_FIELDS = { provider: "author-provider", model: "author-model", version: "author-version" } as const;
 /** Every field a credit can be written in. */
-export const CREDIT_FIELDS: readonly string[] = [AUTHOR_FIELD, AGENT_FIELD, ...Object.values(AI_FIELDS)];
+const CREDIT_FIELDS: readonly string[] = [AUTHOR_FIELD, AGENT_FIELD, ...Object.values(AI_FIELDS)];
 
 // A file is read the same whoever is in the Project: who is a member is found when the credit is stored.
 const nobody = () => undefined;
@@ -194,7 +194,7 @@ function flatParts(text: CreditText, fields: Readonly<Record<string, string>>): 
 }
 
 /** `creator` for a credit: once an AI's parts are known, or an agent is named beside a person. A phrase alone stays a phrase. */
-export function creatorFor(credit: DocCredit): DocCreator | undefined {
+function creatorFor(credit: DocCredit): DocCreator | undefined {
   if (!credit.author) return undefined;
   const t = partsOf(credit, credit.ai);
   if (!credit.ai && !(t.person && t.agent && credit.agent)) return undefined;
@@ -228,6 +228,21 @@ export function storedCredit(fields: Readonly<Record<string, string>>, ai: AiPar
   if (creditOf({ fields: { ...fields } }).clash) return { fields: { ...fields } };
   const { credit, clash, rest } = creditOf({ fields: { ...fields }, ...(ai ? { creator: { ai } } : {}) });
   return withCredit(clash ? { ...credit, ai: null } : credit, rest);
+}
+
+/**
+ * An Item's fields where the creator typed in todoi would read back as someone else: 0.2 wrote "Agent Claude for Chrome",
+ * now Claude who answers to Chrome, and "Agent Smith with Claude", now one agent. They get the line todoi writes today.
+ * What a file said stays as the file wrote it. `person` is how a file names them, null when the creator has none.
+ */
+export function respelled(fields: Readonly<Record<string, string>>, creator: ItemCreator | null, person: string | null): Record<string, string> {
+  const says = (text: CreditText) => {
+    const { who } = readCredit(text, nobody);
+    return !!who && !!who.name === !!person && plain(who.agent) === plain(creator?.agent) && (who.agent === undefined) === (creator?.agent === undefined);
+  };
+  if (!creator?.edit || (creator.userId && !person) || fields[AGENT_FIELD] || says(creditText(fields))) return { ...fields };
+  const text = writeCredit(creator, person);
+  return says(text) ? { ...fields, ...textFields(text) } : { ...fields };
 }
 
 /** Who a credit names, for items.creator: the people the Project knows by id (`memberOf`), the AI in its parts. */

@@ -53,6 +53,7 @@ async function projectRecord(scope: { projectId: string | null; listIds: string[
   const seeCreator = (c: ItemCreator | null) => {
     see(c?.userId ?? null);
     see(c?.edit?.by ?? null);
+    for (const r of c?.for ?? []) if ("userId" in r) see(r.userId);
     return c;
   };
   for (const a of atts) {
@@ -222,7 +223,8 @@ async function restoreRows(tx: Tx, manifest: ArchiveManifest, files: ArchiveProj
       return !file ? cover : archived.has(file) ? { ...cover, attachmentId: map(file) } : null;
     };
     // Only the restorer is an account here: anyone else a creator names stays as a name, and a correction loses who made it.
-    const creatorOf = ({ userId, edit, ...c }: ItemCreator = {}): ItemCreator => ({ ...c, ...(userId ? (ctx.me(userId) ? { userId: viewer.userId } : { name: ctx.nameOf(userId) }) : {}), ...(edit && ctx.me(edit.by) ? { edit: { by: viewer.userId, at: edit.at } } : {}) });
+    const named = (userId: string) => (ctx.me(userId) ? { userId: viewer.userId } : { name: ctx.nameOf(userId) });
+    const creatorOf = ({ userId, edit, for: chain, ...c }: ItemCreator = {}): ItemCreator => ({ ...c, ...(userId ? named(userId) : {}), ...(chain ? { for: chain.map((r) => ("userId" in r ? named(r.userId) : r)) } : {}), ...(edit && ctx.me(edit.by) ? { edit: { by: viewer.userId, at: edit.at } } : {}) });
     for (let i = 0; i < ordered.length; i += 500) {
       await tx.insert(items).values(
         ordered.slice(i, i + 500).map((it) => {

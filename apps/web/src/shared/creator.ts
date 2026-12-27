@@ -29,7 +29,7 @@ export interface AiParts {
 }
 export const AI_PARTS = ["provider", "model", "version"] as const;
 /** What a file says about an agent after its name: `using` its model, `for` whoever answers for it. */
-export interface AgentFacts {
+interface AgentFacts {
   /** The model it ran on, as written: "Claude Opus 5.6". It belongs to this Item: the agent may run on another tomorrow */
   model?: string;
   /** Who answers for it, nearest first: agents, then at most one person, who ends the chain */
@@ -42,8 +42,8 @@ export interface CreatorWho extends AgentFacts {
   userId?: string;
   name?: string;
   /**
-   * "Claude", "Scout": without the word "Agent". "" is an agent nobody named, as in a commit's credit. When a person
-   * used an AI and no agent is named, it is the AI's label ("Claude Opus 5.6") and `model` is absent
+   * "Claude", "Scout": without the word "Agent". "" is an agent nobody named. When a person used an AI and no agent is
+   * named, it is the AI's label ("Claude Opus 5.6") and `model` is absent
    */
   agent?: string;
 }
@@ -130,7 +130,7 @@ function isAiName(name: string, ai: AiParts): boolean {
  * A credit whose AI is known by its parts, with the label they make where it has none: beside a named agent, or as the
  * AI a person used. An `agent` that is an AI's name is that label, so it gets no second one.
  */
-export function withAiLabel<T extends CreatorWho>(who: T): T {
+function withAiLabel<T extends CreatorWho>(who: T): T {
   const label = who.model ?? aiLabel(who.ai);
   if (!label) return who;
   if (!who.agent) {

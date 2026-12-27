@@ -45,7 +45,7 @@ describe("an Item's creator", () => {
     const id = await add("With fields");
     await db.update(items).set({ syncExtra: { fields: { sprint: "12" }, assignees: ["Zoe"] } }).where(eq(items.id, id));
     await patch(id, { agent: "Hermes" });
-    expect((await rowOf(id)).syncExtra).toEqual({ fields: { sprint: "12", author: "Agent Hermes" }, assignees: ["Zoe"] });
+    expect((await rowOf(id)).syncExtra).toEqual({ fields: { sprint: "12", author: "agent Hermes" }, assignees: ["Zoe"] });
     await patch(id, null);
     expect((await rowOf(id)).syncExtra).toEqual({ fields: { sprint: "12" }, assignees: ["Zoe"] });
   });

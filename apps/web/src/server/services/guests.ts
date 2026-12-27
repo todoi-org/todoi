@@ -126,6 +126,11 @@ export async function transferGuestWorkspace(guestId: string, userId: string) {
     await tx.execute(sql`delete from comment_reactions where user_id = ${guestId}`);
     await tx.update(items).set({ createdBy: userId }).where(eq(items.createdBy, guestId));
     await tx.update(items).set({ creator: sql`jsonb_set(${items.creator}, '{userId}', to_jsonb(${userId}::text))` }).where(sql`${items.creator}->>'userId' = ${guestId}`);
+    // Whoever answers for an agent, wherever they stand in its chain (creator.for), which keeps its order.
+    await tx
+      .update(items)
+      .set({ creator: sql`jsonb_set(${items.creator}, '{for}', (select jsonb_agg(case when r->>'userId' = ${guestId} then jsonb_build_object('userId', ${userId}::text) else r end order by n) from jsonb_array_elements(${items.creator}->'for') with ordinality as chain(r, n)))` })
+      .where(sql`${items.creator}->'for' @> jsonb_build_array(jsonb_build_object('userId', ${guestId}::text))`);
     await tx.update(items).set({ creator: sql`jsonb_set(${items.creator}, '{edit,by}', to_jsonb(${userId}::text))` }).where(sql`${items.creator}->'edit'->>'by' = ${guestId}`);
     await tx.update(items).set({ notification: sql`jsonb_set(${items.notification}, '{fromUserId}', to_jsonb(${userId}::text))` }).where(sql`${items.notification}->>'fromUserId' = ${guestId}`);
     await tx.update(comments).set({ authorId: userId }).where(eq(comments.authorId, guestId));

@@ -64,7 +64,7 @@ const itemFields = {
   links: { type: "array", items: obj("A link to a file kept elsewhere", { label: text("Its name; empty when it has none"), url: text() }), description: "Attachment links. Files are attachments, in the Item's details" },
   unread: bool("An Inbox notification not yet read"),
   createdBy: orNull(text("User id of the account that added it")),
-  creator: orNull({ type: "object", description: "Who it is said to be created by, when that differs from the record: { userId } or { name }, and agent. edit is who corrected it, and when" }),
+  creator: orNull({ type: "object", description: "Who it is said to be created by, when that differs from the record: { userId } or { name }, and agent. With an agent come model (the AI it ran on, as a label), ai (that AI's parts: { provider?, model?, version? }, only when someone gave them) and for (who answers for it, nearest first: { agent, model? } entries, then at most one { userId } or { name }; read-only, from a file). When a person used an AI and no agent is named, agent is the AI's label. Correcting the person keeps the rest while the agent stays the same. edit is who corrected it, and when" }),
   ...lifecycle,
   ...stamps,
 };

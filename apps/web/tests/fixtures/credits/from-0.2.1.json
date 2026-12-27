@@ -1,0 +1,241 @@
+{
+  "format": "todoi.project",
+  "version": 1,
+  "minor": 0,
+  "scope": "project",
+  "title": "Made by 0.2.1",
+  "uuid": "made-by-0-2-1",
+  "lists": [
+    {
+      "id": "filesaa",
+      "name": "From files",
+      "items": [
+        {
+          "id": "f000001",
+          "key": "OLD-1",
+          "title": "Agent alone",
+          "done": false,
+          "fields": {
+            "author": "agent Hermes"
+          }
+        },
+        {
+          "id": "f000002",
+          "key": "OLD-2",
+          "title": "Agent, model and who answers in one line",
+          "done": false,
+          "fields": {
+            "author": "agent Hermes using Claude Opus 5.6 for robin"
+          }
+        },
+        {
+          "id": "f000003",
+          "key": "OLD-3",
+          "title": "Agent beside a person",
+          "done": false,
+          "fields": {
+            "author": "Robin",
+            "author-agent": "Scout"
+          }
+        },
+        {
+          "id": "f000004",
+          "key": "OLD-4",
+          "title": "Agent beside a person and an AI",
+          "done": false,
+          "fields": {
+            "author": "Robin with Claude Opus 5.6",
+            "author-agent": "Scout for @martin",
+            "author-model": "Opus",
+            "author-provider": "Claude",
+            "author-version": "5.6",
+            "sprint": "12"
+          }
+        },
+        {
+          "id": "f000005",
+          "key": "OLD-5",
+          "title": "AI details beside an AI",
+          "done": false,
+          "fields": {
+            "author": "Robin with Claude",
+            "author-model": "Opus"
+          }
+        },
+        {
+          "id": "f000006",
+          "key": "OLD-6",
+          "title": "AI details beside a person",
+          "done": false,
+          "fields": {
+            "author": "Robin",
+            "author-model": "Opus",
+            "author-provider": "Claude"
+          }
+        },
+        {
+          "id": "f000007",
+          "key": "OLD-7",
+          "title": "Agent beside nobody",
+          "done": false,
+          "fields": {
+            "author-agent": "Scout"
+          }
+        },
+        {
+          "id": "f000008",
+          "key": "OLD-8",
+          "title": "AI details beside nobody",
+          "done": false,
+          "fields": {
+            "author-model": "Opus",
+            "sprint": "12"
+          }
+        },
+        {
+          "id": "f000009",
+          "key": "OLD-9",
+          "title": "Someone's own version",
+          "done": false,
+          "fields": {
+            "author": "Robin",
+            "author-version": "2"
+          }
+        },
+        {
+          "id": "f000010",
+          "key": "OLD-10",
+          "title": "With in a model's name",
+          "done": false,
+          "fields": {
+            "author": "Robin with Opus with thinking"
+          }
+        },
+        {
+          "id": "f000011",
+          "key": "OLD-11",
+          "title": "Agent beside a person corrected since",
+          "done": false,
+          "fields": {
+            "author": "Robin",
+            "author-agent": "Scout"
+          }
+        },
+        {
+          "id": "f000012",
+          "key": "OLD-12",
+          "title": "Agent with for in its name",
+          "done": false,
+          "fields": {
+            "author": "Agent Claude for Chrome"
+          }
+        }
+      ]
+    },
+    {
+      "id": "typedaa",
+      "name": "Typed in Todoi",
+      "items": [
+        {
+          "id": "t000001",
+          "key": "OLD-13",
+          "title": "Typed: an agent",
+          "done": false,
+          "fields": {
+            "author": "Agent Hermes"
+          }
+        },
+        {
+          "id": "t000002",
+          "key": "OLD-14",
+          "title": "Typed: a known agent",
+          "done": false,
+          "fields": {
+            "author": "Claude"
+          }
+        },
+        {
+          "id": "t000003",
+          "key": "OLD-15",
+          "title": "Typed: an AI",
+          "done": false,
+          "fields": {
+            "author": "Claude Opus 5.6"
+          }
+        },
+        {
+          "id": "t000004",
+          "key": "OLD-16",
+          "title": "Typed: an agent without a name",
+          "done": false,
+          "fields": {
+            "author": "Agent"
+          }
+        },
+        {
+          "id": "t000005",
+          "key": "OLD-17",
+          "title": "Typed: a member",
+          "done": false,
+          "fields": {
+            "author": "Robin"
+          }
+        },
+        {
+          "id": "t000006",
+          "key": "OLD-18",
+          "title": "Typed: a member with an agent",
+          "done": false,
+          "fields": {
+            "author": "Robin with Hermes"
+          }
+        },
+        {
+          "id": "t000007",
+          "key": "OLD-19",
+          "title": "Typed: a member with an agent without a name",
+          "done": false,
+          "fields": {
+            "author": "Robin with Agent"
+          }
+        },
+        {
+          "id": "t000008",
+          "key": "OLD-20",
+          "title": "Typed: a name",
+          "done": false,
+          "fields": {
+            "author": "Zoe Quill"
+          }
+        },
+        {
+          "id": "t000009",
+          "key": "OLD-21",
+          "title": "Typed: a name with an AI",
+          "done": false,
+          "fields": {
+            "author": "Zoe Quill with Claude Opus 5.6"
+          }
+        },
+        {
+          "id": "t000010",
+          "key": "OLD-22",
+          "title": "Typed: an agent with for in its name",
+          "done": false,
+          "fields": {
+            "author": "Agent Claude for Chrome"
+          }
+        },
+        {
+          "id": "t000011",
+          "key": "OLD-23",
+          "title": "Typed: a person called Agent",
+          "done": false,
+          "fields": {
+            "author": "Agent Smith with Claude"
+          }
+        }
+      ]
+    }
+  ]
+}

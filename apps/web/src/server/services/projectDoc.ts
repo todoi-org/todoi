@@ -11,7 +11,7 @@ import { importedCommentBody } from "../../shared/import";
 import { isClosedStatus, newListRole, statusForDone } from "../../shared/item-status";
 import { statusChange } from "../../shared/completion";
 import { itemKey } from "../../shared/projectLinks";
-import { creditOf, storedCredit, whoOf, withCredit } from "../../shared/projectDoc/credit";
+import { creditOf, respelled, storedCredit, whoOf, withCredit } from "../../shared/projectDoc/credit";
 import { canonicalAttachment, commentTimeOf, authorHandle, docSubitem, storedComments, type DocAttachment, type DocComment, type DocItem, type DocSubitem, type ProjectDoc } from "../../shared/projectDoc/model";
 import { canonicalDoc } from "../../shared/projectDoc/normalize";
 import type { Tx } from "../db";
@@ -143,7 +143,7 @@ export async function readProjectFile(tx: Tx, projectId: string, { attachmentLin
       description: r.description?.trim() ? r.description : null,
       comments: commentsByItem.get(r.id) ?? [],
       attachments: [...(extra.attachments ?? []), ...(filesByItem.get(r.id) ?? [])],
-      ...storedCredit(extra.fields ?? {}, r.creator?.ai),
+      ...storedCredit(respelled(extra.fields ?? {}, r.creator, r.creator?.name ?? people.label.get(r.creator?.userId ?? "") ?? null), r.creator?.ai),
     });
   };
   const children = new Map<string, Item[]>();
