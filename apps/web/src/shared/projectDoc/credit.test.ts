@@ -205,12 +205,31 @@ describe("a credit that contradicts itself", () => {
   it("keeps the AI's name when the details only give another version of it", () => {
     const kept = (over: Partial<DocItem>) => docEntries(settleCredits(doc(one(over)), { 0: "details" })).map(({ fields, creator }) => ({ fields, creator }))[0]!;
     expect(kept({ fields: { author: F }, creator: { ai: { version: "5.5" } } })).toEqual({ fields: { author: "Robin with Claude Opus" }, creator: { person: "Robin", ai: { version: "5.5" } } });
+    expect(kept({ fields: { author: "Robin with GPT-4o" }, creator: { ai: { version: "5.5" } } }).fields).toEqual({ author: "Robin with GPT" });
     expect(kept({ fields: { author: "Robin with GPT-5.6" }, creator: { ai: { version: "5.5" } } }).fields).toEqual({ author: "Robin with GPT" });
     // The two disagree about the person alone: the AI is the line's, whole.
     expect(kept({ fields: { author: F }, creator: { person: "Sam", ai: { version: "5.6" } } })).toEqual({ fields: { author: "Sam with Claude Opus 5.6" }, creator: { person: "Sam", ai: { version: "5.6" } } });
   });
   it("is none between two spellings of one name that look the same", () => {
     expect(creditOf(one({ fields: { author: "Zoe\u0308" }, creator: { person: "Zo\u00eb" } })).clash).toBeNull();
+  });
+  it("counts the AI's fields beside a creator without an author line too, which gets one when it's written", () => {
+    const old = { "author-provider": "Claude", "author-model": "Opus", "author-version": "5.5" };
+    const again = (d: ProjectDoc) => canonicalDoc(fromJson(toJson(d)).doc);
+    const alone = canonicalDoc(doc(one({ fields: old, creator: { person: "Robin" } })));
+    expect(items(alone)[0]).toMatchObject({ fields: { author: "Robin with Claude Opus 5.5" }, creator: { person: "Robin", ai: { ...opus, version: "5.5" } } });
+    expect(items(again(alone))).toEqual(items(alone));
+    for (const over of [{}, { agent: "Scout" }]) {
+      const both = doc(one({ fields: { ...old, ...("agent" in over ? { "author-agent": "Caf\u00e9 Bot" } : {}) }, creator: { person: "Robin", ai: opus, ...over } }));
+      expect(creditClashes(both)).toHaveLength(1);
+      for (const pick of ["line", "details"] as const) {
+        const settled = canonicalDoc(settleCredits(both, { 0: pick }));
+        expect(creditClashes(settled), pick).toEqual([]);
+        expect(items(again(settled)), pick).toEqual(items(settled));
+      }
+    }
+    // Beside nobody they stay someone's own fields.
+    expect(items(doc(one({ fields: old })))[0]).toMatchObject({ fields: old, creator: undefined });
   });
   it("warns about an agent beside nobody, and keeps the text", () => {
     const { doc: read, warnings } = fromEmbridge("# To-do\n- [ ] Draft\nauthor-agent: Scout\n");

@@ -71,6 +71,43 @@ test("the added row changes who created the Item, and a reload keeps it", async 
   }
 });
 
+test("closing the creator picker keeps what a teammate changed while it was open", async ({ page }) => {
+  await signIn(page);
+  const f = await freshProject(page, "Creator teammate");
+  try {
+    const id = await f.item("Outreach post");
+    const { row } = await open(page, f, id, "Outreach post");
+    const correct = async (name: string) => {
+      expect((await page.request.patch(`/api/items/${id}`, { data: { creator: { name } } })).ok()).toBeTruthy();
+      // The server doesn't nudge the device a change came from: say it as another tab does (app/freshness.ts).
+      await page.evaluate(() => new BroadcastChannel("todoi-changes").postMessage("changed"));
+      await expect(row).toContainText(name);
+    };
+    const creator = async () => (await db("select creator from items where id = $1", [id]))[0]!.creator as { name?: string; agent?: string };
+    const panel = page.getByRole("dialog", { name: "Created by" });
+    const codex = panel.getByRole("checkbox", { name: "Codex" });
+    await row.getByRole("button", { name: "Change who created this Item" }).click();
+    await codex.click();
+    await correct("Sam from outside");
+    await page.keyboard.press("Escape");
+    // The person is the teammate's, the agent the one ticked here.
+    await expect.poll(creator).toMatchObject({ name: "Sam from outside", agent: "Codex" });
+    // Ticked and unticked again: nothing of ours to save.
+    await row.getByRole("button", { name: "Change who created this Item" }).click();
+    const claude = panel.getByRole("checkbox", { name: "Claude", exact: true });
+    await claude.click();
+    await codex.click();
+    await correct("Kim from outside");
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await page.waitForTimeout(500);
+    const last = await creator();
+    expect([last.name, last.agent]).toEqual(["Kim from outside", undefined]);
+  } finally {
+    await f.cleanup();
+  }
+});
+
 for (const scope of SCOPES)
   test(`the creator picker fits a phone and a desktop, and is accessible · ${scope}`, async ({ page }) => {
     await signIn(page);

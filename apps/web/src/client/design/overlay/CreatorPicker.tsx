@@ -42,19 +42,23 @@ export function CreatorPicker({ value, people, agents, onChange, open, onOpenCha
     handBack.current = false;
   }, [pop.open]);
   // What is ticked while it's open: unticking the one person before picking an agent is a step, not an answer.
-  const [draft, setDraft] = useState<CreatorValue | null>(null);
-  const picked = draft ?? value;
+  // `from` is what the first tick changed.
+  const [draft, setDraft] = useState<{ from: CreatorValue; to: CreatorValue } | null>(null);
+  const picked = draft?.to ?? value;
   const known = !nobody(value);
   const query = q.trim().replace(/\s+/g, " ");
   const has = (s: string | null | undefined) => !!s?.toLowerCase().includes(query.toLowerCase());
-  const same = (a: string | null, b: string) => a?.toLowerCase() === b.toLowerCase();
+  const same = (a: string | null, b: string | null) => a?.toLowerCase() === b?.toLowerCase();
   const personRows = people.filter((m) => !query || has(m.name) || has(m.nickname) || has(m.email));
   const allAgents = picked.agent !== null && !agents.some((a) => same(picked.agent, a)) ? [picked.agent, ...agents] : agents;
   const agentRows = allAgents.filter((a) => !query || has(a || "Unnamed agent"));
   const fresh = query && !allAgents.some((a) => same(query.replace(/^agent /i, ""), a)) && !people.some((m) => same(m.name, query) || same(m.nickname ?? null, query)) ? query.replace(/^agent /i, "") : null;
   // Saved once, as it closes: an agent unticked by mistake and ticked again is still the one whose AI and people are known.
+  // Only what was changed here: a teammate may have changed the rest meanwhile.
   const save = () => {
-    if (draft && !nobody(draft) && (draft.person !== value.person || draft.agent?.toLowerCase() !== value.agent?.toLowerCase())) onChange(draft);
+    if (!draft || nobody(draft.to)) return;
+    const next = { person: draft.to.person === draft.from.person ? value.person : draft.to.person, agent: same(draft.to.agent, draft.from.agent) ? value.agent : draft.to.agent };
+    if (!nobody(next) && (next.person !== value.person || !same(next.agent, value.agent))) onChange(next);
   };
   const unsaved = useRef(save);
   useLayoutEffect(() => {
@@ -62,8 +66,9 @@ export function CreatorPicker({ value, people, agents, onChange, open, onOpenCha
   });
   // The Item's window may close with the picker still open.
   useEffect(() => () => unsaved.current(), []);
-  const togglePerson = (id: string) => setDraft({ ...picked, person: picked.person === id ? null : id });
-  const toggleAgent = (name: string) => setDraft({ ...picked, agent: same(picked.agent, name) ? null : name });
+  const tick = (part: Partial<CreatorValue>) => setDraft({ from: draft?.from ?? value, to: { ...picked, ...part } });
+  const togglePerson = (id: string) => tick({ person: picked.person === id ? null : id });
+  const toggleAgent = (name: string) => tick({ agent: same(picked.agent, name) ? null : name });
   const add = (name: string) => {
     toggleAgent(name);
     setQ("");

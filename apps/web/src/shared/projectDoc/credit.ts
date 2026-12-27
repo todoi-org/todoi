@@ -77,7 +77,7 @@ function compose({ person, agent, label, answers }: Parts, ai: AiParts | null): 
  */
 function labelBeside(label: string | null, ai: AiParts | null): string | null {
   if (!label || !ai || aiSays(label, ai) === "same") return label;
-  const name = squeeze(label.replace(/(?<![\p{L}\d.])v?\d[\d.]*(?![\p{L}\d])/giu, " ")).replace(/[-_ ]+$/, "");
+  const name = squeeze(label.replace(/(?<![\p{L}\d.])v?\d[\p{L}\d.]*/giu, " ")).replace(/[-_ ]+$/, "");
   return name && aiSays(name, ai) === "same" ? name : null;
 }
 
@@ -122,7 +122,7 @@ const credited = (it: Credited): boolean => !!it.creator || CREDIT_FIELDS.some((
 function detailsOf(it: Credited) {
   const said = creditText(it.fields), c = it.creator ?? null;
   const { [AUTHOR_FIELD]: _author, [AGENT_FIELD]: _agent, ...rest } = it.fields;
-  const flat = flatParts(said, rest);
+  const flat = flatParts(!!said.author || !!c?.person || !!c?.agent || !!c?.ai, rest);
   if (flat) for (const f of Object.values(AI_FIELDS)) delete rest[f];
   const own = tidyAi(c?.ai);
   // "agent Scout" and "Scout" are one agent in the details too.
@@ -191,13 +191,13 @@ export function creditOf(it: Credited): CreditReading {
 }
 
 /**
- * Form B's fields as the AI's parts, when they are about the credit: an `author` stands beside them, and they name a
- * provider or a model. A version alone is someone's own field, whatever the author line names: a correction of that line
+ * Form B's fields as the AI's parts, when they are about the credit: `someone` is credited beside them, in `author` or in
+ * `creator` (which gets an `author` once it's written), and they name a provider or a model. A version alone is someone's own field, whatever the author line names: a correction of that line
  * would give the field another meaning.
  */
-function flatParts(text: CreditText, fields: Readonly<Record<string, string>>): AiParts | null {
+function flatParts(someone: boolean, fields: Readonly<Record<string, string>>): AiParts | null {
   const ai = tidyAi({ provider: fields[AI_FIELDS.provider], model: fields[AI_FIELDS.model], version: fields[AI_FIELDS.version] });
-  return ai && aiLabel(ai) && text.author && aiFits(ai) ? ai : null;
+  return ai && aiLabel(ai) && someone && aiFits(ai) ? ai : null;
 }
 
 /** `creator` for a credit: once an AI's parts are known, or an agent is named beside a person. A phrase alone stays a phrase. */

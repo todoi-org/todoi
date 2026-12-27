@@ -110,7 +110,7 @@ Todoi reads three forms, also mixed in one file:
 - **When the words and the details disagree**, such as Opus 5.6 in `author` and `"version": "5.5"` in `creator`, Import shows both and asks which to keep before it creates the Project.
 - **When an agent answers to another agent**, the words carry the whole chain in order: `"author-agent": "Scout for agent Hermes for @martin"`. Todoi writes no `creator` for that Item, because `for` names one person.
 - **Names that could be misread:** a person called Claude is `@Claude`. An agent on its own with "for" in its name goes in `author-agent`, beside the word alone: `"author": "agent"`, `"author-agent": "Claude for Chrome"`.
-- **Form B's three fields** count only beside an `author`, and only when they name a provider or a model. `author-version` on its own is an ordinary field.
+- **Form B's three fields** count only beside an `author` or a `creator`, and only when they name a provider or a model. `author-version` on its own is an ordinary field.
 - **On Import**, a name that is exactly your name or nickname is linked to your account. Any other name is kept as written.
 - The file doesn't hold account IDs or who corrected a creator.
 
