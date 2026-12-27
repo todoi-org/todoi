@@ -54,14 +54,22 @@
             "message": "Named colour — use a token."
           }
         ],
-        "declaration-property-value-disallowed-list": {
-          "/^z-index$/": [
-            "/^-?\\d+$/"
-          ],
-          "/^font-family$/": [
-            "/^(?!var\\(--font-)/"
-          ]
-        },
+        "declaration-property-value-disallowed-list": [
+          {
+            "/^z-index$/": [
+              "/^-?\\d+$/"
+            ],
+            "/^font-family$/": [
+              "/^(?!var\\(--font-)/"
+            ],
+            "animation": [
+              "/^(?:(?:linear|ease(?:-in)?(?:-out)?|step-(?:start|end)|[\\d.]+(?:m?s)?|infinite|normal|reverse|alternate(?:-reverse)?|forwards|backwards|both|running|paused|auto|(?:cubic-bezier|steps|linear)\\([^)]*\\))(?:\\s+|$))+$/"
+            ]
+          },
+          {
+            "message": "Use a token: --z-*, --font-*. An animation shorthand without its @keyframes name builds to `none`: name it, or use the longhands."
+          }
+        ],
         "at-rule-disallowed-list": [
           "media"
         ],
