@@ -348,6 +348,38 @@ describe("Undo goes by when a change was made, not by when it is saved", () => {
     await vi.waitFor(() => expect(undone).toEqual(["A to Later"]));
   });
 
+  it("a toast's button takes back its own change when a selection with that Item is still being saved, which is told after", async () => {
+    await change("A Urgent", { id: "a", priority: "URGENT" }).answer();
+    await settled();
+    const steps: Array<ReturnType<typeof send>> = [];
+    const bulk = (async () => { for (const id of ["a", "b"]) { const s = send({ id, priority: "LOW" }); steps.push(s); await s.done; } say("Low on 2 Items"); })();
+    button();
+    steps[0]!.answer();
+    await settled();
+    steps[1]!.answer();
+    await bulk;
+    await vi.waitFor(() => expect(undone).toEqual(["A Urgent"]));
+    expect(history()).toEqual(["Low on 2 Items"]);
+    useFeedback.getState().dismiss();
+    expect(toast()).toBe("Low on 2 Items");
+  });
+
+  it("doesn't offer a late change again while that is being undone", async () => {
+    const late = change("Late");
+    say("Archived B");
+    await late.answer();
+    await settled();
+    await undo();
+    const slow = deferred();
+    useFeedback.setState({ stack: useFeedback.getState().stack.map((e) => Object.assign(e, { restore: () => slow.promise })) });
+    const undoing = undo();
+    useFeedback.getState().dismiss();
+    expect(toast()).toBeUndefined();
+    slow.resolve();
+    await undoing;
+    expect(history()).toEqual([]);
+  });
+
   it("Retry Undo is for the Undo that failed, also with a newer change to that Item on its way", async () => {
     let refused = true;
     notify({ message: "First", restore: () => { if (refused) throw new ApiError(403, "Viewers can't move Items"); undone.push("First"); } });

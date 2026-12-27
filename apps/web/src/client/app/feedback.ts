@@ -88,15 +88,14 @@ export const useFeedback = create<FeedbackStore>()((set, get) => ({
     if (change && change.scope !== get().scope) return set(waiting || offers(get().toast) ? { later: { ...toast, undo: undefined } } : { toast: { ...toast, undo: undefined } });
     const entry: UndoEntry = { message: t.history ?? t.message, restore, at: change?.at ?? changes.now(), item: change?.requests === 1 ? change.item : undefined };
     const stack = [entry, ...get().stack].sort((a, b) => b.at - a.at).slice(0, UNDO_DEPTH);
-    // Undo waited for this one and takes it back now
-    if (change && change === awaited) return set({ stack });
     // Behind ten newer ones it has no place left
     const shown = stack.includes(entry) ? { ...toast, undo: () => get().undo(entry), entry } : { ...toast, undo: undefined };
-    set(waiting || (stack[0] !== entry && offers(get().toast)) ? { stack, later: shown } : { stack, toast: shown });
+    set(waiting || (stack[0] !== entry && offers(get().toast)) ? { stack, later: change && change === awaited ? (get().later ?? shown) : shown } : { stack, toast: shown });
   },
   dismiss: () => {
-    const { later, stack } = get();
-    set({ toast: later && (!later.entry || stack.includes(later.entry)) ? later : null, later: null });
+    // Undone meanwhile, or being undone: nothing left to tell
+    const { later, stack, undoing } = get();
+    set({ toast: later && (!later.entry || (stack.includes(later.entry) && later.entry !== undoing)) ? later : null, later: null });
   },
   dismissTagged: (tag) => {
     if (get().toast?.tag === tag) get().dismiss();
@@ -131,7 +130,7 @@ export const useFeedback = create<FeedbackStore>()((set, get) => ({
       // Another screen by now, or refused (its reason is showing): an older change isn't what Undo was for
       if (!here() || (last && !busy() && !last.saved)) return void (ours() && get().dismiss());
       if (busy()) return void (ours() && set({ toast: { key: ++seq, message: `Your last ${get().undoing ? "Undo" : "change"} is still being saved. Try Undo again in a moment.`, icon: "circle-alert" } }));
-      if (last) entry = get().stack.find((e) => (offered ? e.at === last.at : e.at <= upTo)) ?? entry;
+      if (last) entry = get().stack.find((e) => (offered ? e.at === last.at && e.item === offered.item : e.at <= upTo)) ?? entry;
       if (!entry && ours()) get().dismiss();
     }
     if (!entry) return;
