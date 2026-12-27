@@ -40,7 +40,7 @@
       "minimum": 0,
       "maximum": 9007199254740991,
       "examples": [
-        0
+        1
       ]
     },
     "scope": {
@@ -359,7 +359,7 @@
           ]
         },
         "fields": {
-          "description": "Your own values, by name. Todoi keeps them as they are",
+          "description": "Your own values, by name. Todoi keeps them as they are. author and author-agent say who made the Item",
           "type": [
             "object",
             "null"
@@ -373,6 +373,34 @@
           "examples": [
             {
               "sprint": "12"
+            },
+            {
+              "author": "Robin with Claude Opus 5.6",
+              "author-agent": "Scout"
+            }
+          ]
+        },
+        "creator": {
+          "description": "Who made it, in detail, beside the same credit in fields. Since 1.1",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Creator"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "examples": [
+            {
+              "person": "Robin",
+              "agent": {
+                "name": "Scout"
+              },
+              "ai": {
+                "provider": "Claude",
+                "model": "Opus",
+                "version": "5.6"
+              }
             }
           ]
         },
@@ -572,6 +600,137 @@
       "required": [
         "url"
       ],
+      "additionalProperties": false
+    },
+    "Creator": {
+      "description": "Who made an Item, in detail. fields.author says the same in words",
+      "type": "object",
+      "properties": {
+        "person": {
+          "description": "The person, by name or handle. Leave it out when an agent worked alone",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80,
+          "examples": [
+            "Robin"
+          ]
+        },
+        "agent": {
+          "description": "The agent, with who answers for it. Its name alone is read too",
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/Agent"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "examples": [
+            {
+              "name": "Scout",
+              "for": "@martin"
+            },
+            "Scout"
+          ]
+        },
+        "ai": {
+          "description": "The AI, in its parts",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ai"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "examples": [
+            {
+              "provider": "Claude",
+              "model": "Opus",
+              "version": "5.6"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Agent": {
+      "description": "The agent that made an Item, or helped a person make it",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Its name, without the word agent",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "examples": [
+            "Scout"
+          ]
+        },
+        "for": {
+          "description": "Who answers for it: a person as @name",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "@martin"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "Ai": {
+      "description": "The AI behind an Item, in the parts that are known. Leave out what isn't",
+      "type": "object",
+      "properties": {
+        "provider": {
+          "description": "The name readers see",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80,
+          "examples": [
+            "Claude",
+            "GPT"
+          ]
+        },
+        "model": {
+          "description": "The model's name, without its version",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80,
+          "examples": [
+            "Opus"
+          ]
+        },
+        "version": {
+          "description": "Its version, as text: \"5.10\" is not 5.1",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80,
+          "examples": [
+            "5.6"
+          ]
+        }
+      },
       "additionalProperties": false
     },
     "Subitem": {
@@ -776,7 +935,7 @@
           ]
         },
         "fields": {
-          "description": "Your own values, by name. Todoi keeps them as they are",
+          "description": "Your own values, by name. Todoi keeps them as they are. author and author-agent say who made the Item",
           "type": [
             "object",
             "null"
@@ -790,6 +949,34 @@
           "examples": [
             {
               "sprint": "12"
+            },
+            {
+              "author": "Robin with Claude Opus 5.6",
+              "author-agent": "Scout"
+            }
+          ]
+        },
+        "creator": {
+          "description": "Who made it, in detail, beside the same credit in fields. Since 1.1",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Creator"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "examples": [
+            {
+              "person": "Robin",
+              "agent": {
+                "name": "Scout"
+              },
+              "ai": {
+                "provider": "Claude",
+                "model": "Opus",
+                "version": "5.6"
+              }
             }
           ]
         }

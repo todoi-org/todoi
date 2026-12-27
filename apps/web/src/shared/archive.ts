@@ -58,8 +58,19 @@ const itemRecord = z.object({
   unread: z.boolean(),
   position: z.number().int(),
   createdBy: id.nullable(),
-  /** Absent in exports made before the field existed */
-  creator: z.object({ userId: id.optional(), name: z.string().optional(), agent: z.string().optional(), edit: z.object({ by: id, at: when }).optional() }).nullable().optional(),
+  /** Absent in exports made before the field existed; `model`, `for` and `ai` since a backup keeps them */
+  creator: z
+    .object({
+      userId: id.optional(),
+      name: z.string().optional(),
+      agent: z.string().optional(),
+      model: z.string().optional(),
+      for: z.array(z.union([z.object({ agent: z.string(), model: z.string().optional() }), z.object({ userId: id }), z.object({ name: z.string() })])).optional(),
+      ai: z.object({ provider: z.string().optional(), model: z.string().optional(), version: z.string().optional() }).optional(),
+      edit: z.object({ by: id, at: when }).optional(),
+    })
+    .nullable()
+    .optional(),
   externalId: z.string().nullable(),
   syncExtra: z.record(z.string(), z.unknown()).nullable(),
   archivedAt: when.nullable(),

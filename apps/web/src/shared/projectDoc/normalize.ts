@@ -1,5 +1,6 @@
 // Project documents in one comparable form: ids on every List and Item, labels and assignees in one order.
 import { newEmbridgeId } from "../embridge";
+import { canonicalCredit } from "./credit";
 import { canonicalAttachment, docSubitem, type DocSubitem, type ProjectDoc } from "./model";
 
 /** Every item and list gets an id (the file's own, or a fresh one); repeats become fresh ids too. */
@@ -20,8 +21,8 @@ export function withIds(doc: ProjectDoc, newId: () => string = newEmbridgeId): P
 }
 
 const byText = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base" }) || (a < b ? -1 : a > b ? 1 : 0);
-const sortSets = <T extends DocSubitem>(it: T): T => ({ ...docSubitem(it.title), ...it, labels: [...it.labels].sort(byText), assignees: [...it.assignees].sort(byText), attachments: it.attachments.map(canonicalAttachment) });
-/** Labels and assignees are sets: one order everywhere, so a reordered tags line is no change. Attachments take their one form. */
+const sortSets = <T extends DocSubitem>(it: T): T => canonicalCredit({ ...docSubitem(it.title), ...it, labels: [...it.labels].sort(byText), assignees: [...it.assignees].sort(byText), attachments: it.attachments.map(canonicalAttachment) });
+/** Labels and assignees are sets: one order everywhere, so a reordered tags line is no change. Attachments and credits take their one form. */
 export const canonicalDoc = (d: ProjectDoc): ProjectDoc => ({ ...d, lists: d.lists.map((l) => ({ ...l, items: l.items.map((it) => ({ ...sortSets(it), subitems: it.subitems.map(sortSets) })) })) });
 
 /** JSON with object keys sorted, so documents built by different codecs compare by content. */

@@ -9,6 +9,7 @@ import { canonicalFields, canonicalKey, documentExtras, repairDuplicateIds, spli
 import { parseDeclared } from "../embridge/versions";
 import { writeEmbridge, type WritableItem } from "../embridge/write";
 import { byKey } from "./file";
+import { checkCredit } from "./credit";
 import { authorHandle, canonicalAttachment, cut, docItem, priorityOfWord, statusOfWord, tidyItem, type DocAttachment, type DocComment, type DocItem, type DocParse, type DocSubitem, type ProjectDoc } from "./model";
 
 /** What an Embridge file calls a list that has no heading. */
@@ -151,7 +152,8 @@ export function fromEmbridge(source: string | EmbridgeDocument, opts: FromEmbrid
   }
   // Once every Item has its subitems and attachments: what every reader does (tidyItem).
   const warn = (w: string) => void warnings.push(w);
-  doc.lists = doc.lists.map((l) => ({ ...l, items: l.items.map((it) => ({ ...tidyItem(it, warn), subitems: it.subitems.map((sub) => tidyItem(sub, warn)) })) }));
+  const tidy = <T extends DocSubitem>(it: T): T => checkCredit(tidyItem(it, warn), warn);
+  doc.lists = doc.lists.map((l) => ({ ...l, items: l.items.map((it) => ({ ...tidy(it), subitems: it.subitems.map(tidy) })) }));
   return { doc, warnings };
 }
 

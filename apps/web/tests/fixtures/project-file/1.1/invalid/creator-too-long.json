@@ -1,0 +1,35 @@
+{
+  "format": "todoi.project",
+  "version": 1,
+  "title": "Who made what",
+  "minor": 1,
+  "lists": [
+    {
+      "name": "To-do",
+      "items": [
+        {
+          "title": "Long names",
+          "creator": {
+            "person": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "agent": {
+              "name": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+            },
+            "ai": {
+              "model": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+            }
+          }
+        },
+        {
+          "title": "A long AI",
+          "creator": {
+            "person": "Robin",
+            "ai": {
+              "provider": "pppppppppppppppppppppppppppppppppppppppppppppppppp",
+              "model": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": false,
+  "newer": true,
+  "warnings": [
+    "This file was made by a newer todoi (1.99). Left out: “effort” (lists[0].items[0].creator.ai “Later details”)",
+    "This file was made by a newer todoi (1.99). Left out: “runs” (lists[0].items[0].creator “Later details”)"
+  ],
+  "read": {
+    "title": "Who made what",
+    "uuid": null,
+    "lists": [
+      {
+        "id": null,
+        "name": "To-do",
+        "items": [
+          {
+            "id": null,
+            "key": null,
+            "title": "Later details",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author": "Robin with Claude Opus 5.6"
+            },
+            "subitems": [],
+            "creator": {
+              "person": "Robin",
+              "ai": {
+                "provider": "Claude",
+                "model": "Opus",
+                "version": "5.6"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 // JSON codec: the project file (./file.ts) as strict JSON, two-space indented with a final newline. Before the
 // shape is checked, the text is: free of Git conflict markers, valid JSON, without a property name twice in one
 // object (what a hand-resolved merge leaves) and nested no deeper than any project file needs (./strict.ts).
-import { capProblems, docToFile, fileToDoc, newerFileVersion, placeText, ProjectFileError } from "./file";
+import { capProblems, docToFile, fileToDoc, newerFileVersion, placeText, ProjectFileError, type WriteFileOptions } from "./file";
 import type { DocParse, ProjectDoc } from "./model";
 import { checkedSource, scanJson, tooDeepProblem } from "./strict";
 
@@ -19,4 +19,4 @@ export function fromJson(text: string): DocParse {
   return fileToDoc(data);
 }
 
-export const toJson = (doc: ProjectDoc): string => `${JSON.stringify(docToFile(doc), null, 2)}\n`;
+export const toJson = (doc: ProjectDoc, opts?: WriteFileOptions): string => `${JSON.stringify(docToFile(doc, opts), null, 2)}\n`;

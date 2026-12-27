@@ -332,7 +332,7 @@ describe("the published JSON Schema", () => {
   });
   it("is readable: shared shapes under $defs, and every property says what it is, with an example", () => {
     const schema = projectFileJsonSchema();
-    expect(Object.keys(schema.$defs).sort()).toEqual(["Attachment", "Comment", "Item", "List", "Subitem"]);
+    expect(Object.keys(schema.$defs).sort()).toEqual(["Agent", "Ai", "Attachment", "Comment", "Creator", "Item", "List", "Subitem"]);
     const props = [schema.properties, ...Object.values(schema.$defs).map((d) => (d as { properties: Record<string, unknown> }).properties)].flatMap((p) => Object.entries(p));
     for (const [name, p] of props) expect(p, name).toMatchObject({ description: expect.any(String), examples: expect.any(Array) });
     expect(schema.properties.version).toMatchObject({ type: "integer", const: 1 });

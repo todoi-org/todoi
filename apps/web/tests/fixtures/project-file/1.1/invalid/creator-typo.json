@@ -1,0 +1,26 @@
+{
+  "format": "todoi.project",
+  "version": 1,
+  "title": "Who made what",
+  "minor": 1,
+  "lists": [
+    {
+      "name": "To-do",
+      "items": [
+        {
+          "title": "Other words",
+          "creator": {
+            "persn": "Robin",
+            "agent": {
+              "name": "Scout",
+              "fro": "@martin"
+            },
+            "ai": {
+              "vendor": "Claude"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

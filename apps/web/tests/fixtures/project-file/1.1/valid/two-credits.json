@@ -1,0 +1,40 @@
+{
+  "format": "todoi.project",
+  "version": 1,
+  "title": "Who made what",
+  "minor": 1,
+  "lists": [
+    {
+      "name": "To-do",
+      "items": [
+        {
+          "title": "Two versions",
+          "fields": {
+            "author": "Robin with Claude Opus 5.6",
+            "author-agent": "Scout"
+          },
+          "creator": {
+            "person": "Robin",
+            "agent": {
+              "name": "Scout"
+            },
+            "ai": {
+              "provider": "Claude",
+              "model": "Opus",
+              "version": "5.5"
+            }
+          }
+        },
+        {
+          "title": "Two people",
+          "fields": {
+            "author": "Robin"
+          },
+          "creator": {
+            "person": "Martin"
+          }
+        }
+      ]
+    }
+  ]
+}

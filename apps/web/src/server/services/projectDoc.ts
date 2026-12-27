@@ -6,12 +6,12 @@ import { createHash } from "node:crypto";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
-import { authorIn, readAuthor } from "../../shared/creator";
 import { LABEL_COLORS } from "../../shared/enums";
 import { importedCommentBody } from "../../shared/import";
 import { isClosedStatus, newListRole, statusForDone } from "../../shared/item-status";
 import { statusChange } from "../../shared/completion";
 import { itemKey } from "../../shared/projectLinks";
+import { creditOf, storedCredit, whoOf, withCredit } from "../../shared/projectDoc/credit";
 import { canonicalAttachment, commentTimeOf, authorHandle, docSubitem, storedComments, type DocAttachment, type DocComment, type DocItem, type DocSubitem, type ProjectDoc } from "../../shared/projectDoc/model";
 import { canonicalDoc } from "../../shared/projectDoc/normalize";
 import type { Tx } from "../db";
@@ -143,7 +143,7 @@ export async function readProjectFile(tx: Tx, projectId: string, { attachmentLin
       description: r.description?.trim() ? r.description : null,
       comments: commentsByItem.get(r.id) ?? [],
       attachments: [...(extra.attachments ?? []), ...(filesByItem.get(r.id) ?? [])],
-      fields: extra.fields ?? {},
+      ...storedCredit(extra.fields ?? {}, r.creator?.ai),
     });
   };
   const children = new Map<string, Item[]>();
@@ -170,17 +170,18 @@ export async function writeProjectDoc(tx: Tx, project: Pick<Project, "id" | "gro
   const write = async (d: DocSubitem, listId: string, role: ReturnType<typeof newListRole>["statusRole"], parentItemId: string | null, position: number): Promise<string> => {
     const id = nanoid();
     const unknown = d.assignees.filter((a) => !people.byName.has(nameKey(a)));
-    const syncExtra: ItemSyncExtra = { ...(Object.keys(d.fields).length ? { fields: d.fields } : {}), ...(unknown.length ? { assignees: unknown } : {}), ...(d.attachments.length ? { attachments: d.attachments } : {}) };
+    // Who made it, in the two fields every format carries; the AI's details have their own place (items.creator).
+    const { credit, rest } = creditOf(d);
+    const { fields } = withCredit(credit, rest);
+    const syncExtra: ItemSyncExtra = { ...(Object.keys(fields).length ? { fields } : {}), ...(unknown.length ? { assignees: unknown } : {}), ...(d.attachments.length ? { attachments: d.attachments } : {}) };
     // An Item takes its List's Status role, except a closed one (Done, Canceled): an unticked "[ ]" in the file stays
     // open. A done one remembers that role, so unticking it puts it where an open one would be.
     const open = isClosedStatus(role) ? null : role;
     const state = statusChange({ status: open, done: false, priorStatus: null }, statusForDone(d.done, d.status) ?? open);
-    // Who the file says created it (its `author`).
-    const author = authorIn(d.fields);
     await tx.insert(items).values({
       id, projectId: project.id, listId, parentItemId, title: d.title, description: d.description, ...state, priority: d.priority,
       startDate: d.start, dueDate: d.due, dueTime: d.due ? d.dueTime : null, position, keyNumber: keyNumber++, externalId: d.id,
-      syncExtra: Object.keys(syncExtra).length ? syncExtra : null, createdBy: actorId, creator: author ? readAuthor(author, (name) => people.byName.get(nameKey(name))) : null,
+      syncExtra: Object.keys(syncExtra).length ? syncExtra : null, createdBy: actorId, creator: whoOf(credit, (name) => people.byName.get(nameKey(name))),
     });
     const labelIds = new Set<string>();
     for (const name of d.labels) {

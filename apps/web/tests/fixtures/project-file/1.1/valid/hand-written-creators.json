@@ -1,0 +1,96 @@
+{
+  "format": "todoi.project",
+  "version": 1,
+  "title": "Who made what",
+  "lists": [
+    {
+      "name": "To-do",
+      "items": [
+        {
+          "title": "The phrase alone",
+          "fields": {
+            "author": "Robin with Claude Opus 5.6"
+          }
+        },
+        {
+          "title": "The phrase and fields",
+          "fields": {
+            "author": "Robin with Claude Opus 5.6",
+            "author-agent": "Scout",
+            "author-provider": "Claude",
+            "author-model": "Opus",
+            "author-version": "5.6"
+          }
+        },
+        {
+          "title": "Details",
+          "fields": {
+            "author": "Robin with Claude Opus 5.6",
+            "author-agent": "Scout"
+          },
+          "creator": {
+            "person": "Robin",
+            "agent": {
+              "name": "Scout",
+              "for": null
+            },
+            "ai": {
+              "provider": "Claude",
+              "model": "Opus",
+              "version": "5.6"
+            }
+          }
+        },
+        {
+          "title": "Details alone, the agent by name",
+          "creator": {
+            "person": "Robin",
+            "agent": "Scout",
+            "ai": {
+              "provider": "Claude"
+            }
+          }
+        },
+        {
+          "title": "An AI in part",
+          "creator": {
+            "ai": {
+              "provider": "GPT",
+              "model": null,
+              "version": "6"
+            }
+          }
+        },
+        {
+          "title": "Nothing said",
+          "creator": null,
+          "subitems": [
+            {
+              "title": "A Subitem's own",
+              "creator": {
+                "person": "Martin"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Nothing in it",
+          "creator": {}
+        },
+        {
+          "title": "An agent beside nobody",
+          "fields": {
+            "author-agent": "Scout"
+          }
+        },
+        {
+          "title": "Someone's own fields",
+          "fields": {
+            "author": "Robin",
+            "author-version": "2"
+          }
+        }
+      ]
+    }
+  ]
+}

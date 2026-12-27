@@ -1,0 +1,391 @@
+{
+  "schema": true,
+  "newer": false,
+  "warnings": [],
+  "read": {
+    "title": "Who made what",
+    "uuid": "5b0c5a1e-3c0f-4d0b-9a63-0d2a5b8f7e11",
+    "scope": "project",
+    "schema": "https://todoi.org/schema/project-v1.json",
+    "lists": [
+      {
+        "id": "seven01",
+        "name": "Seven credits",
+        "items": [
+          {
+            "id": "coffee1",
+            "key": null,
+            "title": "Buy coffee",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {},
+            "subitems": []
+          },
+          {
+            "id": "account",
+            "key": null,
+            "title": "Call the accountant",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author": "Robin"
+            },
+            "subitems": []
+          },
+          {
+            "id": "landing",
+            "key": null,
+            "title": "Review the landing page",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author": "Robin with Claude Opus 5.6"
+            },
+            "subitems": [],
+            "creator": {
+              "person": "Robin",
+              "ai": {
+                "provider": "Claude",
+                "model": "Opus",
+                "version": "5.6"
+              }
+            }
+          },
+          {
+            "id": "release",
+            "key": null,
+            "title": "Draft the release notes",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author": "Robin with Claude Opus 5.6",
+              "author-agent": "Scout"
+            },
+            "subitems": [],
+            "creator": {
+              "person": "Robin",
+              "agent": {
+                "name": "Scout"
+              },
+              "ai": {
+                "provider": "Claude",
+                "model": "Opus",
+                "version": "5.6"
+              }
+            }
+          },
+          {
+            "id": "billing",
+            "key": null,
+            "title": "Investigate the billing issue",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author": "Robin with Claude Opus 5.6",
+              "author-agent": "Scout for @martin"
+            },
+            "subitems": [],
+            "creator": {
+              "person": "Robin",
+              "agent": {
+                "name": "Scout",
+                "for": "@martin"
+              },
+              "ai": {
+                "provider": "Claude",
+                "model": "Opus",
+                "version": "5.6"
+              }
+            }
+          },
+          {
+            "id": "infra01",
+            "key": null,
+            "title": "Review the infrastructure",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author": "Robin with Claude Opus 5.6",
+              "author-agent": "Scout for agent Hermes for @martin"
+            },
+            "subitems": []
+          },
+          {
+            "id": "backup1",
+            "key": null,
+            "title": "Check the nightly backup",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author": "agent Scout using Claude Opus 5.6 for @robin"
+            },
+            "subitems": [],
+            "creator": {
+              "agent": {
+                "name": "Scout",
+                "for": "@robin"
+              },
+              "ai": {
+                "provider": "Claude",
+                "model": "Opus",
+                "version": "5.6"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "more001",
+        "name": "More credits",
+        "items": [
+          {
+            "id": "parent1",
+            "key": null,
+            "title": "Plan the launch",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author": "Robin"
+            },
+            "subitems": [
+              {
+                "id": "child01",
+                "key": null,
+                "title": "Write the announcement",
+                "done": false,
+                "status": null,
+                "priority": null,
+                "start": null,
+                "due": null,
+                "dueTime": null,
+                "labels": [],
+                "assignees": [],
+                "description": null,
+                "comments": [],
+                "attachments": [],
+                "fields": {
+                  "author": "Robin with Claude Opus 5.6",
+                  "author-agent": "Scout"
+                },
+                "creator": {
+                  "person": "Robin",
+                  "agent": {
+                    "name": "Scout"
+                  },
+                  "ai": {
+                    "provider": "Claude",
+                    "model": "Opus",
+                    "version": "5.6"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "unknown",
+            "key": null,
+            "title": "Ask the printer for a quote",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author": "Zoe Quill"
+            },
+            "subitems": []
+          },
+          {
+            "id": "collide",
+            "key": null,
+            "title": "Renew the style guide",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author": "Robin",
+              "author-version": "2",
+              "sprint": "12"
+            },
+            "subitems": []
+          },
+          {
+            "id": "multi01",
+            "key": null,
+            "title": "Compare the new models",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author": "Robin with GPT-6 Luna"
+            },
+            "subitems": [],
+            "creator": {
+              "person": "Robin",
+              "ai": {
+                "provider": "GPT",
+                "model": "Luna",
+                "version": "6"
+              }
+            }
+          },
+          {
+            "id": "version",
+            "key": null,
+            "title": "Test the long-context model",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author": "Robin with Claude Opus 5.10"
+            },
+            "subitems": [],
+            "creator": {
+              "person": "Robin",
+              "ai": {
+                "provider": "Claude",
+                "model": "Opus",
+                "version": "5.10"
+              }
+            }
+          },
+          {
+            "id": "comma01",
+            "key": null,
+            "title": "Translate the emails",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author": "Robin with Claude Opus 5.6",
+              "author-agent": "Scout, Jr. for @martin"
+            },
+            "subitems": [],
+            "creator": {
+              "person": "Robin",
+              "agent": {
+                "name": "Scout, Jr.",
+                "for": "@martin"
+              },
+              "ai": {
+                "provider": "Claude",
+                "model": "Opus",
+                "version": "5.6"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

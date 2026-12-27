@@ -7,17 +7,21 @@ import { z } from "zod";
 import { basePathOf } from "../basePath";
 import { ITEM_PRIORITIES } from "../enums";
 import { ITEM_STATUSES, isClosedStatus, statusForDone } from "../item-status";
+import { CREATOR_NAME } from "../creator";
 import { LIMITS } from "../limits";
-import { canonicalAttachment, commentTimeForJson, docItem, docProblems, docSubitem, FILE_SCOPES, MAX_ADDRESS_LENGTH, MAX_ID_LENGTH, printable, priorityOfWord, statusOfWord, tidyItem, TIME_OF_DAY, type DocItem, type DocParse, type DocSubitem, type ProjectDoc, type ProjectFileInfo } from "./model";
+import { AI_FIELDS, checkCredit, creditOf, fileCreator } from "./credit";
+import { canonicalAttachment, commentTimeForJson, docItem, docProblems, docSubitem, FILE_SCOPES, MAX_ADDRESS_LENGTH, MAX_ID_LENGTH, printable, priorityOfWord, statusOfWord, tidyItem, TIME_OF_DAY, type DocCreator, type DocItem, type DocParse, type DocSubitem, type ProjectDoc, type ProjectFileInfo } from "./model";
 
 export const PROJECT_FILE_FORMAT = "todoi.project";
 /** The major version: a file with a higher one is refused ("made by a newer todoi"). */
 export const PROJECT_FILE_VERSION = 1;
 /**
  * Additions inside version 1 (new optional properties or words), each raising it by one. A file with a higher minor
- * is read for a preview with what this todoi doesn't know left out, and tools that rewrite the file pause on it.
+ * is read for a preview with what this todoi doesn't know left out, and tools that rewrite the file pause on it. So a
+ * file says the lowest minor that has everything in it (docToFile): 1 only with an Item's `creator`, else 0, which
+ * every reader of version 1 takes whole.
  */
-export const PROJECT_FILE_MINOR = 0;
+export const PROJECT_FILE_MINOR = 1;
 /** Where every deployment serves the JSON Schema (public/schema/, generated from this file by its test). */
 export const PROJECT_FILE_SCHEMA_PATH = "/schema/project-v1.json";
 
@@ -76,6 +80,30 @@ const fileAttachment = z
   })
   .strict()
   .meta({ id: "Attachment", description: "A file or link attached to an Item" });
+const NAME_RULES = { maxLength: CREATOR_NAME };
+const fileAgent = z
+  .object({
+    name: about(text.min(1), "Its name, without the word agent", ["Scout"], NAME_RULES),
+    for: about(text.nullish(), "Who answers for it: a person as @name", ["@martin"]),
+  })
+  .strict()
+  .meta({ id: "Agent", description: "The agent that made an Item, or helped a person make it" });
+const fileAi = z
+  .object({
+    provider: about(text.nullish(), "The name readers see", ["Claude", "GPT"], NAME_RULES),
+    model: about(text.nullish(), "The model's name, without its version", ["Opus"], NAME_RULES),
+    version: about(text.nullish(), 'Its version, as text: "5.10" is not 5.1', ["5.6"], NAME_RULES),
+  })
+  .strict()
+  .meta({ id: "Ai", description: "The AI behind an Item, in the parts that are known. Leave out what isn't" });
+const fileCredit = z
+  .object({
+    person: about(text.nullish(), "The person, by name or handle. Leave it out when an agent worked alone", ["Robin"], NAME_RULES),
+    agent: about(z.union([text, fileAgent]).nullish(), "The agent, with who answers for it. Its name alone is read too", [{ name: "Scout", for: "@martin" }, "Scout"]),
+    ai: about(fileAi.nullish(), "The AI, in its parts", [{ provider: "Claude", model: "Opus", version: "5.6" }]),
+  })
+  .strict()
+  .meta({ id: "Creator", description: "Who made an Item, in detail. fields.author says the same in words" });
 const itemFields = {
   id: about(text.min(1).nullish(), "Stable within the file: tools add one when they first write the Item, and match on it", ["k3f9q2a"], ID_RULES),
   key: about(text.nullish(), "The Item's key as Todoi shows it. Todoi writes it; changing it in the file changes nothing in Todoi", ["WEB-12"], { maxLength: MAX_ID_LENGTH }),
@@ -91,7 +119,8 @@ const itemFields = {
   description: about(text.nullish(), "Notes, in Markdown", ["Use the **new** photos from the shoot."], { maxLength: LIMITS.description }),
   comments: about(z.array(fileComment).nullish(), "Comments, oldest first, each followed by its replies", [[{ author: "sam", at: "2026-09-20T14:30:00Z", text: "Looks good" }]]),
   attachments: about(z.array(fileAttachment).nullish(), "Files and links. Use name for the display label. Set cover only when requested. Omit image and cover for documents.", [[{ name: "Map", url: "todo/files/map.v2.final.PNG", image: true, cover: true }]]),
-  fields: about(z.record(text, text).nullish(), "Your own values, by name. Todoi keeps them as they are", [{ sprint: "12" }]),
+  fields: about(z.record(text, text).nullish(), "Your own values, by name. Todoi keeps them as they are. author and author-agent say who made the Item", [{ sprint: "12" }, { author: "Robin with Claude Opus 5.6", "author-agent": "Scout" }]),
+  creator: about(fileCredit.nullish(), "Who made it, in detail, beside the same credit in fields. Since 1.1", [{ person: "Robin", agent: { name: "Scout" }, ai: { provider: "Claude", model: "Opus", version: "5.6" } }]),
 };
 const fileSubitem = z.object(itemFields).strict().meta({ id: "Subitem", description: "A subitem. Todoi has two levels, Items and subitems, so a subitem has no subitems" });
 const fileItem = z
@@ -210,13 +239,14 @@ export function placeText(data: unknown, path: ReadonlyArray<PropertyKey>): stri
   if (owner === "comments" && title) return `a Comment on “${title}”`;
   if (owner === "attachments" && title) return `an attachment of “${title}”`;
   if (owner === "fields" && title) return `the fields of “${title}”`;
+  if (path.includes("creator") && title) return `the creator of “${title}”`;
   return `${pathText(path)}${title ? ` (“${title}”)` : ""}`;
 }
 
 /** The properties an object at `path` may have, by what the path ends in (lists[0].items[2] → an Item's). */
 function knownAt(path: ReadonlyArray<PropertyKey>): readonly string[] {
   const owner = path.findLast((p) => typeof p === "string");
-  const shapes: Record<string, z.ZodObject> = { lists: fileList, items: fileItem, subitems: fileSubitem, comments: fileComment, attachments: fileAttachment };
+  const shapes: Record<string, z.ZodObject> = { lists: fileList, items: fileItem, subitems: fileSubitem, comments: fileComment, attachments: fileAttachment, creator: fileCredit, agent: fileAgent, ai: fileAi };
   return Object.keys((owner ? shapes[owner as string] : undefined)?.shape ?? projectFileSchema.shape);
 }
 
@@ -267,6 +297,17 @@ function suggestion(data: unknown, path: ReadonlyArray<PropertyKey>, name: strin
   return meant && !(here && typeof here === "object" && Object.hasOwn(here, meant)) ? meant : null;
 }
 
+/**
+ * What is wrong inside a property that may be written two ways (an agent's name, or an object with it): the problem of
+ * the way it was written in. zod gives both ways' problems as one.
+ */
+const settled = (issue: z.core.$ZodIssue): z.core.$ZodIssue => {
+  if (issue.code !== "invalid_union") return issue;
+  const inner = issue.errors.flat().find((i) => i.path.length);
+  return inner ? ({ ...inner, path: [...issue.path, ...inner.path] } as z.core.$ZodIssue) : issue;
+};
+const issuesOf = (e: z.ZodError): z.core.$ZodIssue[] => e.issues.map(settled);
+
 function explain(issue: z.core.$ZodIssue, data: unknown): string {
   const at = pathText(issue.path);
   const itemPath = issue.code === "unrecognized_keys" ? issue.path : issue.path.slice(0, -1);
@@ -289,7 +330,8 @@ function explain(issue: z.core.$ZodIssue, data: unknown): string {
   }
   if (issue.code === "too_small" && issue.origin === "string" && Number(issue.minimum) === 1) return `${where}: “${String(issue.path.at(-1))}” is empty`.replace(/: “(\d+)” is empty$/, ": is empty");
   if (issue.code === "invalid_type" && issue.expected === "boolean") return `${where}: must be true or false`;
-  if (issue.code === "invalid_type" && issue.expected === "string") return `${where}: must be text`;
+  if (issue.code === "invalid_union") return `${where}: must be the agent's name, or an object with it ({ "name": "Scout" })`;
+  if (issue.code === "invalid_type" && issue.expected === "string") return `${where}: must be text${issue.path.includes("creator") && typeof valueAt(data, issue.path) === "number" ? ", in quotes" : ""}`;
   if (issue.code === "invalid_type" && issue.expected === "array") return `${where}: must be a list ([…])`;
   if (issue.code === "invalid_type" && (issue.expected === "object" || issue.expected === "record")) return `${where}: must be an object ({…})`;
   if (issue.code === "invalid_value" && issue.path.at(-1) === "format") return `format: must be "${PROJECT_FILE_FORMAT}"`;
@@ -407,7 +449,7 @@ export function fileToDoc(data: unknown): DocParse {
   // A newer minor may add properties: leave out what this todoi doesn't know (and say so), then read the rest strictly.
   let dropped: Array<{ path: ReadonlyArray<PropertyKey>; keys: string[] }> = [];
   if (!parsed.success && header.newer) {
-    dropped = parsed.error.issues.flatMap((i) => (i.code === "unrecognized_keys" && !nestsSubitems(i.path, i.keys) ? [{ path: i.path, keys: i.keys }] : []));
+    dropped = issuesOf(parsed.error).flatMap((i) => (i.code === "unrecognized_keys" && !nestsSubitems(i.path, i.keys) ? [{ path: i.path, keys: i.keys }] : []));
     if (dropped.length) {
       warnings.push(...leftOut(dropped, data, versionText(header.version, header.minor)));
       parsed = projectFileSchema.safeParse(withoutKeys(data, dropped));
@@ -416,12 +458,13 @@ export function fileToDoc(data: unknown): DocParse {
   if (!parsed.success) {
     // A missing property that an unknown one next to it was probably meant to be ("title" on a List, "name" missing) is said once:
     // as the unknown one's typo. In a newer file the unknown one was left out, so its hint goes with the missing one.
-    const unknown = [...parsed.error.issues.flatMap((i) => (i.code === "unrecognized_keys" ? [{ path: i.path, keys: i.keys }] : [])), ...dropped];
+    const found = issuesOf(parsed.error);
+    const unknown = [...found.flatMap((i) => (i.code === "unrecognized_keys" ? [{ path: i.path, keys: i.keys }] : [])), ...dropped];
     const meantBy = new Map<string, string>(unknown.flatMap(({ path, keys }) => keys.map((k): [string, string] => [`${pathText(path)}|${suggestion(data, path, k)}`, k])));
     const missing = (i: z.core.$ZodIssue) => (i.code === "invalid_type" && valueAt(data, i.path) === undefined ? `${pathText(i.path.slice(0, -1))}|${String(i.path.at(-1))}` : null);
     // A value of the wrong type is said to be that, once: not also too short ("status": [] is not text, not an empty list).
-    const wrongType = new Set(parsed.error.issues.filter((i) => i.code === "invalid_type").map((i) => pathText(i.path)));
-    const issues = parsed.error.issues.filter((i) => !(header.newer ? false : meantBy.has(missing(i) ?? ""))).filter((i) => i.code === "invalid_type" || !wrongType.has(pathText(i.path)));
+    const wrongType = new Set(found.filter((i) => i.code === "invalid_type").map((i) => pathText(i.path)));
+    const issues = found.filter((i) => !(header.newer ? false : meantBy.has(missing(i) ?? ""))).filter((i) => i.code === "invalid_type" || !wrongType.has(pathText(i.path)));
     throw new ProjectFileError(
       capProblems([
         ...new Set(
@@ -460,6 +503,7 @@ export function fileToDoc(data: unknown): DocParse {
         warnings.push(`“${title}”: Todoi doesn't know the ${what} “${value}”, so it's kept under fields`);
       }
     };
+    const creator = creditFrom(src.creator);
     const status = src.status ? statusOfWord(src.status) : null;
     if (src.status && !status) unknown(src.status, "status", "status");
     const priority = src.priority ? priorityOfWord(src.priority) : null;
@@ -472,7 +516,7 @@ export function fileToDoc(data: unknown): DocParse {
     const start = src.start && src.due && src.start > src.due ? null : (src.start ?? null);
     if (src.start && !start) warnings.push(`“${title}”: the start (${src.start}) is after the due date, so only the due date is used`);
     if (src.dueTime && !src.due) warnings.push(`“${title}”: the due time (${src.dueTime}) has no due date, so it's left out`);
-    return tidyItem(
+    const tidied = tidyItem(
       {
         ...base,
         id: repeated ? null : (src.id ?? null),
@@ -492,11 +536,21 @@ export function fileToDoc(data: unknown): DocParse {
           canonicalAttachment({ label: a.name ?? "", url: a.url, image: !!a.image, cover: !!a.cover, caption: a.caption ?? undefined, type: a.type ?? undefined, id: a.id ?? undefined, description: a.description ?? undefined, tooltip: a.tooltip ?? undefined, fields: a.fields ?? undefined }),
         ),
         fields,
+        ...(creator ? { creator } : {}),
       },
       (w) => warnings.push(w),
     );
+    return checkCredit(tidied, (w) => warnings.push(w));
   };
   const file = parsed.data;
+  /** `creator` with what it says, in the way it says it (an agent's short form stays short); null for one that says nothing. */
+  const creditFrom = (c: z.infer<typeof fileCredit> | null | undefined): DocCreator | null => {
+    const said = <T extends Record<string, string | null | undefined>>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v?.trim())) as { [K in keyof T]?: string };
+    const agent = typeof c?.agent === "string" ? c.agent.trim() && c.agent : c?.agent && { name: c.agent.name, ...said({ for: c.agent.for }) };
+    const ai = said({ provider: c?.ai?.provider, model: c?.ai?.model, version: c?.ai?.version });
+    const out: DocCreator = { ...said({ person: c?.person }), ...(agent ? { agent } : {}), ...(Object.keys(ai).length ? { ai } : {}) };
+    return Object.keys(out).length ? out : null;
+  };
   const doc: ProjectDoc = {
     title: file.title?.trim() ?? "",
     uuid: file.uuid ?? null,
@@ -528,8 +582,32 @@ const isIndex = (k: string) => /^(0|[1-9]\d{0,9})$/.test(k) && Number(k) < 2 ** 
  */
 export const byKey = (a: string, b: string): number => (isIndex(a) && isIndex(b) ? Number(a) - Number(b) : isIndex(a) ? -1 : isIndex(b) ? 1 : a < b ? -1 : a > b ? 1 : 0);
 
+export interface WriteFileOptions {
+  schema?: boolean;
+  /**
+   * The newest minor the file may say. 0 writes a credit's details as Item fields (`author-provider`, `author-model`,
+   * `author-version`), for tools that read 1.0 alone: nothing of the credit is lost, and 1.1 reads them back the same.
+   */
+  minor?: number;
+}
+
 /** A project document as file data: fixed key order, nothing empty, ready for JSON.stringify or YAML. */
-export function docToFile(doc: ProjectDoc, opts: { schema?: boolean } = {}): Record<string, unknown> {
+export function docToFile(doc: ProjectDoc, opts: WriteFileOptions = {}): Record<string, unknown> {
+  const upTo = opts.minor ?? PROJECT_FILE_MINOR;
+  let minor = 0;
+  const credited = (it: DocSubitem): { fields: Record<string, string>; creator?: Record<string, unknown> } => {
+    const creator = fileCreator(it.creator);
+    if (creator && upTo >= 1) {
+      minor = 1;
+      return { fields: it.fields, creator: prune({ person: creator.person, agent: typeof creator.agent === "string" ? creator.agent : creator.agent && prune({ name: creator.agent.name, for: creator.agent.for }), ai: creator.ai && prune({ provider: creator.ai.provider, model: creator.ai.model, version: creator.ai.version }) }) };
+    }
+    // A chain of agents (fileCreator) stays in the readable fields in every version; 1.0's have a place for its AI too.
+    if (!creator && (upTo >= 1 || !it.creator?.ai)) return { fields: it.fields };
+    const { credit, clash, rest } = creditOf(it);
+    const { author, agent, ai } = clash ?? credit;
+    const said = { author, "author-agent": agent, [AI_FIELDS.provider]: ai?.provider, [AI_FIELDS.model]: ai?.model, [AI_FIELDS.version]: ai?.version };
+    return { fields: { ...rest, ...(prune(said) as Record<string, string>) } };
+  };
   const prune = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined && v !== "" && !(Array.isArray(v) && !v.length) && !(typeof v === "object" && !Array.isArray(v) && !Object.keys(v as object).length)));
   const item = (it: DocSubitem): Record<string, unknown> =>
     prune({
@@ -549,11 +627,14 @@ export function docToFile(doc: ProjectDoc, opts: { schema?: boolean } = {}): Rec
       description: it.description,
       comments: it.comments.map((c) => prune({ author: c.author, at: c.at === null ? null : commentTimeForJson(c.at), text: c.text, depth: c.depth > 1 ? c.depth : null })),
       attachments: it.attachments.map((a) => prune({ id: a.id, name: a.label, url: a.url, image: a.image || null, cover: a.cover || null, caption: a.caption, type: a.type, description: a.description, tooltip: a.tooltip, fields: a.fields && Object.fromEntries(Object.entries(a.fields).sort(([x], [y]) => byKey(x, y))) })),
-      fields: Object.fromEntries(Object.entries(it.fields).sort(([a], [b]) => byKey(a, b))),
+      ...sortedFields(credited(it)),
     });
+  const sortedFields = ({ fields, creator }: ReturnType<typeof credited>) => ({ fields: Object.fromEntries(Object.entries(fields).sort(([a], [b]) => byKey(a, b))), creator });
+  // The Items first: what they hold decides the minor the header says.
+  const lists = doc.lists.map((l) => prune({ id: l.id, name: l.name, items: l.items.map((it) => prune({ ...item(it), subitems: it.subitems.map(item) })) }));
   return {
-    ...prune({ $schema: opts.schema === false ? null : (doc.schema ?? schemaUrl()), format: PROJECT_FILE_FORMAT, version: PROJECT_FILE_VERSION, minor: PROJECT_FILE_MINOR, scope: doc.scope, title: doc.title, uuid: doc.uuid }),
+    ...prune({ $schema: opts.schema === false ? null : (doc.schema ?? schemaUrl()), format: PROJECT_FILE_FORMAT, version: PROJECT_FILE_VERSION, minor, scope: doc.scope, title: doc.title, uuid: doc.uuid }),
     // Always present, even empty: the schema requires it.
-    lists: doc.lists.map((l) => prune({ id: l.id, name: l.name, items: l.items.map((it) => prune({ ...item(it), subitems: it.subitems.map(item) })) })),
+    lists,
   };
 }

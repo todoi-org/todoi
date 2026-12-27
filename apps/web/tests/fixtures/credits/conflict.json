@@ -1,0 +1,35 @@
+{
+  "$schema": "https://todoi.org/schema/project-v1.json",
+  "format": "todoi.project",
+  "version": 1,
+  "minor": 1,
+  "title": "Two versions",
+  "lists": [
+    {
+      "id": "todo001",
+      "name": "To-do",
+      "items": [
+        {
+          "id": "clash01",
+          "title": "Draft the release notes",
+          "done": false,
+          "fields": {
+            "author": "Robin with Claude Opus 5.6",
+            "author-agent": "Scout"
+          },
+          "creator": {
+            "person": "Robin",
+            "agent": {
+              "name": "Scout"
+            },
+            "ai": {
+              "provider": "Claude",
+              "model": "Opus",
+              "version": "5.5"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

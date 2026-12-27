@@ -10,6 +10,7 @@ import { LIMITS } from "./limits";
 import { ITEM_PRIORITIES, LABEL_COLORS } from "./enums";
 import { ITEM_STATUSES } from "./item-status";
 import { dateRangeIssue, idSchema, isoDateSchema, titleSchema } from "./items";
+import { creditClashes } from "./projectDoc/credit";
 import { charCount, cut, docEntries, docProblems, MAX_ADDRESS_LENGTH, projectDocSchema, type DocSubitem, type ProjectDoc } from "./projectDoc/model";
 import { name } from "./projects";
 
@@ -133,9 +134,12 @@ export function tidyImportDoc(doc: ProjectDoc): ProjectDoc {
   return { ...doc, lists: doc.lists.map((l) => ({ ...l, name: l.name.trim(), items: l.items.map((it) => ({ ...tidy(it), subitems: it.subitems.map(tidy) })) })) };
 }
 
-/** A document to import, tidied as a reader would: what the app itself would accept (docProblems), within one import's limits. */
+/**
+ * A document to import, tidied as a reader would: what the app itself would accept (docProblems), within one import's
+ * limits. One Item's credit that says two things is settled in Review (credit.ts › settleCredits), so never here.
+ */
 export const importDocSchema = projectDocSchema.transform(tidyImportDoc).superRefine((doc, ctx) => {
-  for (const message of [...docProblems(doc), ...importDocProblems(doc)]) ctx.addIssue({ code: "custom", message });
+  for (const message of [...docProblems(doc), ...importDocProblems(doc), ...creditClashes(doc)]) ctx.addIssue({ code: "custom", message });
 });
 
 export const importProjectSchema = z

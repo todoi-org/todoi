@@ -1,0 +1,113 @@
+{
+  "$schema": "https://todoi.org/schema/project-v1.json",
+  "format": "todoi.project",
+  "version": 1,
+  "minor": 1,
+  "title": "Seven credits",
+  "lists": [
+    {
+      "id": "todo001",
+      "name": "To-do",
+      "items": [
+        {
+          "id": "coffee1",
+          "title": "Buy coffee",
+          "done": false
+        },
+        {
+          "id": "account",
+          "title": "Call the accountant",
+          "done": false,
+          "fields": {
+            "author": "Robin"
+          }
+        },
+        {
+          "id": "landing",
+          "title": "Review the landing page",
+          "done": false,
+          "fields": {
+            "author": "Robin with Claude Opus 5.6"
+          },
+          "creator": {
+            "person": "Robin",
+            "ai": {
+              "provider": "Claude",
+              "model": "Opus",
+              "version": "5.6"
+            }
+          }
+        },
+        {
+          "id": "release",
+          "title": "Draft the release notes",
+          "done": false,
+          "fields": {
+            "author": "Robin with Claude Opus 5.6",
+            "author-agent": "Scout"
+          },
+          "creator": {
+            "person": "Robin",
+            "agent": {
+              "name": "Scout"
+            },
+            "ai": {
+              "provider": "Claude",
+              "model": "Opus",
+              "version": "5.6"
+            }
+          }
+        },
+        {
+          "id": "billing",
+          "title": "Investigate the billing issue",
+          "done": false,
+          "fields": {
+            "author": "Robin with Claude Opus 5.6",
+            "author-agent": "Scout for @martin"
+          },
+          "creator": {
+            "person": "Robin",
+            "agent": {
+              "name": "Scout",
+              "for": "@martin"
+            },
+            "ai": {
+              "provider": "Claude",
+              "model": "Opus",
+              "version": "5.6"
+            }
+          }
+        },
+        {
+          "id": "infra01",
+          "title": "Review the infrastructure",
+          "done": false,
+          "fields": {
+            "author": "Robin with Claude Opus 5.6",
+            "author-agent": "Scout for agent Hermes for @martin"
+          }
+        },
+        {
+          "id": "backup1",
+          "title": "Check the nightly backup",
+          "done": false,
+          "fields": {
+            "author": "agent Scout using Claude Opus 5.6 for @robin"
+          },
+          "creator": {
+            "agent": {
+              "name": "Scout",
+              "for": "@robin"
+            },
+            "ai": {
+              "provider": "Claude",
+              "model": "Opus",
+              "version": "5.6"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

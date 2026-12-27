@@ -1,0 +1,9 @@
+{
+  "schema": false,
+  "refused": [
+    "lists[0].items[0].creator.ai.version “A number”: must be text, in quotes",
+    "lists[0].items[1].creator.agent “Not an agent”: must be the agent's name, or an object with it ({ \"name\": \"Scout\" })",
+    "lists[0].items[2].creator.agent “No name”: “name” is missing",
+    "lists[0].items[3].creator “Not details”: must be an object ({…})"
+  ]
+}

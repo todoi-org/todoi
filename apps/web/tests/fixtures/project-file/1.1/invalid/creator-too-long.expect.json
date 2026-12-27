@@ -1,0 +1,9 @@
+{
+  "schema": false,
+  "refused": [
+    "lists[0].items[0].creator.person “Long names”: it is 81 characters long; the most is 80",
+    "lists[0].items[0].creator.agent.name “Long names”: it is 81 characters long; the most is 80",
+    "lists[0].items[0].creator.ai.model “Long names”: it is 81 characters long; the most is 80",
+    "lists[0].items[1].creator.ai “A long AI”: its provider, model and version take more than 80 characters together"
+  ]
+}

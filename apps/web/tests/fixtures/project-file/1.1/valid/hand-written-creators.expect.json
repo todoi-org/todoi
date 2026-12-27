@@ -1,0 +1,242 @@
+{
+  "schema": true,
+  "newer": false,
+  "warnings": [
+    "“An agent beside nobody”: author-agent names “Scout”, but no author line names a person beside it, so it's kept as text"
+  ],
+  "read": {
+    "title": "Who made what",
+    "uuid": null,
+    "lists": [
+      {
+        "id": null,
+        "name": "To-do",
+        "items": [
+          {
+            "id": null,
+            "key": null,
+            "title": "The phrase alone",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author": "Robin with Claude Opus 5.6"
+            },
+            "subitems": []
+          },
+          {
+            "id": null,
+            "key": null,
+            "title": "The phrase and fields",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author": "Robin with Claude Opus 5.6",
+              "author-agent": "Scout",
+              "author-provider": "Claude",
+              "author-model": "Opus",
+              "author-version": "5.6"
+            },
+            "subitems": []
+          },
+          {
+            "id": null,
+            "key": null,
+            "title": "Details",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author": "Robin with Claude Opus 5.6",
+              "author-agent": "Scout"
+            },
+            "subitems": [],
+            "creator": {
+              "person": "Robin",
+              "agent": {
+                "name": "Scout"
+              },
+              "ai": {
+                "provider": "Claude",
+                "model": "Opus",
+                "version": "5.6"
+              }
+            }
+          },
+          {
+            "id": null,
+            "key": null,
+            "title": "Details alone, the agent by name",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {},
+            "subitems": [],
+            "creator": {
+              "person": "Robin",
+              "agent": "Scout",
+              "ai": {
+                "provider": "Claude"
+              }
+            }
+          },
+          {
+            "id": null,
+            "key": null,
+            "title": "An AI in part",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {},
+            "subitems": [],
+            "creator": {
+              "ai": {
+                "provider": "GPT",
+                "version": "6"
+              }
+            }
+          },
+          {
+            "id": null,
+            "key": null,
+            "title": "Nothing said",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {},
+            "subitems": [
+              {
+                "id": null,
+                "key": null,
+                "title": "A Subitem's own",
+                "done": false,
+                "status": null,
+                "priority": null,
+                "start": null,
+                "due": null,
+                "dueTime": null,
+                "labels": [],
+                "assignees": [],
+                "description": null,
+                "comments": [],
+                "attachments": [],
+                "fields": {},
+                "creator": {
+                  "person": "Martin"
+                }
+              }
+            ]
+          },
+          {
+            "id": null,
+            "key": null,
+            "title": "Nothing in it",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {},
+            "subitems": []
+          },
+          {
+            "id": null,
+            "key": null,
+            "title": "An agent beside nobody",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author-agent": "Scout"
+            },
+            "subitems": []
+          },
+          {
+            "id": null,
+            "key": null,
+            "title": "Someone's own fields",
+            "done": false,
+            "status": null,
+            "priority": null,
+            "start": null,
+            "due": null,
+            "dueTime": null,
+            "labels": [],
+            "assignees": [],
+            "description": null,
+            "comments": [],
+            "attachments": [],
+            "fields": {
+              "author": "Robin",
+              "author-version": "2"
+            },
+            "subitems": []
+          }
+        ]
+      }
+    ]
+  }
+}

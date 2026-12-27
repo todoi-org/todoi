@@ -8,6 +8,7 @@ import { ITEM_PRIORITIES, type ItemPriority } from "../enums";
 import { ITEM_STATUSES, readTitle, type ItemStatus } from "../item-status";
 import { isRealISODate } from "../dates";
 import { LIMITS } from "../limits";
+import { AI_PARTS, aiFits, CREATOR_NAME } from "../creator";
 
 const isoDate = z.string().refine(isRealISODate, "Use a real date written as YYYY-MM-DD");
 /** A time of day, 24-hour: "09:05", "23:59" (the app's own due time, shared/items.ts timeSchema). */
@@ -46,6 +47,16 @@ export const docAttachmentSchema = z.object({
   fields: z.record(z.string(), z.string()).optional(),
 });
 
+/** Who made an Item, in detail, as a project file's `creator` gives it (./credit.ts); the same credit in words is in its fields. */
+export const docCreatorSchema = z.object({
+  /** The person, by name. Absent when an agent worked alone */
+  person: z.string().optional(),
+  /** The agent, by name: "Scout", or with who answers for it. A file's short form stays as the file wrote it */
+  agent: z.union([z.string(), z.object({ name: z.string(), for: z.string().optional() })]).optional(),
+  /** The AI, in the parts that are known */
+  ai: z.object({ provider: z.string().optional(), model: z.string().optional(), version: z.string().optional() }).optional(),
+});
+
 const itemShape = {
   /** Stable id inside the file; null until the item is first written by a tool */
   id: z.string().min(1).nullable(),
@@ -65,8 +76,10 @@ const itemShape = {
   description: z.string().nullable(),
   comments: z.array(docCommentSchema),
   attachments: z.array(docAttachmentSchema),
-  /** Fields todoi has no place for, kept verbatim so a round trip doesn't drop them */
+  /** Fields todoi has no place for, kept verbatim so a round trip doesn't drop them. `author` and `author-agent` are the Item's credit in words */
   fields: z.record(z.string(), z.string()),
+  /** The credit's details; absent when its words are all there is */
+  creator: docCreatorSchema.optional(),
 };
 
 export const docSubitemSchema = z.object(itemShape);
@@ -97,6 +110,7 @@ export const projectDocSchema = z.object({
 
 export type DocComment = z.infer<typeof docCommentSchema>;
 export type DocAttachment = z.infer<typeof docAttachmentSchema>;
+export type DocCreator = z.infer<typeof docCreatorSchema>;
 export type DocSubitem = z.infer<typeof docSubitemSchema>;
 export type DocItem = z.infer<typeof docItemSchema>;
 export type ProjectDoc = z.infer<typeof projectDocSchema>;
@@ -363,6 +377,15 @@ export function docProblems(doc: ProjectDoc, place: "path" | "title" = "title"):
       const p = textProblem(a);
       if (p) say(at("assignees"), `the assignee “${printable(cut(a, 20))}” ${p}`);
     }
+    const by = it.creator;
+    const said: Array<[string, string | undefined]> = by ? [["person", by.person], ...(typeof by.agent === "string" ? [["agent", by.agent] as [string, string]] : [["agent.name", by.agent?.name], ["agent.for", by.agent?.for]] as Array<[string, string | undefined]>), ["ai.provider", by.ai?.provider], ["ai.model", by.ai?.model], ["ai.version", by.ai?.version]] : [];
+    for (const [prop, s] of said) {
+      if (!s) continue;
+      // Who answers may be a chain of agents, each with its model: as long as `author-agent` may be.
+      if (prop !== "agent.for") length(at(`creator.${prop}`), s, CREATOR_NAME, "it");
+      chars(at(`creator.${prop}`), s);
+    }
+    if (by?.ai && !aiFits(by.ai) && AI_PARTS.every((k) => charCount(by.ai?.[k] ?? "") <= CREATOR_NAME)) say(at("creator.ai"), `its provider, model and version take more than ${CREATOR_NAME} characters together`);
     it.comments.forEach((c, i) => {
       const where = at(`comments[${i}]`);
       if (!c.text.trim()) say(where, "a Comment has no text");

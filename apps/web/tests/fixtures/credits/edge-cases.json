@@ -1,0 +1,116 @@
+{
+  "$schema": "https://todoi.org/schema/project-v1.json",
+  "format": "todoi.project",
+  "version": 1,
+  "minor": 1,
+  "title": "More credits",
+  "lists": [
+    {
+      "id": "todo001",
+      "name": "To-do",
+      "items": [
+        {
+          "id": "parent1",
+          "title": "Plan the launch",
+          "done": false,
+          "fields": {
+            "author": "Robin"
+          },
+          "subitems": [
+            {
+              "id": "child01",
+              "title": "Write the announcement",
+              "done": false,
+              "fields": {
+                "author": "Robin with Claude Opus 5.6",
+                "author-agent": "Scout"
+              },
+              "creator": {
+                "person": "Robin",
+                "agent": {
+                  "name": "Scout"
+                },
+                "ai": {
+                  "provider": "Claude",
+                  "model": "Opus",
+                  "version": "5.6"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "unknown",
+          "title": "Ask the printer for a quote",
+          "done": false,
+          "fields": {
+            "author": "Zoe Quill"
+          }
+        },
+        {
+          "id": "collide",
+          "title": "Renew the style guide",
+          "done": false,
+          "fields": {
+            "author": "Robin",
+            "author-version": "2",
+            "sprint": "12"
+          }
+        },
+        {
+          "id": "multi01",
+          "title": "Compare the new models",
+          "done": false,
+          "fields": {
+            "author": "Robin with GPT-6 Luna"
+          },
+          "creator": {
+            "person": "Robin",
+            "ai": {
+              "provider": "GPT",
+              "model": "Luna",
+              "version": "6"
+            }
+          }
+        },
+        {
+          "id": "version",
+          "title": "Test the long-context model",
+          "done": false,
+          "fields": {
+            "author": "Robin with Claude Opus 5.10"
+          },
+          "creator": {
+            "person": "Robin",
+            "ai": {
+              "provider": "Claude",
+              "model": "Opus",
+              "version": "5.10"
+            }
+          }
+        },
+        {
+          "id": "comma01",
+          "title": "Translate the emails",
+          "done": false,
+          "fields": {
+            "author": "Robin with Claude Opus 5.6",
+            "author-agent": "Scout, Jr. for @martin"
+          },
+          "creator": {
+            "person": "Robin",
+            "agent": {
+              "name": "Scout, Jr.",
+              "for": "@martin"
+            },
+            "ai": {
+              "provider": "Claude",
+              "model": "Opus",
+              "version": "5.6"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

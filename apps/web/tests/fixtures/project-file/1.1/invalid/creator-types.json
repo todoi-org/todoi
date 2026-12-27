@@ -1,0 +1,40 @@
+{
+  "format": "todoi.project",
+  "version": 1,
+  "title": "Who made what",
+  "minor": 1,
+  "lists": [
+    {
+      "name": "To-do",
+      "items": [
+        {
+          "title": "A number",
+          "creator": {
+            "ai": {
+              "provider": "Claude",
+              "version": 5.1
+            }
+          }
+        },
+        {
+          "title": "Not an agent",
+          "creator": {
+            "agent": 7
+          }
+        },
+        {
+          "title": "No name",
+          "creator": {
+            "agent": {
+              "for": "@martin"
+            }
+          }
+        },
+        {
+          "title": "Not details",
+          "creator": "Robin"
+        }
+      ]
+    }
+  ]
+}

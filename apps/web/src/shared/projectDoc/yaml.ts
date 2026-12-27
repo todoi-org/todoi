@@ -9,7 +9,8 @@ import type { DocParse, ProjectDoc } from "./model";
 import { checkedSource, MAX_DEPTH, tooDeepProblem } from "./strict";
 
 const BOOLEAN_KEYS = new Set(["done", "image", "cover"]);
-const INTEGER_KEYS = new Set(["version", "minor", "depth"]);
+// The file's own version, not an AI's (creator.ai.version), which is text.
+const INTEGER_PATH = /^(version|minor)$|(^|\.)depth$/;
 
 const TOO_DEEP = tooDeepProblem();
 
@@ -47,7 +48,7 @@ function toData(node: Node | null | undefined, key: string | null, problems: str
     if (node.type !== "PLAIN") return source;
     if (/^(~|null|Null|NULL)?$/.test(source)) return null;
     if (key && BOOLEAN_KEYS.has(key) && /^(true|True|TRUE|false|False|FALSE)$/.test(source)) return /^t/i.test(source);
-    if (key && INTEGER_KEYS.has(key) && /^\d+$/.test(source)) return Number(source);
+    if (INTEGER_PATH.test(path) && /^\d+$/.test(source)) return Number(source);
     return source;
   }
   return null;

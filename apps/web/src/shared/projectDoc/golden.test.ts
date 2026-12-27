@@ -10,7 +10,7 @@ import { unzipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 
 import { readDoc } from "./codecs";
-import { PROJECT_FILE_MINOR, PROJECT_FILE_VERSION, projectFileJsonSchema } from "./file";
+import { projectFileJsonSchema } from "./file";
 import { toJson } from "./json";
 import { decodeUtf8 } from "./strict";
 
@@ -78,8 +78,9 @@ describe.each(VERSIONS)("project files of version %s", (version) => {
     }
   });
 
+  // Every version's: a file says the lowest minor that holds it (docToFile), so an older one is still written as it was.
   // Keep old inputs byte-for-byte, even when correcting the pre-release writer's ordering.
-  it.runIf(version === `${PROJECT_FILE_VERSION}.${PROJECT_FILE_MINOR}`).each(files.filter((f) => f.startsWith("valid/todoi-")))("%s is what todoi writes", (f) => {
+  it.each(files.filter((f) => f.startsWith("valid/todoi-")))("%s is what todoi writes", (f) => {
     const text = readFileSync(join(dir, f), "utf8");
     const expected = f === "valid/todoi-project.json" && version === "1.0"
       ? text.replace('"sam",\n            "Robin Ito"', '"Robin Ito",\n            "sam"')

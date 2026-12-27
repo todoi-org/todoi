@@ -1,0 +1,222 @@
+{
+  "$schema": "https://todoi.org/schema/project-v1.json",
+  "format": "todoi.project",
+  "version": 1,
+  "minor": 1,
+  "scope": "project",
+  "title": "Who made what",
+  "uuid": "5b0c5a1e-3c0f-4d0b-9a63-0d2a5b8f7e11",
+  "lists": [
+    {
+      "id": "seven01",
+      "name": "Seven credits",
+      "items": [
+        {
+          "id": "coffee1",
+          "title": "Buy coffee",
+          "done": false
+        },
+        {
+          "id": "account",
+          "title": "Call the accountant",
+          "done": false,
+          "fields": {
+            "author": "Robin"
+          }
+        },
+        {
+          "id": "landing",
+          "title": "Review the landing page",
+          "done": false,
+          "fields": {
+            "author": "Robin with Claude Opus 5.6"
+          },
+          "creator": {
+            "person": "Robin",
+            "ai": {
+              "provider": "Claude",
+              "model": "Opus",
+              "version": "5.6"
+            }
+          }
+        },
+        {
+          "id": "release",
+          "title": "Draft the release notes",
+          "done": false,
+          "fields": {
+            "author": "Robin with Claude Opus 5.6",
+            "author-agent": "Scout"
+          },
+          "creator": {
+            "person": "Robin",
+            "agent": {
+              "name": "Scout"
+            },
+            "ai": {
+              "provider": "Claude",
+              "model": "Opus",
+              "version": "5.6"
+            }
+          }
+        },
+        {
+          "id": "billing",
+          "title": "Investigate the billing issue",
+          "done": false,
+          "fields": {
+            "author": "Robin with Claude Opus 5.6",
+            "author-agent": "Scout for @martin"
+          },
+          "creator": {
+            "person": "Robin",
+            "agent": {
+              "name": "Scout",
+              "for": "@martin"
+            },
+            "ai": {
+              "provider": "Claude",
+              "model": "Opus",
+              "version": "5.6"
+            }
+          }
+        },
+        {
+          "id": "infra01",
+          "title": "Review the infrastructure",
+          "done": false,
+          "fields": {
+            "author": "Robin with Claude Opus 5.6",
+            "author-agent": "Scout for agent Hermes for @martin"
+          }
+        },
+        {
+          "id": "backup1",
+          "title": "Check the nightly backup",
+          "done": false,
+          "fields": {
+            "author": "agent Scout using Claude Opus 5.6 for @robin"
+          },
+          "creator": {
+            "agent": {
+              "name": "Scout",
+              "for": "@robin"
+            },
+            "ai": {
+              "provider": "Claude",
+              "model": "Opus",
+              "version": "5.6"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "more001",
+      "name": "More credits",
+      "items": [
+        {
+          "id": "parent1",
+          "title": "Plan the launch",
+          "done": false,
+          "fields": {
+            "author": "Robin"
+          },
+          "subitems": [
+            {
+              "id": "child01",
+              "title": "Write the announcement",
+              "done": false,
+              "fields": {
+                "author": "Robin with Claude Opus 5.6",
+                "author-agent": "Scout"
+              },
+              "creator": {
+                "person": "Robin",
+                "agent": {
+                  "name": "Scout"
+                },
+                "ai": {
+                  "provider": "Claude",
+                  "model": "Opus",
+                  "version": "5.6"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "unknown",
+          "title": "Ask the printer for a quote",
+          "done": false,
+          "fields": {
+            "author": "Zoe Quill"
+          }
+        },
+        {
+          "id": "collide",
+          "title": "Renew the style guide",
+          "done": false,
+          "fields": {
+            "author": "Robin",
+            "author-version": "2",
+            "sprint": "12"
+          }
+        },
+        {
+          "id": "multi01",
+          "title": "Compare the new models",
+          "done": false,
+          "fields": {
+            "author": "Robin with GPT-6 Luna"
+          },
+          "creator": {
+            "person": "Robin",
+            "ai": {
+              "provider": "GPT",
+              "model": "Luna",
+              "version": "6"
+            }
+          }
+        },
+        {
+          "id": "version",
+          "title": "Test the long-context model",
+          "done": false,
+          "fields": {
+            "author": "Robin with Claude Opus 5.10"
+          },
+          "creator": {
+            "person": "Robin",
+            "ai": {
+              "provider": "Claude",
+              "model": "Opus",
+              "version": "5.10"
+            }
+          }
+        },
+        {
+          "id": "comma01",
+          "title": "Translate the emails",
+          "done": false,
+          "fields": {
+            "author": "Robin with Claude Opus 5.6",
+            "author-agent": "Scout, Jr. for @martin"
+          },
+          "creator": {
+            "person": "Robin",
+            "agent": {
+              "name": "Scout, Jr.",
+              "for": "@martin"
+            },
+            "ai": {
+              "provider": "Claude",
+              "model": "Opus",
+              "version": "5.6"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

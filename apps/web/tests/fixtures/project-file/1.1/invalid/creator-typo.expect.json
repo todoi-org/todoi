@@ -1,0 +1,8 @@
+{
+  "schema": false,
+  "refused": [
+    "lists[0].items[0].creator.agent “Other words”: “fro” isn't a project file property. Did you mean “for”?",
+    "lists[0].items[0].creator.ai “Other words”: “vendor” isn't a project file property. Remove it, or keep it in the file under fields",
+    "lists[0].items[0].creator “Other words”: “persn” isn't a project file property. Did you mean “person”?"
+  ]
+}
