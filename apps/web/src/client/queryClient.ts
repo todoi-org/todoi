@@ -1,9 +1,10 @@
 import { MutationCache, QueryClient } from "@tanstack/react-query";
 
-import { notifyFailure } from "./app/feedback";
+import { notifyFailure, watchSaving } from "./app/feedback";
 import { announceChange } from "./app/freshness";
 import { markSaved } from "./app/saveState";
 import { ApiError } from "./data/api";
+import { ITEM_CHANGE } from "./data/itemChange";
 
 export const queryClient = new QueryClient({
   // Every edit that reaches the server moves "Last saved" (ConnectionStatus, Settings › Storage & sync)
@@ -25,3 +26,6 @@ export const queryClient = new QueryClient({
     mutations: { networkMode: "always" },
   },
 });
+
+// Offline a change stays pending until the connection is back, so Undo doesn't wait for it there.
+watchSaving(() => navigator.onLine && queryClient.isMutating({ mutationKey: ITEM_CHANGE }) > 0);

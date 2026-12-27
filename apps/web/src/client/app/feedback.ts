@@ -55,6 +55,14 @@ interface FeedbackStore {
 
 let seq = 0;
 
+/** Whether an Item change is still on its way to the server: its toast and its entry on the stack come with the answer.
+ *  Set by the query client, which imports this module. */
+let isSaving = () => false;
+export const watchSaving = (check: () => boolean) => void (isSaving = check);
+/** How long Undo waits for that answer before it says so instead */
+const SAVING_LIMIT_MS = 10_000;
+let waiting = false;
+
 export const useFeedback = create<FeedbackStore>()((set, get) => ({
   toast: null,
   stack: [],
@@ -68,8 +76,26 @@ export const useFeedback = create<FeedbackStore>()((set, get) => ({
     if (get().toast?.tag === tag) set({ toast: null });
   },
   undo: async () => {
+    if (waiting || get().undoing) return;
+    // The change just made is the one to undo, not the one before it: wait until it is saved and on the stack.
+    if (isSaving()) {
+      const [before] = get().stack;
+      const key = ++seq;
+      waiting = true;
+      set({ toast: { key, message: "Undoing…", icon: "undo-2", busy: true } });
+      for (const started = Date.now(); isSaving() && Date.now() - started < SAVING_LIMIT_MS; ) await new Promise((resolve) => setTimeout(resolve, 30));
+      waiting = false;
+      const ours = get().toast?.key === key;
+      if (isSaving()) {
+        if (ours) set({ toast: { key: ++seq, message: "Your last change is still being saved. Try Undo again in a moment.", icon: "circle-alert" } });
+        return;
+      }
+      if (ours) set({ toast: null });
+      // Refused (its reason is showing), or another screen by now: an older change isn't what Undo was for
+      else if (get().stack[0] === before) return;
+    }
     const [entry] = get().stack;
-    if (!entry || get().undoing) return;
+    if (!entry) return;
     const toastKey = ++seq;
     set({ undoing: entry, toast: { key: toastKey, message: "Undoing…", icon: "undo-2", busy: true } });
     try {

@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "../data/api";
-import { notifyFailure, useFeedback } from "./feedback";
+import { notifyFailure, useFeedback, watchSaving } from "./feedback";
 
 const deferred = () => {
   let resolve!: () => void;
@@ -103,6 +103,75 @@ describe("confirmed undo", () => {
     useFeedback.getState().setScope("/settings");
     expect(useFeedback.getState().toast?.undo).toBeUndefined();
     expect(useFeedback.getState().stack).toEqual([]);
+  });
+});
+
+describe("Undo while the newest change is still being saved", () => {
+  let saving = true;
+  const older = vi.fn(), newer = vi.fn();
+  const { notify, undo } = useFeedback.getState();
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.clearAllMocks();
+    saving = true;
+    watchSaving(() => saving);
+    notify({ message: "Moved “A” to Doing", restore: older });
+  });
+  afterEach(() => {
+    watchSaving(() => false);
+    vi.useRealTimers();
+  });
+  const saved = async (outcome: () => void) => {
+    await vi.advanceTimersByTimeAsync(300);
+    expect(older).not.toHaveBeenCalled();
+    saving = false;
+    outcome();
+    await vi.advanceTimersByTimeAsync(100);
+  };
+
+  it("waits for it and undoes that one, once, not the one before it", async () => {
+    const undone = Promise.all([undo(), undo()]);
+    expect(useFeedback.getState().toast?.message).toBe("Undoing…");
+    await saved(() => notify({ message: "Moved “A” to Later", restore: newer }));
+    await undone;
+    expect(newer).toHaveBeenCalledTimes(1);
+    expect(older).not.toHaveBeenCalled();
+    expect(useFeedback.getState().toast?.message).toBe("Undid: moved “A” to Later");
+  });
+
+  it("undoes nothing when it was refused, and leaves the reason showing", async () => {
+    const undone = undo();
+    await saved(() => notifyFailure(new ApiError(403, "Viewers can't move Items")));
+    await undone;
+    expect(older).not.toHaveBeenCalled();
+    expect(useFeedback.getState().stack).toHaveLength(1);
+    expect(useFeedback.getState().toast?.message).toContain("Viewers can't move Items");
+  });
+
+  it("goes on to the last undoable change when it has no Undo of its own", async () => {
+    const undone = undo();
+    await saved(() => {});
+    await undone;
+    expect(older).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves the next screen alone", async () => {
+    const undone = undo();
+    await saved(() => useFeedback.getState().setScope("another Project"));
+    await undone;
+    expect(older).not.toHaveBeenCalled();
+    expect(useFeedback.getState().toast).toBeNull();
+  });
+
+  it("says so when saving takes too long, and can be asked again", async () => {
+    const undone = undo();
+    await vi.advanceTimersByTimeAsync(11_000);
+    await undone;
+    expect(older).not.toHaveBeenCalled();
+    expect(useFeedback.getState().toast?.message).toContain("still being saved");
+    saving = false;
+    await undo();
+    expect(older).toHaveBeenCalledTimes(1);
   });
 });
 

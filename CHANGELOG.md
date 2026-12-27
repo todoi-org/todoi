@@ -4,6 +4,11 @@ Notable changes to Todoi are recorded here. The format follows [Keep a Changelog
 
 ## [Unreleased]
 
+### Fixed
+
+- Undo and Z right after a change now undo that change, also while it is still being saved. They could undo the one before it. If the change is refused, nothing else is undone.
+- Changes made quickly one after another each keep their own Undo. Before, only the last one could be undone.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added

@@ -56,6 +56,36 @@ test("Undo of the last repeat restores the earlier status and names a later stat
   } finally { await f.cleanup(); }
 });
 
+for (const how of ["the toast's Undo", "Z"]) test(`${how} right after a move undoes that move, not the one before it, while it is still being saved`, async ({ page }) => {
+  await signIn(page);
+  const f = await freshProject(page, "Undo while saving", { lists: [["To-do", "TODO"], ["Doing", "DOING"], ["Later", null]] });
+  try {
+    const id = await f.item("A");
+    await page.goto(`/p/${f.projectId}?v=list`);
+    const row = page.locator(`[data-drag-id="${id}"]`);
+    const isIn = (list: string) => expect(page.locator(`.td-list-section[data-list-name="${list}"]`).locator(row)).toBeVisible();
+    const toast = page.locator(".td-toast");
+    await row.focus();
+    await page.keyboard.press("ControlOrMeta+ArrowRight");
+    await expect(toast).toContainText("Moved “A” to Doing");
+    // The next move's answer is held back: the row is in its new List while the toast still tells of the move before
+    let answer!: () => void;
+    const held = new Promise<void>((resolve) => { answer = resolve; });
+    await page.route("**/move", async (route) => { await held; await route.continue(); });
+    await row.focus();
+    await page.keyboard.press("ControlOrMeta+ArrowRight");
+    await isIn("Later");
+    await expect(toast).toContainText("Moved “A” to Doing");
+    if (how === "Z") await page.keyboard.press("z");
+    else await toast.getByRole("button", { name: /^Undo/ }).click();
+    await expect(toast).toContainText("Undoing…");
+    answer();
+    await expect(toast).toContainText("Undid: moved “A” to Later");
+    await isIn("Doing");
+    expect((await (await page.request.get(`/api/items/${id}`)).json()).listId).toBe(f.lists[1]!.id);
+  } finally { await f.cleanup(); }
+});
+
 test("snapshot Undo includes queued edits while offline", async ({ page, context }) => {
   await signIn(page);
   const f = await freshProject(page, "Offline snapshot undo");
@@ -94,5 +124,34 @@ test("a Status change in the Item overlay offers Undo", async ({ page }) => {
     await expect.poll(async () => (await (await page.request.get(`/api/items/${id}`)).json()).status).toBe("REVIEW");
     await page.locator(".td-toast").getByRole("button", { name: "Undo" }).click();
     await expect.poll(async () => (await (await page.request.get(`/api/items/${id}`)).json()).status).toBe("DOING");
+  } finally { await f.cleanup(); }
+});
+
+test("two quick changes each get their own Undo, also when the second starts before the first is saved", async ({ page }) => {
+  await signIn(page);
+  const f = await freshProject(page, "Quick changes", { lists: [["To-do", "TODO"], ["Doing", "DOING"]] });
+  try {
+    const ids = [await f.item("A"), await f.item("B")];
+    await page.goto(`/p/${f.projectId}?v=list`);
+    const row = (id: string) => page.locator(`[data-drag-id="${id}"]`);
+    const isIn = (list: string, id: string) => expect(page.locator(`.td-list-section[data-list-name="${list}"]`).locator(row(id))).toBeVisible();
+    const toast = page.locator(".td-toast");
+    let answer!: () => void;
+    const held = new Promise<void>((resolve) => { answer = resolve; });
+    await page.route("**/move", async (route) => { await held; await route.continue(); });
+    for (const id of ids) {
+      await row(id).focus();
+      await page.keyboard.press("ControlOrMeta+ArrowRight");
+      await isIn("Doing", id);
+    }
+    answer();
+    await expect(toast).toContainText("Moved “B” to Doing");
+    await page.keyboard.press("z");
+    await expect(toast).toContainText("Undid: moved “B” to Doing");
+    await isIn("To-do", ids[1]!);
+    await isIn("Doing", ids[0]!);
+    await page.keyboard.press("z");
+    await expect(toast).toContainText("Undid: moved “A” to Doing");
+    await isIn("To-do", ids[0]!);
   } finally { await f.cleanup(); }
 });

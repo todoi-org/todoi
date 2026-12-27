@@ -1,10 +1,12 @@
 // Item and list mutations with optimistic cache patches. Each mutation knows the items scope it touches so the patch lands in the right cache.
 import { useMutation, useQueryClient, type QueryClient, type QueryKey } from "@tanstack/react-query";
 import { nanoid } from "nanoid";
+import { useCallback, useEffect, useRef } from "react";
 
 import type { ItemStatus } from "../../shared/item-status";
 import type { CreateItemInput, DuplicateItemInput, MoveItemInput, UpdateItemInput } from "../../shared/items";
 import type { CreateListInput, DeletedList, DeleteListReport, UpdateListInput } from "../../shared/projects";
+import { ITEM_CHANGE } from "./itemChange";
 import { familyIds, optimisticCreate, optimisticMove, optimisticUpdate } from "./itemOptimism";
 export { optimisticCreate } from "./itemOptimism";
 import { api, ApiError, unwrap, type DuplicateResult, type Item, type MoveResult, type ProjectDetail, type UpdatedItem } from "./api";
@@ -48,10 +50,11 @@ const OWN_EDIT_FALLOUT: readonly QueryKey[] = [...NOT_ROWS, keys.groups];
 export const afterItemChange = (qc: QueryClient, scopes: readonly QueryKey[]) => catchUp().then((ok) => invalidate(qc, ok ? OWN_EDIT_FALLOUT : scopes));
 
 /** Optimistic helper: patch the scope's items cache before the request, roll back on error, refetch after. */
-function useOptimistic<TVars, TResult>(scope: ItemsScope, mutationFn: (vars: TVars) => Promise<TResult>, patch: (items: Item[], vars: TVars) => Item[], extraKeys: QueryKey[] | ((vars: TVars) => QueryKey[]) = []) {
+function useOptimistic<TVars extends { id: string } & Quiet, TResult>(scope: ItemsScope, mutationFn: (vars: TVars) => Promise<TResult>, patch: (items: Item[], vars: TVars) => Item[], extraKeys: QueryKey[] | ((vars: TVars) => QueryKey[]) = []) {
   const qc = useQueryClient();
   const key = keys.items(scope);
-  return useMutation({
+  const mutation = useMutation({
+    mutationKey: ITEM_CHANGE,
     mutationFn,
     onMutate: async (vars) => {
       await qc.cancelQueries({ queryKey: key });
@@ -66,6 +69,35 @@ function useOptimistic<TVars, TResult>(scope: ItemsScope, mutationFn: (vars: TVa
     },
     onSettled: (_data, _err, vars) => void afterItemChange(qc, [key, ...ITEM_DEPENDENTS, ...(typeof extraKeys === "function" ? extraKeys(vars) : extraKeys)]),
   });
+  // TanStack Query answers only the latest mutate() of a component: of two quick changes the first got no toast, and no
+  // place in the Undo history. Here every call gets its answer, as long as the view that asked is there. One that was
+  // still waiting (offline) when an Undo put the same Item back has nothing left to say.
+  const here = useRef(false);
+  useEffect(() => {
+    here.current = true;
+    return () => void (here.current = false);
+  }, []);
+  const asked = useRef(0);
+  const putBack = useRef(new Map<string, number>());
+  const send = mutation.mutateAsync;
+  const mutateAsync = useCallback(
+    (vars: TVars) => {
+      if (vars.quiet) putBack.current.set(vars.id, ++asked.current);
+      return send(vars);
+    },
+    [send],
+  );
+  const mutate = useCallback(
+    (vars: TVars, { onSuccess }: { onSuccess?: (result: TResult) => void } = {}) => {
+      const at = ++asked.current;
+      void send(vars).then(
+        (result) => { if (here.current && (putBack.current.get(vars.id) ?? 0) < at) onSuccess?.(result); },
+        () => { /* The query client says why */ },
+      );
+    },
+    [send],
+  );
+  return { ...mutation, mutate, mutateAsync };
 }
 
 
