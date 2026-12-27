@@ -291,3 +291,42 @@ test("offline, a List moved after another one keeps its Undo when that one is pu
     await expect(toast(page).getByRole("button", { name: /^Undo/ })).toBeVisible();
   } finally { await context.setOffline(false); await board.cleanup(); }
 });
+
+test("the Undo button takes back what its toast says, also with a change to another Item on its way", async ({ page }) => {
+  const [a, b] = await open(page, "", "A", "B");
+  await press(page, a, "1");
+  await expect(toast(page)).toContainText("Priority set to Urgent");
+  await page.waitForTimeout(300);
+  const answer = await hold(page, ONE_ITEM, "PATCH");
+  await press(page, b, "2");
+  await expect(flag(page, b, "High")).toBeVisible();
+  await toast(page).getByRole("button", { name: /^Undo/ }).click();
+  await expect(toast(page)).toContainText("Undoing…");
+  answer();
+  await saved(page, a, "priority").toBeNull();
+  await saved(page, b, "priority").toBe("HIGH");
+});
+
+test("offline, a second Undo says it has to wait, and later changes still show their toast", async ({ page, context }) => {
+  const [a, b] = await open(page, "", "A", "B", "C");
+  const c = (await items(page)).find((it) => it.title === "C")!.id;
+  await press(page, a, "1");
+  await expect(toast(page)).toContainText("Priority set to Urgent");
+  await page.waitForTimeout(300);
+  await context.setOffline(true);
+  await press(page, a, "z");
+  await expect(toast(page)).toContainText("Undoing…");
+  await press(page, b, "Shift+Backspace");
+  await expect(toast(page)).toContainText("Archived “B”");
+  await expect(row(page, b)).toHaveCount(0);
+  await page.keyboard.press("z");
+  await expect(toast(page)).toContainText("Your last Undo is still being saved");
+  await press(page, c, "Shift+Backspace");
+  await expect(toast(page)).toContainText("Archived “C”");
+  await context.setOffline(false);
+  await saved(page, a, "priority").toBeNull();
+  await page.waitForTimeout(500);
+  await page.keyboard.press("z");
+  await expect(row(page, c)).toBeVisible();
+  await expect(row(page, b)).toHaveCount(0);
+});

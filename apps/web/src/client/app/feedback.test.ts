@@ -326,6 +326,77 @@ describe("Undo goes by when a change was made, not by when it is saved", () => {
     expect(history()).toEqual(["Second"]);
   });
 
+  const button = () => { useFeedback.getState().toast!.undo!(); };
+  it("a toast's button takes back what the toast says, not a change to another Item still being saved", async () => {
+    await change("A Urgent", { id: "a", priority: "URGENT" }).answer();
+    await settled();
+    const other = change("B High", { id: "b", priority: "HIGH" });
+    button();
+    await settled();
+    expect(undone).toEqual(["A Urgent"]);
+    await other.answer();
+    expect(history()).toEqual(["B High"]);
+  });
+
+  it("a toast's button takes back the newest change when that is to the same Item", async () => {
+    await change("A to Doing", { id: "a", listId: "doing" }).answer();
+    await settled();
+    const again = change("A to Later", { id: "a", listId: "later" });
+    button();
+    expect(toast()).toBe("Undoing…");
+    await again.answer();
+    await vi.waitFor(() => expect(undone).toEqual(["A to Later"]));
+  });
+
+  it("Retry Undo is for the Undo that failed, also with a newer change to that Item on its way", async () => {
+    let refused = true;
+    notify({ message: "First", restore: () => { if (refused) throw new ApiError(403, "Viewers can't move Items"); undone.push("First"); } });
+    await undo();
+    expect(toast()).toContain("Couldn't undo.");
+    refused = false;
+    change("Newer", { id: "a", priority: "LOW" });
+    button();
+    await settled();
+    expect(undone).toEqual(["First"]);
+  });
+
+  it("says at once that an Undo failed when nothing else is showing", async () => {
+    const slow = deferred();
+    notify({ message: "First", restore: async () => { await slow.promise; throw new ApiError(403, "Viewers can't move Items"); } });
+    const undoing = undo();
+    say("Second");
+    useFeedback.getState().dismiss();
+    slow.resolve();
+    await undoing;
+    expect(toast()).toContain("Couldn't undo.");
+  });
+
+  it("doesn't keep the screen on Undoing… while the Undo before it waits for the connection", async () => {
+    vi.stubGlobal("navigator", { onLine: false });
+    try {
+      const slow = deferred();
+      notify({ message: "First", restore: () => slow.promise });
+      const undoing = undo();
+      say("Archived B");
+      await undo();
+      expect(toast()).toBe("Your last Undo is still being saved. Try Undo again in a moment.");
+      say("Archived C");
+      expect(toast()).toBe("Archived C");
+      slow.resolve();
+      await undoing;
+      expect(history()).toEqual(["Archived C", "Archived B"]);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
+  it("offers no Undo for a change that has no place left behind ten newer ones", async () => {
+    const slow = change("Slow");
+    for (let i = 0; i < 10; i++) say(`Newer ${i}`);
+    useFeedback.getState().dismiss();
+    await slow.answer();
+    expect(toast()).toBe("Slow");
+    expect(useFeedback.getState().toast?.undo).toBeUndefined();
+  });
+
   it("stops waiting when the connection goes", async () => {
     await saved("Older");
     change("Last");

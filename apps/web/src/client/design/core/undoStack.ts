@@ -7,6 +7,8 @@ export interface UndoEntry {
   restore: () => void | Promise<unknown>;
   /** When it was made, among all changes: the history is in that order (data/itemChange.ts) */
   at: number;
+  /** The Item it changed, if it was one */
+  item?: unknown;
 }
 
 export const UNDO_DEPTH = 10;

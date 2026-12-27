@@ -12,6 +12,8 @@ export interface Change {
   at: number;
   /** The screen it was made on (feedback.ts › scope) */
   scope: string;
+  /** What it changed: the one Item (or List) of its first request */
+  item: unknown;
   requests: number;
   /** How many of them have no answer yet */
   open: number;
@@ -48,7 +50,7 @@ export function followChanges(cache: MutationCache, screen: () => { scope: strin
     const { mutationId: id } = event.mutation;
     if (event.type === "added") {
       // Sent while an answer is being handled: the same change goes on, to the next Item of a selection
-      const change = answered ?? { at: id, scope: screen().scope, requests: 0, open: 0, saved: false, takenBack: false, undo: false };
+      const change = answered ?? { at: id, scope: screen().scope, item: undefined, requests: 0, open: 0, saved: false, takenBack: false, undo: false };
       change.requests++;
       change.open++;
       changes.set(id, change);
@@ -57,6 +59,7 @@ export function followChanges(cache: MutationCache, screen: () => { scope: strin
     const change = changes.get(id);
     if (!change) return;
     const { action } = event;
+    if (action.type === "pending" && change.requests === 1) change.item = fieldsOf(action.variables).id;
     // An Undo's own requests are `quiet`; the others sent while it runs are new changes
     const back = action.type === "pending" && screen().undoing ? fieldsOf(action.variables) : {};
     if (back.quiet) {

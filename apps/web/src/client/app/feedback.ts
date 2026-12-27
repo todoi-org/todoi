@@ -47,8 +47,8 @@ interface FeedbackStore {
   dismiss: () => void;
   /** Take back the toast raised with this tag, if it is still the one showing */
   dismissTagged: (tag: string) => void;
-  /** Z / Ctrl+Z: remove the entry only after restoration succeeds. */
-  undo: () => Promise<void>;
+  /** Z / Ctrl+Z, or the button of a toast, which passes its own entry: removed only after restoration succeeds. */
+  undo: (offered?: UndoEntry, retry?: boolean) => Promise<void>;
   undoing: UndoEntry | null;
   /** The screen the history belongs to (project id or path); changing it clears the stack. */
   scope: string;
@@ -70,6 +70,8 @@ let waiting = false;
 let awaited: Change | null = null;
 const moment = () => new Promise((resolve) => setTimeout(resolve, 30));
 const offline = () => navigator.onLine === false;
+/** A toast with an Undo that can still be used: a late outcome waits for it */
+const offers = (t: ShownToast | null) => !!t?.undo && !t.sticky;
 
 export const useFeedback = create<FeedbackStore>()((set, get) => ({
   toast: null,
@@ -83,13 +85,14 @@ export const useFeedback = create<FeedbackStore>()((set, get) => ({
     const toast: ShownToast = { ...t, key: ++seq };
     if (!restore) return set({ toast });
     // Made on a screen that is gone: said, but what Undo takes back here is this screen's
-    if (change && change.scope !== get().scope) return set(waiting || get().toast?.undo ? { later: { ...toast, undo: undefined } } : { toast: { ...toast, undo: undefined } });
-    const entry: UndoEntry = { message: t.history ?? t.message, restore, at: change?.at ?? changes.now() };
+    if (change && change.scope !== get().scope) return set(waiting || offers(get().toast) ? { later: { ...toast, undo: undefined } } : { toast: { ...toast, undo: undefined } });
+    const entry: UndoEntry = { message: t.history ?? t.message, restore, at: change?.at ?? changes.now(), item: change?.requests === 1 ? change.item : undefined };
     const stack = [entry, ...get().stack].sort((a, b) => b.at - a.at).slice(0, UNDO_DEPTH);
     // Undo waited for this one and takes it back now
     if (change && change === awaited) return set({ stack });
-    const shown = { ...toast, undo: () => get().undo(), entry };
-    set(waiting || (stack[0] !== entry && get().toast?.undo) ? { stack, later: shown } : { stack, toast: shown });
+    // Behind ten newer ones it has no place left
+    const shown = stack.includes(entry) ? { ...toast, undo: () => get().undo(entry), entry } : { ...toast, undo: undefined };
+    set(waiting || (stack[0] !== entry && offers(get().toast)) ? { stack, later: shown } : { stack, toast: shown });
   },
   dismiss: () => {
     const { later, stack } = get();
@@ -98,17 +101,20 @@ export const useFeedback = create<FeedbackStore>()((set, get) => ({
   dismissTagged: (tag) => {
     if (get().toast?.tag === tag) get().dismiss();
   },
-  undo: async () => {
+  undo: async (offered, retry) => {
     const { scope, toast, undoing } = get();
     // One at a time. What the toast offers while one is running comes after it.
     if (waiting || (undoing && !toast?.undo)) return;
     const stack = get().stack.filter((e) => e !== undoing);
-    let entry = toast?.entry && stack.includes(toast.entry) ? toast.entry : stack[0];
+    const said = offered ?? toast?.entry;
+    let entry = said && stack.includes(said) ? said : stack[0];
     // The last change made is the one to undo, also while it is still being saved: not the one before it, nor one made
     // while Undo waits. Offline a change waits for the connection, so Undo doesn't wait for it.
     const upTo = changes.now();
     const unsaved = offline() ? null : changes.waiting(upTo);
-    const last = unsaved && !(stack[0] && stack[0].at > unsaved.at) ? unsaved : null;
+    // A button takes back what its toast says, or the newer change to that same Item
+    const other = !!offered && entry === offered && (retry || unsaved?.item === undefined || unsaved.item !== offered.item);
+    const last = unsaved && !other && !(stack[0] && stack[0].at > unsaved.at) ? unsaved : null;
     if (undoing || last) {
       const key = ++seq;
       const ours = () => get().toast?.key === key;
@@ -118,14 +124,14 @@ export const useFeedback = create<FeedbackStore>()((set, get) => ({
       waiting = true;
       awaited = last;
       set({ toast: { key, message: "Undoing…", icon: "undo-2", busy: true } });
-      while (get().undoing && here()) await moment();
-      for (const started = Date.now(); !settled() && !offline() && here() && Date.now() - started < SAVING_LIMIT_MS; ) await moment();
+      const busy = () => !!get().undoing || !settled();
+      for (const started = Date.now(); busy() && !offline() && here() && Date.now() - started < SAVING_LIMIT_MS; ) await moment();
       waiting = false;
       awaited = null;
       // Another screen by now, or refused (its reason is showing): an older change isn't what Undo was for
-      if (!here() || (last && settled() && !last.saved)) return void (ours() && get().dismiss());
-      if (!settled()) return void (ours() && set({ toast: { key: ++seq, message: "Your last change is still being saved. Try Undo again in a moment.", icon: "circle-alert" } }));
-      if (last) entry = get().stack.find((e) => e.at <= upTo);
+      if (!here() || (last && !busy() && !last.saved)) return void (ours() && get().dismiss());
+      if (busy()) return void (ours() && set({ toast: { key: ++seq, message: `Your last ${get().undoing ? "Undo" : "change"} is still being saved. Try Undo again in a moment.`, icon: "circle-alert" } }));
+      if (last) entry = get().stack.find((e) => (offered ? e.at === last.at : e.at <= upTo)) ?? entry;
       if (!entry && ours()) get().dismiss();
     }
     if (!entry) return;
@@ -140,8 +146,8 @@ export const useFeedback = create<FeedbackStore>()((set, get) => ({
       if (get().toast?.key === toastKey) set({ toast: { key: ++seq, message: undoneMessage(entry, result), icon: "undo-2", meta: rest.length ? `${rest.length} more` : undefined, undo: rest.length ? () => get().undo() : undefined, actionLabel: rest.length ? "Undo more" : undefined } });
     } catch (error) {
       if (!get().stack.includes(entry)) return;
-      const failed: ShownToast = { key: ++seq, message: "Couldn't undo. " + errorMessage(error), icon: "circle-alert", undo: () => get().undo(), actionLabel: "Retry Undo", entry };
-      set(get().toast?.key === toastKey ? { toast: failed } : { later: failed });
+      const failed: ShownToast = { key: ++seq, message: "Couldn't undo. " + errorMessage(error), icon: "circle-alert", undo: () => get().undo(entry, true), actionLabel: "Retry Undo", entry };
+      set(get().toast && get().toast?.key !== toastKey ? { later: failed } : { toast: failed });
     } finally {
       if (get().undoing === entry) set({ undoing: null });
     }
